@@ -1,1 +1,40 @@
 # Project-Traceroute
+
+WORK PLAN: 
+# We will combine the best aspects of each different traceroute: Yarrp, Paris, and Dublin to create our own traceroute varient called "___"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
