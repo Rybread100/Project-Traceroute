@@ -1,0 +1,4 @@
+[submodule "third_party/libparistraceroute"]
+	path = third_party/libparistraceroute
+	url = https://github.com/libparistraceroute/libparistraceroute
+	ignore = dirty

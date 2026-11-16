@@ -1,0 +1,20 @@
+{
+  "version": "2.0.0",
+  "inputs": [
+    {
+      "id": "topo",
+      "type": "pickString",
+      "description": "Lab topology",
+      "options": ["unequal-diamond", "diamond", "wide-diamond", "diamond-per-packet", "anonymous", "line"],
+      "default": "unequal-diamond"
+    }
+  ],
+  "tasks": [
+    { "label": "test", "type": "shell", "command": "make test", "group": { "kind": "test", "isDefault": true } },
+    { "label": "build libparistraceroute", "type": "shell", "command": "make build", "group": { "kind": "build", "isDefault": true } },
+    { "label": "lab shell", "type": "shell", "command": "bin/netlab shell ${input:topo}", "presentation": { "focus": true, "panel": "new" } },
+    { "label": "compare algorithms in lab", "type": "shell",
+      "command": "bin/netlab run ${input:topo} -n src -- sh -c 'for t in traceroute paris-traceroute tracelab-mda; do tracelab trace -t $t dst; echo; done'" },
+    { "label": "run all experiments", "type": "shell", "command": "make experiments" }
+  ]
+}

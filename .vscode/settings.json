@@ -1,0 +1,17 @@
+{
+  "python.analysis.extraPaths": ["src"],
+  "python.testing.unittestEnabled": true,
+  "python.testing.pytestEnabled": false,
+  "python.testing.unittestArgs": ["-s", "tests", "-t", "."],
+  "terminal.integrated.env.linux": {
+    "PATH": "${workspaceFolder}/bin:${workspaceFolder}/.prefix/bin:${env:PATH}"
+  },
+  "C_Cpp.default.includePath": [
+    "${workspaceFolder}/third_party/libparistraceroute/libparistraceroute",
+    "${workspaceFolder}/build/libparistraceroute"
+  ],
+  "files.exclude": { "**/__pycache__": true },
+  "search.exclude": { "build": true, ".prefix": true },
+  "files.associations": { "*.toml": "toml" },
+  "editor.rulers": [110]
+}

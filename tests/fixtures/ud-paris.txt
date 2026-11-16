@@ -1,0 +1,6 @@
+traceroute to dst (10.0.7.2), 30 hops max, 30 bytes packets
+ 1  10.0.1.2  0.063ms    0.060ms    0.042ms  
+ 2  10.0.2.2  0.044ms    0.034ms    0.029ms  
+ 3  10.0.4.2  0.046ms    0.035ms    0.023ms  
+ 4  10.0.7.2  0.049ms    0.036ms    0.023ms  
+
