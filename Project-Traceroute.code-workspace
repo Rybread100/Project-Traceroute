@@ -24,6 +24,12 @@
           "useVsCodeApi": true, "command": "workbench.action.tasks.runTask", "args": ["Lab shell"] },
         { "name": "$(beaker) Experiment", "tooltip": "Run one experiment campaign and print its table",
           "useVsCodeApi": true, "command": "workbench.action.tasks.runTask", "args": ["Experiment"] },
+        { "name": "$(rocket) Evaluate", "tooltip": "Run all 3 tools over 43 lab targets, compute the 12 metrics, open the dashboard (~5 min)",
+          "useVsCodeApi": true, "command": "workbench.action.tasks.runTask", "args": ["Evaluate"] },
+        { "name": "$(graph) Report", "tooltip": "Recompute the 12 metrics and dashboard from saved runs (seconds)",
+          "useVsCodeApi": true, "command": "workbench.action.tasks.runTask", "args": ["Report"] },
+        { "name": "$(dashboard) Dashboard", "tooltip": "Open the interactive metrics dashboard in the browser",
+          "useVsCodeApi": true, "command": "workbench.action.tasks.runTask", "args": ["Dashboard"] },
         { "name": "$(check-all) Tests", "tooltip": "Run the test suite",
           "useVsCodeApi": true, "command": "workbench.action.tasks.runTask", "args": ["Tests"] }
       ]

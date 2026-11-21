@@ -59,6 +59,8 @@ Values are the mean over runs (± sample standard deviation when runs differ).
 
 ## Graphs
 
+Interactive version, one button per metric: open `dashboard.html` in a browser (VS Code status bar: **Dashboard**).
+
 ![All metrics](metrics.svg)
 
 ![Interfaces discovered over time](discovery-interfaces.svg)

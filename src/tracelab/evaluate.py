@@ -42,7 +42,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import parsers, svgplot
+from . import dashboard, parsers, svgplot
 from .model import Trace, dump_jsonl, load_jsonl
 
 TOOLS = ("paris", "dublin", "yarrp")
@@ -297,10 +297,16 @@ def evaluate(run_dir: Path, truth: dict | None) -> dict:
         pairs = list(zip(runs, runs[1:]))
         rep = {"jaccard_ifaces": [jaccard(a["_ifaces"], b["_ifaces"]) for a, b in pairs],
                "jaccard_edges": [jaccard(a["_edges"], b["_edges"]) for a, b in pairs]}
-        dists = [edit_distance(a["_paths"][d], b["_paths"].get(d, [])) for a, b in pairs for d in a["_paths"]]
+        per = [(d, k + 1, edit_distance(a["_paths"][d], b["_paths"].get(d, [])))
+               for k, (a, b) in enumerate(pairs) for d in a["_paths"]]
+        dists = [x[2] for x in per]
         rep["path_edit_mean"] = statistics.mean(dists) if dists else 0.0
         rep["path_identical_pct"] = 100 * sum(d == 0 for d in dists) / len(dists) if dists else 100.0
         result[tool] = {"runs": runs, "repeat": rep,
+                        "_changed": [{"target": d, "runs": [k, k + 1], "distance": n,
+                                      "before": pairs[k - 1][0]["_paths"][d],
+                                      "after": pairs[k - 1][1]["_paths"].get(d, [])}
+                                     for d, k, n in per if n],
                         "union_ifaces": len(set().union(*(r["_ifaces"] for r in runs))),
                         "union_edges": len(set().union(*(r["_edges"] for r in runs)))}
     return result
@@ -401,6 +407,8 @@ def cmd_report(args) -> int:
         md += ["- Lab run: Yarrp is `yarrp-lab`, which waits 2 s after its last probe. Stock Yarrp "
                "waits 60 s, which would dominate its runtime and rates on a target list this small."]
     md += ["", "## Graphs", "",
+           "Interactive version, one button per metric: open `dashboard.html` in a browser "
+           "(VS Code status bar: **Dashboard**).", "",
            "![All metrics](metrics.svg)", "", "![Interfaces discovered over time](discovery-interfaces.svg)", "",
            "![Edges discovered over time](discovery-edges.svg)", "", "![Maximum responding TTL](max-ttl.svg)", ""]
     if truth:
@@ -461,8 +469,30 @@ def cmd_report(args) -> int:
                  "repeat": res[t]["repeat"], "union_ifaces": res[t]["union_ifaces"],
                  "union_edges": res[t]["union_edges"]} for t in tools}
     (out / "metrics.json").write_text(json.dumps(clean, indent=1) + "\n")
+    (out / "dashboard.html").write_text(dashboard.page(dashboard_data(res, tools, first, run_dir, truth)))
     print((out / "report.md").read_text())
+    print(f"Interactive dashboard: {out / 'dashboard.html'}")
     return 0
+
+
+def dashboard_data(res: dict, tools: list[str], first: dict, run_dir: Path, truth: dict | None) -> dict:
+    """Everything the interactive dashboard draws, as plain JSON."""
+    out = {"meta": {"targets": first["targets"], "max_ttl": first["max_ttl"], "topology": first.get("topology"),
+                    "run_dir": str(run_dir), "truth": bool(truth), "tools": tools,
+                    "generated": time.strftime("%Y-%m-%d %H:%M"), "gap_ms": first.get("gap_ms"),
+                    "workers": first.get("workers")},
+           "tools": {}}
+    for t in tools:
+        r = res[t]
+        run1 = r["runs"][0]
+        out["tools"][t] = {
+            "name": NAMES[t],
+            "runs": [{k: v for k, v in m.items() if not k.startswith("_")} for m in r["runs"]],
+            "repeat": r["repeat"], "union_ifaces": r["union_ifaces"], "union_edges": r["union_edges"],
+            "curve_i": run1["_curve_i"], "curve_e": run1["_curve_e"], "end": run1["runtime_s"],
+            "max_ttls": sorted(run1["_max_ttls"].items()), "changed": r["_changed"],
+        }
+    return out
 
 
 def main(argv: list[str] | None = None) -> int:

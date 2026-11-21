@@ -127,6 +127,9 @@ no sudo: `make setup`. README.md explains it; results are in docs/findings.md (e
 - Evaluation framework (12 metrics): `tracelab evaluate run TARGETS --out DIR` then
   `tracelab evaluate report DIR --out RESULTS` computes all 12 metrics, a report and SVG graphs
   (lab results: results/07-evaluation/report.md). Works on a real host as root too.
+  `report` also writes dashboard.html: one button per metric with chart, explanation and per-run
+  numbers, plus a how-to-run guide. VS Code status bar: Evaluate (full run, ~5 min), Report
+  (recompute from saved runs, seconds), Dashboard (open it; scripts/open-dashboard.sh).
 - IMPORTANT: never run paris-traceroute in parallel on one host: concurrent processes take
   each other's replies, even with different -s ports (verified). Dublin with unique --sport is fine.
 - Paris does not stop on "network unreachable": unroutable targets cost it ~15 s each.

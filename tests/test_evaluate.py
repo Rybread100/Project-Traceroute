@@ -89,5 +89,33 @@ class Charts(unittest.TestCase):
             self.assertTrue(root.iter("{http://www.w3.org/2000/svg}title"))  # tooltips present
 
 
+class Dashboard(unittest.TestCase):
+    def test_page_embeds_data_and_records_changed_paths(self):
+        import json
+        import re
+        import tempfile
+        from pathlib import Path
+        from tracelab import dashboard
+        from tracelab.model import dump_jsonl
+        with tempfile.TemporaryDirectory() as tmp:
+            run_dir = Path(tmp)
+            paths = (["r1", "r2", "9.9.9.1"], ["r1", "r3", "9.9.9.1"])  # r2 -> r3 between runs
+            for k, hops in enumerate(paths, 1):
+                with open(run_dir / f"paris-run{k}.jsonl", "w") as fh:
+                    dump_jsonl([trace("9.9.9.1", hops)], fh)
+                (run_dir / f"paris-run{k}.json").write_text(json.dumps(
+                    {"started": 100.0, "finished": 110.0, "probes_sent": 3, "targets": 1, "max_ttl": 32}))
+            res = ev.evaluate(run_dir, None)
+            changed = res["paris"]["_changed"]
+            self.assertEqual([(c["target"], c["runs"], c["distance"]) for c in changed], [("9.9.9.1", [1, 2], 1)])
+            first = json.loads((run_dir / "paris-run1.json").read_text())
+            html = dashboard.page(ev.dashboard_data(res, ["paris"], first, run_dir, None))
+            blob = re.search(r'id="data">(.*?)</script>', html, re.S).group(1)
+            data = json.loads(blob)
+            self.assertEqual(data["tools"]["paris"]["runs"][0]["interfaces"], 2)
+            self.assertNotIn("</script", blob)
+            self.assertTrue(html.startswith("<!doctype html>"))
+
+
 if __name__ == "__main__":
     unittest.main()

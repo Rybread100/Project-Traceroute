@@ -57,6 +57,13 @@
       "default": "01-loops"
     },
     {
+      "id": "evalRuns",
+      "type": "pickString",
+      "description": "Runs per tool (at least 2: repeatability compares successive runs; the team uses 3)",
+      "options": ["2", "3", "5"],
+      "default": "3"
+    },
+    {
       "id": "runs",
       "type": "pickString",
       "description": "Traces per tool (more = steadier percentages, slower)",
@@ -110,6 +117,25 @@
       "detail": "Run one experiment campaign; rewrites its tables in results/",
       "type": "shell",
       "command": "RUNS=${input:runs} experiments/${input:experiment}/run.sh"
+    },
+    {
+      "label": "Evaluate",
+      "detail": "Run Paris, Dublin and Yarrp over 43 lab targets, compute the 12 metrics, open the dashboard (~5 min)",
+      "type": "shell",
+      "command": "EVAL_RUNS=${input:evalRuns} experiments/07-evaluation/run.sh && scripts/open-dashboard.sh"
+    },
+    {
+      "label": "Report",
+      "detail": "Recompute the 12 metrics, graphs and dashboard from the saved runs (no probing, seconds)",
+      "type": "shell",
+      "command": "bin/tracelab evaluate report data/raw/07-evaluation --out results/07-evaluation --topo internet-sim && scripts/open-dashboard.sh"
+    },
+    {
+      "label": "Dashboard",
+      "detail": "Open the interactive metrics dashboard (results/07-evaluation/dashboard.html) in the browser",
+      "type": "shell",
+      "command": "scripts/open-dashboard.sh",
+      "presentation": { "reveal": "silent", "panel": "shared" }
     },
     {
       "label": "All experiments",

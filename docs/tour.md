@@ -152,6 +152,21 @@ Start with these, in this order:
 The **Testing** panel (flask icon in the left bar) lists the unit tests with a run button
 next to each one; they are small, readable examples of every function.
 
+## The team's 12 metrics: **Evaluate**, **Report**, **Dashboard**
+
+Three buttons cover the evaluation framework (experiment 07):
+
+| Button | What it does | Time |
+|---|---|---|
+| Evaluate | Starts the `internet-sim` lab, runs Paris, Dublin and Yarrp over 43 targets (3 runs each), computes the metrics, opens the dashboard | about 5 min |
+| Report | Recomputes the metrics, graphs and dashboard from the saved runs in `data/raw/07-evaluation`, without probing again | seconds |
+| Dashboard | Opens [results/07-evaluation/dashboard.html](../results/07-evaluation/dashboard.html) in the browser | instant |
+
+The dashboard has one button per metric. Click one to see a chart, what it measures, how it
+is computed, how to read the numbers, and every run's value. Metric 12 lists each path that
+changed between runs, hop by hop. The bottom of the page repeats these steps with the exact
+terminal commands, including how to run the same evaluation on a real network.
+
 ## Changing the buttons
 
 Buttons are defined in [.vscode/settings.json](../.vscode/settings.json) under `actionButtons`;
