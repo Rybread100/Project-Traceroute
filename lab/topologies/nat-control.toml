@@ -1,0 +1,26 @@
+name = "nat-control"
+description = """
+Control for `nat`: the same network, but gw is a plain router (no address translation).
+
+                       .- a -.
+  src - gw ---- lb -<       >- m - dst
+                       '- b -'
+"""
+links = [
+  ["src", "gw"],
+  ["gw", "lb"],
+  ["lb", "a"],
+  ["lb", "b"],
+  ["a", "m"],
+  ["b", "m"],
+  ["m", "dst"],
+]
+
+[nodes]
+src = { kind = "host" }
+gw = {}
+lb = { balance = "per-flow" }
+a = {}
+b = {}
+m = {}
+dst = { kind = "host" }

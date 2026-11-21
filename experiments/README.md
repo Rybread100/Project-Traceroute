@@ -18,6 +18,10 @@ make experiments RUNS=200
 | 02-false-links | False links and diamonds with equal-length branches | diamond |
 | 03-mda-coverage | How much does each algorithm discover, at what probe cost? | wide-diamond, unequal-diamond, diamond |
 | 04-per-packet | Where Paris traceroute stops helping | diamond-per-packet |
+| 05-three-tools | Paris vs Dublin vs Yarrp: accuracy, coverage, probe cost (max TTL 32, 1 probe/hop) | all six above, in parallel |
+| 06-nat | Which tools and protocols work from behind a NAT? | nat, nat-control |
+
+05 and 06 default to 30 and 20 runs per tool (Dublin and Yarrp take about 2 s per trace).
 
 New experiment: copy `_template/` to `NN-name/`, edit `run.sh`. `common.sh` provides
 `campaign TOPOLOGY TOOLS [options]` and `report TOPOLOGY`; extra options go to

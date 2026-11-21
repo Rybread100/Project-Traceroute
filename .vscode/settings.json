@@ -13,5 +13,31 @@
   "files.exclude": { "**/__pycache__": true },
   "search.exclude": { "build": true, ".prefix": true },
   "files.associations": { "*.toml": "toml" },
-  "editor.rulers": [110]
+  "editor.rulers": [110],
+
+  // Status-bar buttons (extension: seunlanlege.action-buttons). Each one runs a task from tasks.json.
+  // "reloadButton": null makes the row refresh by itself when this list is edited.
+  "actionButtons": {
+    "defaultColor": "",
+    "loadNpmCommands": false,
+    "reloadButton": null,
+    "commands": [
+      { "name": "$(book) Tour", "tooltip": "Open the guided walkthrough (docs/tour.md)",
+        "useVsCodeApi": true, "command": "workbench.action.tasks.runTask", "args": ["Tour"] },
+      { "name": "$(type-hierarchy) Topology", "tooltip": "Print a lab network: nodes, addresses, routes",
+        "useVsCodeApi": true, "command": "workbench.action.tasks.runTask", "args": ["Topology"] },
+      { "name": "$(play) Trace", "tooltip": "Run one traceroute tool in a lab and check it against the truth",
+        "useVsCodeApi": true, "command": "workbench.action.tasks.runTask", "args": ["Trace"] },
+      { "name": "$(git-compare) Compare", "tooltip": "Classic, Paris, Dublin, Yarrp and MDA on the same lab",
+        "useVsCodeApi": true, "command": "workbench.action.tasks.runTask", "args": ["Compare"] },
+      { "name": "$(list-ordered) Probes", "tooltip": "Every probe's ports and who answered, classic vs Paris",
+        "useVsCodeApi": true, "command": "workbench.action.tasks.runTask", "args": ["Probes"] },
+      { "name": "$(terminal) Lab shell", "tooltip": "Interactive shell inside a lab",
+        "useVsCodeApi": true, "command": "workbench.action.tasks.runTask", "args": ["Lab shell"] },
+      { "name": "$(beaker) Experiment", "tooltip": "Run one experiment campaign and print its table",
+        "useVsCodeApi": true, "command": "workbench.action.tasks.runTask", "args": ["Experiment"] },
+      { "name": "$(check-all) Tests", "tooltip": "Run the test suite",
+        "useVsCodeApi": true, "command": "workbench.action.tasks.runTask", "args": ["Tests"] }
+    ]
+  }
 }

@@ -68,6 +68,7 @@ class Node:
     balance: str | None = None  # one of BALANCE_MODES
     silent: bool = False  # never emit ICMP time-exceeded (anonymous router)
     icmp_ratelimit: int = 0  # ms between ICMP errors; 0 = unlimited
+    nat: str | None = None  # masquerade traffic from this inside neighbour (home-router NAT)
     ifaces: list[Iface] = field(default_factory=list)
     routes: list[Route] = field(default_factory=list)
 
@@ -90,7 +91,7 @@ class Plan:
             "addr": self.addr_map(),
             "edges": [list(l) for l in self.links],
             "nodes": {
-                n.name: {"kind": n.kind, "balance": n.balance, "silent": n.silent}
+                n.name: {"kind": n.kind, "balance": n.balance, "silent": n.silent, "nat": n.nat}
                 for n in self.nodes.values()
             },
         }
@@ -162,6 +163,8 @@ def build_plan(spec: dict) -> Plan:
         if n.kind == "host" and n.balance:
             raise TopologyError(f"{n.name}: hosts cannot load-balance")
 
+    hidden = _nat_hidden_subnets(nodes, links)
+
     overrides: dict[tuple[str, str], list[str]] = {}
     for r in spec.get("routes") or []:
         node, to, via = r["node"], r["to"], list(r["via"])
@@ -174,17 +177,52 @@ def build_plan(spec: dict) -> Plan:
         for i in nodes[to].ifaces:
             overrides[(node, i.subnet)] = via
 
-    _compute_routes(nodes, links, overrides)
+    _compute_routes(nodes, links, overrides, hidden)
     return Plan(spec["name"], spec.get("description", "").strip(), nodes, links)
 
 
-def _compute_routes(nodes, links, overrides) -> None:
+def _nat_hidden_subnets(nodes, links) -> dict[str, set[str]]:
+    """Subnets behind a NAT router -> the nodes allowed to route to them.
+
+    ``nat = "x"`` on router R makes neighbour x the inside: every node reachable
+    from x without crossing R is inside, and so is every link between inside
+    nodes (or between R and x). Outside nodes get no route to those subnets,
+    like the Internet has no route to 192.168.0.0/16; R masquerades instead.
+    """
+    adj: dict[str, list[str]] = {n: [] for n in nodes}
+    for a, b in links:
+        adj[a].append(b)
+        adj[b].append(a)
+    hidden: dict[str, set[str]] = {}
+    for r in nodes.values():
+        if not r.nat:
+            continue
+        if r.kind != "router":
+            raise TopologyError(f"{r.name}: only routers can do NAT")
+        if r.nat not in adj[r.name]:
+            raise TopologyError(f"{r.name}: nat = {r.nat!r} is not a neighbour")
+        inside, todo = {r.nat}, [r.nat]
+        while todo:
+            x = todo.pop()
+            for y in adj[x]:
+                if y != r.name and y not in inside:
+                    inside.add(y)
+                    todo.append(y)
+        for idx, (a, b) in enumerate(links, start=1):
+            if {a, b} <= inside | {r.name} and {a, b} & inside:
+                hidden[f"10.0.{idx}.0/24"] = inside | {r.name}
+    return hidden
+
+
+def _compute_routes(nodes, links, overrides, hidden=None) -> None:
     """Static shortest-path routing; hosts never forward.
 
     A router with ``balance`` set installs every equal-cost next hop; other
     routers pick the first one (in link order) so the topology is deterministic.
     Explicit ``[[routes]]`` overrides allow unequal-length load balancing.
+    Subnets in ``hidden`` (behind a NAT) are routed only by the nodes listed.
     """
+    hidden = hidden or {}
     adj: dict[str, list[str]] = {n: [] for n in nodes}
     for a, b in links:
         adj[a].append(b)
@@ -207,6 +245,8 @@ def _compute_routes(nodes, links, overrides) -> None:
                         queue.append(y)
         for name, node in nodes.items():
             if node.kind == "host" or name in (u, v):
+                continue
+            if subnet in hidden and name not in hidden[subnet]:
                 continue
             if (name, subnet) in overrides:
                 via = overrides[(name, subnet)]
@@ -312,6 +352,16 @@ def commands(plan: Plan) -> list[list[str]]:
                 for nh in ordered:
                     cmds.append(["ip", "-n", n.name, "route", "add", r.dst, "via", nh,
                                  "table", str(marks[nh])])
+        if n.nat:
+            # Source NAT like a home router: rewrite the source of everything
+            # from the inside that leaves through another interface. conntrack
+            # translates replies, including the packet quoted in ICMP errors.
+            inside = next(i for i in n.ifaces if i.peer == n.nat)
+            cmds.append(ns(n.name, "nft", "add", "table", "ip", "netlab_nat"))
+            cmds.append(ns(n.name, "nft", "add", "chain", "ip", "netlab_nat", "post",
+                           "{ type nat hook postrouting priority srcnat ; }"))
+            cmds.append(ns(n.name, "nft", "add", "rule", "ip", "netlab_nat", "post",
+                           "oifname", "!=", inside.name, "ip", "saddr", inside.subnet, "masquerade"))
         if n.silent:
             cmds.append(ns(n.name, "nft", "add", "table", "ip", "silent"))
             cmds.append(ns(n.name, "nft", "add", "chain", "ip", "silent", "out",
@@ -400,6 +450,7 @@ def _show(args) -> int:
     for n in plan.nodes.values():
         tags = [n.kind] + ([f"balance={n.balance}"] if n.balance else [])
         tags += ["silent"] if n.silent else []
+        tags += [f"NAT for {n.nat}"] if n.nat else []
         print(f"\n{n.name}  ({', '.join(tags)})")
         for i in n.ifaces:
             print(f"    {i.addr:<12} -> {i.peer} ({i.peer_addr})")

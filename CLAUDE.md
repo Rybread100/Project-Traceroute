@@ -108,5 +108,22 @@ Run run_*.py and validate_dublin.py with sudo.
     modes already exist; ideas considered: bandit probe allocation, rate-limit-aware scheduling,
     quotation-diff middlebox locator, checksum-neutral encoding; trace-driven simulation for testing)
 
+## Lab comparison (branch comparison_Paris_dublin_yarp, added 2026-11-20)
+This repo (not ~/traceproj) has a rootless simulated network ("netlab") where the true
+topology is known, and runs all three tools through it. Built from source into .prefix/,
+no sudo: `make setup`. README.md explains it; results are in docs/findings.md (exp. 05, 06).
+- Same versions as above: Dublin 0.4.2, Yarrp v0.8 b621084, Paris from libparistraceroute.
+- Lab results (max TTL 32, 1 probe/hop): Paris, Dublin and Yarrp all had 0 false links and
+  0 loops on per-flow load balancers; classic traceroute had false links in 57-73% of traces.
+- NAT: Paris TCP fails behind NAT because its TCP probes have NO flags: Linux conntrack marks
+  them invalid, so the NAT never translates them (verified with nft counters). Paris ICMP
+  worked through the lab's Linux NAT, so the ICMP failure on Ryan's laptop is likely the
+  home router/WSL2 NAT. Dublin and Yarrp worked behind the NAT with every protocol.
+- Yarrp gotchas: -m must be a power of two (8/16/32) or probes go to garbage addresses and
+  high TTLs are skipped (we use 32: fine); fixed 60 s wait at the end of every run; ICMP/TCP
+  modes never record the destination's reply; one running instance per user (~/.yarrp lock).
+- Probe cost: Dublin and Yarrp always send all 32 TTLs per target (no early stop); Paris
+  stops at the destination. Lab timings are not speed measurements (fixed waits dominate).
+
 ## Last updated
-2026-11-14 (update this line and the checklist at the end of every work session)
+2026-11-20 (lab comparison section added; update this line and the checklist at the end of every work session)

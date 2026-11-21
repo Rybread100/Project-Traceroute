@@ -1,7 +1,8 @@
-"""Parsers for the text output of traceroute(8) and paris-traceroute."""
+"""Parsers for the output of traceroute(8), paris-traceroute, Dublin traceroute and Yarrp."""
 
 from __future__ import annotations
 
+import json
 import re
 
 from .model import Probe, Trace
@@ -99,3 +100,125 @@ def parse_mda(text: str, tool: str = "paris-traceroute") -> Trace:
     # The text output has one entry per discovered address, not per probe; the
     # real probe count is recovered from the "TTL<state>FLOW" tables.
     return Trace(tool, "mda", dst, probes, links, {"probes_sent": len(sent)})
+
+
+def _kind(icmp_type: int | None, text: str = "") -> str | None:
+    if icmp_type == 11 or "TTL expired" in text:
+        return "time-exceeded"
+    if icmp_type == 3 or "nreachable" in text:
+        return "dest-unreach"
+    return None
+
+
+def _trim_after_destination(probes: list[Probe], dst: str) -> list[Probe]:
+    """Drop probes sent beyond the first TTL at which the destination answered.
+
+    Dublin and Yarrp probe every TTL up to the maximum, so the destination
+    answers again and again (one reply per extra TTL). Those replies say nothing
+    about the path; they are still counted in ``meta["probes_sent"]``.
+    """
+    first = min((p.ttl for p in probes if p.addr and p.addr == dst), default=None)
+    return probes if first is None else [p for p in probes if p.ttl <= first]
+
+
+def parse_dublin(text: str, dst: str = "", tool: str = "dublin-traceroute",
+                 ttls_per_flow: int | None = None) -> Trace:
+    """Parse the ``trace.json`` written by Dublin traceroute 0.4.x.
+
+    Layout: ``{"flows": {"<dst port>": [hop, ...]}}``; a hop has ``sent.ip.ttl``,
+    ``received.ip.src`` (absent when there was no reply), ``rtt_usec`` and
+    ``nat_id``. Each flow (destination port) is one Paris-style path; with
+    several flows the per-flow successive hops are reported as links, like MDA.
+    Version 0.4.2 swaps the ICMP type and code fields, so the reply kind is
+    taken from the description text, never from ``type``.
+
+    Dublin sends every TTL from min to max on every flow, but the JSON stops
+    listing a flow at the destination. Pass ``ttls_per_flow`` (max - min + 1)
+    to get the true probe count; otherwise only the listed probes are counted.
+    """
+    data = json.loads(text)
+    flows: dict = data.get("flows") or {}
+    probes: list[Probe] = []
+    nat_ids: set[int] = set()
+    sent = 0
+    for port, hops in sorted(flows.items(), key=lambda kv: int(kv[0])):
+        flow_probes = []
+        for h in hops:
+            sent += 1
+            ttl = h["sent"]["ip"]["ttl"]
+            dst = dst or h["sent"]["ip"]["dst"]
+            rec = h.get("received")
+            if not rec:
+                flow_probes.append(Probe(ttl, flow=int(port)))
+                continue
+            icmp = rec.get("icmp") or {}
+            codes = {icmp.get("type"), icmp.get("code")}  # swapped in 0.4.2
+            kind = _kind(11 if 11 in codes else 3 if 3 in codes else None, icmp.get("description", ""))
+            if h.get("nat_id"):
+                nat_ids.add(h["nat_id"])
+            flow_probes.append(Probe(ttl, rec["ip"]["src"], round(h.get("rtt_usec", 0) / 1000, 3),
+                                     int(port), kind))
+        probes += _trim_after_destination(sorted(flow_probes, key=lambda p: p.ttl), dst)
+    multi = len(flows) > 1
+    links: list[tuple[str, str]] = []
+    if multi:
+        by_flow: dict[int, dict[int, str]] = {}
+        for p in probes:
+            if p.addr:
+                by_flow.setdefault(p.flow, {})[p.ttl] = p.addr
+        for hops in by_flow.values():
+            for ttl, a in hops.items():
+                b = hops.get(ttl + 1)
+                if b and b != a:
+                    links.append((a, b))
+        links = list(dict.fromkeys(links))
+    if ttls_per_flow:
+        sent = ttls_per_flow * len(flows)
+    meta = {"probes_sent": sent, "paths": len(flows), "nat_detected": bool(nat_ids)}
+    return Trace(tool, "multipath" if multi else "paris", dst, probes, links, meta)
+
+
+def parse_yarrp(text: str, tool: str = "yarrp") -> list[Trace]:
+    """Parse a Yarrp ``.yrp`` file into one Trace per target.
+
+    Records are ``target sec usec type code ttl hop rtt ipid psize rsize rttl
+    rtos mpls count``; ``#`` lines are a header (``# Trace_Type: UDP``) and a
+    statistics footer (``# Pkts: 8``). Yarrp writes one line per ICMP reply that
+    quotes a probe, in arrival order. It does not record echo replies or TCP
+    RSTs from the destination, so ICMP and TCP traces never "reach" the target.
+    TTLs that got no reply (up to the deepest one answered) become ``*`` probes.
+
+    Yarrp v0.8 decodes its probe permutation with floor(log2(max TTL)) bits, so
+    a max TTL that is not a power of two sends some probes to whatever lies past
+    the end of its target list (seen as target 0.0.0.0) and never probes the
+    top TTLs. Such records are dropped and counted in ``meta["bogus_replies"]``.
+    """
+    header: dict[str, str] = {}
+    by_target: dict[str, dict[int, Probe]] = {}
+    bogus = 0
+    for line in text.splitlines():
+        if line.startswith("#"):
+            key, _, value = line[1:].partition(":")
+            header[key.strip()] = value.strip()
+            continue
+        f = line.split()
+        if len(f) < 8:
+            continue
+        target, icmp_type, ttl, hop, rtt = f[0], int(f[3]), int(f[5]), f[6], int(f[7])
+        if target == "0.0.0.0":
+            bogus += 1
+            continue
+        scale = 1000 if header.get("RTT_Granularity", "us") == "us" else 1
+        by_target.setdefault(target, {}).setdefault(
+            ttl, Probe(ttl, hop, round(rtt / scale, 3), None, _kind(icmp_type)))
+    proto = header.get("Trace_Type", "?").lower()
+    max_ttl = int(header.get("Max_TTL", "0") or 0)
+    pkts = int(header.get("Pkts", "0") or 0)
+    traces = []
+    for target, replies in by_target.items():
+        deepest = max(replies)
+        probes = [replies.get(t, Probe(t)) for t in range(1, deepest + 1)]
+        meta = {"protocol": proto, "max_ttl": max_ttl,
+                "probes_sent": round(pkts / max(1, len(by_target)), 1), "bogus_replies": bogus}
+        traces.append(Trace(tool, proto, target, _trim_after_destination(probes, target), [], meta))
+    return traces

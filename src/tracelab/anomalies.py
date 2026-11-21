@@ -152,6 +152,12 @@ def summarize(traces: list[Trace], truth: dict | None = None) -> list[dict]:
             row["routers (union)"] = (
                 f"{len(set().union(*(r.nodes_seen for r in reps)) & routers)}/{len(routers)}"
             )
+            # links between two routers (host links depend on whether the
+            # tool records the destination's reply, which Yarrp ICMP/TCP never do)
+            real = {frozenset(e) for e in truth["edges"] if set(e) <= routers}
+            found = set().union(*({frozenset(l) for l in r.true_links} for r in reps)) & real
+            row["router links (union)"] = f"{len(found)}/{len(real)}"
+        row["s/trace"] = round(sum(t.meta.get("seconds", 0) for t in ts) / n, 2)
         rows.append(row)
     return rows
 

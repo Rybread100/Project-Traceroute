@@ -1,0 +1,218 @@
+{
+	"flows" : 
+	{
+		"33434" : 
+		[
+			{
+				"flowhash" : 45816,
+				"is_last" : false,
+				"name" : "lb.src",
+				"nat_id" : 0,
+				"received" : 
+				{
+					"icmp" : 
+					{
+						"code" : 11,
+						"description" : "TTL expired in transit",
+						"extensions" : [],
+						"mpls_labels" : [],
+						"type" : 0
+					},
+					"ip" : 
+					{
+						"dst" : "10.0.1.1",
+						"id" : 1500,
+						"src" : "10.0.1.2",
+						"ttl" : 64
+					},
+					"timestamp" : "1795225955.268154"
+				},
+				"rtt_usec" : 5018,
+				"sent" : 
+				{
+					"ip" : 
+					{
+						"dst" : "10.0.7.2",
+						"src" : "10.0.1.1",
+						"ttl" : 1
+					},
+					"timestamp" : "1795225955.263136",
+					"udp" : 
+					{
+						"dport" : 33434,
+						"sport" : 12345
+					}
+				},
+				"zerottl_forwarding_bug" : false
+			},
+			{
+				"flowhash" : 45816,
+				"is_last" : false,
+				"name" : "b.lb",
+				"nat_id" : 0,
+				"received" : 
+				{
+					"icmp" : 
+					{
+						"code" : 11,
+						"description" : "TTL expired in transit",
+						"extensions" : [],
+						"mpls_labels" : [],
+						"type" : 0
+					},
+					"ip" : 
+					{
+						"dst" : "10.0.1.1",
+						"id" : 47060,
+						"src" : "10.0.3.2",
+						"ttl" : 63
+					},
+					"timestamp" : "1795225955.273305"
+				},
+				"rtt_usec" : 8846,
+				"sent" : 
+				{
+					"ip" : 
+					{
+						"dst" : "10.0.7.2",
+						"src" : "10.0.1.1",
+						"ttl" : 2
+					},
+					"timestamp" : "1795225955.264459",
+					"udp" : 
+					{
+						"dport" : 33434,
+						"sport" : 12345
+					}
+				},
+				"zerottl_forwarding_bug" : false
+			},
+			{
+				"flowhash" : 45816,
+				"is_last" : false,
+				"name" : "c.b",
+				"nat_id" : 0,
+				"received" : 
+				{
+					"icmp" : 
+					{
+						"code" : 11,
+						"description" : "TTL expired in transit",
+						"extensions" : [],
+						"mpls_labels" : [],
+						"type" : 0
+					},
+					"ip" : 
+					{
+						"dst" : "10.0.1.1",
+						"id" : 54703,
+						"src" : "10.0.5.2",
+						"ttl" : 62
+					},
+					"timestamp" : "1795225955.278433"
+				},
+				"rtt_usec" : 12694,
+				"sent" : 
+				{
+					"ip" : 
+					{
+						"dst" : "10.0.7.2",
+						"src" : "10.0.1.1",
+						"ttl" : 3
+					},
+					"timestamp" : "1795225955.265739",
+					"udp" : 
+					{
+						"dport" : 33434,
+						"sport" : 12345
+					}
+				},
+				"zerottl_forwarding_bug" : false
+			},
+			{
+				"flowhash" : 45816,
+				"is_last" : false,
+				"name" : "m.a",
+				"nat_id" : 0,
+				"received" : 
+				{
+					"icmp" : 
+					{
+						"code" : 11,
+						"description" : "TTL expired in transit",
+						"extensions" : [],
+						"mpls_labels" : [],
+						"type" : 0
+					},
+					"ip" : 
+					{
+						"dst" : "10.0.1.1",
+						"id" : 57804,
+						"src" : "10.0.4.2",
+						"ttl" : 62
+					},
+					"timestamp" : "1795225955.283706"
+				},
+				"rtt_usec" : 16737,
+				"sent" : 
+				{
+					"ip" : 
+					{
+						"dst" : "10.0.7.2",
+						"src" : "10.0.1.1",
+						"ttl" : 4
+					},
+					"timestamp" : "1795225955.266969",
+					"udp" : 
+					{
+						"dport" : 33434,
+						"sport" : 12345
+					}
+				},
+				"zerottl_forwarding_bug" : false
+			},
+			{
+				"flowhash" : 45816,
+				"is_last" : true,
+				"name" : "dst",
+				"nat_id" : 0,
+				"received" : 
+				{
+					"icmp" : 
+					{
+						"code" : 3,
+						"description" : "Destination port unreachable",
+						"extensions" : [],
+						"mpls_labels" : [],
+						"type" : 3
+					},
+					"ip" : 
+					{
+						"dst" : "10.0.1.1",
+						"id" : 40845,
+						"src" : "10.0.7.2",
+						"ttl" : 61
+					},
+					"timestamp" : "1795225955.288779"
+				},
+				"rtt_usec" : 20629,
+				"sent" : 
+				{
+					"ip" : 
+					{
+						"dst" : "10.0.7.2",
+						"src" : "10.0.1.1",
+						"ttl" : 5
+					},
+					"timestamp" : "1795225955.268150",
+					"udp" : 
+					{
+						"dport" : 33434,
+						"sport" : 12345
+					}
+				},
+				"zerottl_forwarding_bug" : false
+			}
+		]
+	}
+}

@@ -7,8 +7,10 @@ import json
 import os
 import random
 import shutil
+import socket
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -24,9 +26,78 @@ EXTERNAL = {
                                              "-s", str(33456 + a.flow), a.dst]),
     "paris-traceroute-mda": ("mda", lambda a: ["paris-traceroute", "-n", "-a", "mda", "-w", str(a.wait),
                                                "-s", str(33456 + a.flow), a.dst]),
+    # Paris with other probe protocols (its TCP probes carry no TCP flags).
+    "paris-traceroute-tcp": ("paris", lambda a: ["paris-traceroute", "-n", "-T", "-p", "80", "-q", str(a.queries),
+                                                 "-m", str(a.max_ttl), "-w", str(a.wait),
+                                                 "-s", str(33456 + a.flow), a.dst]),
+    "paris-traceroute-icmp": ("paris", lambda a: ["paris-traceroute", "-n", "-I", "-q", str(a.queries),
+                                                  "-m", str(a.max_ttl), "-w", str(a.wait), a.dst]),
 }
+# Tools whose trace label differs from the program name (so tables keep them apart).
+LABEL = {"paris-traceroute-tcp": "paris-traceroute-tcp", "paris-traceroute-icmp": "paris-traceroute-icmp",
+         "traceroute-icmp": "traceroute-icmp"}
+# Dublin traceroute: "dublin" probes one flow (a Paris path), as the team runs it;
+# "dublin-multi" probes --paths flows (Dublin's own default is 20).
+DUBLIN = ("dublin", "dublin-multi")
+YARRP = {"yarrp-udp": "UDP", "yarrp-icmp": "ICMP", "yarrp-tcp": "TCP_ACK"}
 INTERNAL = ("tracelab-classic", "tracelab-paris", "tracelab-mda")
-ALL_TOOLS = (*EXTERNAL, *INTERNAL)
+ALL_TOOLS = (*EXTERNAL, *DUBLIN, *YARRP, *INTERNAL)
+
+
+def _need(prog: str) -> str:
+    path = shutil.which(prog)
+    if not path:
+        raise SystemExit(f"tracelab: {prog} not found on PATH (run 'make build')")
+    return path
+
+
+def run_dublin(name: str, args) -> Trace:
+    """Dublin writes trace.json into its working directory: run it in a temp dir."""
+    paths = 1 if name == "dublin" else args.paths
+    argv = [_need("dublin-traceroute"), args.dst, f"--npaths={paths}", "--min-ttl=1",
+            f"--max-ttl={args.max_ttl}", f"--delay={max(1, round(args.gap))}",
+            f"--sport={args.sport or 12345}", f"--dport={33434 + args.flow * paths}"]
+    with tempfile.TemporaryDirectory(prefix="dublin-") as tmp:
+        res = subprocess.run(argv, cwd=tmp, capture_output=True, text=True, timeout=args.deadline)
+        out = Path(tmp) / "trace.json"
+        if out.exists():
+            trace = parsers.parse_dublin(out.read_text(), socket.gethostbyname(args.dst),
+                                         ttls_per_flow=args.max_ttl)
+        else:
+            trace = Trace("dublin-traceroute", "paris" if paths == 1 else "multipath", args.dst)
+            trace.meta["error"] = (res.stderr or res.stdout).strip()[-300:]
+    trace.meta["argv"] = ["dublin-traceroute", *argv[1:]]
+    return trace
+
+
+def run_yarrp(name: str, args) -> Trace:
+    """Yarrp reads targets from a file and writes a .yrp file.
+
+    Inside the lab the ``yarrp-lab`` build is used (2 s instead of 60 s final
+    wait, startup race fixed; see scripts/build-tools.sh); elsewhere plain yarrp.
+    """
+    prog = "yarrp-lab" if os.environ.get("NETLAB_TOPO") and shutil.which("yarrp-lab") else "yarrp"
+    _need(prog)
+    pps = max(1, round(1000 / args.gap)) if args.gap > 0 else 1000
+    # Yarrp needs a power-of-two max TTL (see parsers.parse_yarrp); round up.
+    max_ttl = 1 << max(0, args.max_ttl - 1).bit_length()
+    with tempfile.TemporaryDirectory(prefix="yarrp-") as tmp:
+        targets, out = Path(tmp) / "targets.txt", Path(tmp) / "out.yrp"
+        addr = socket.gethostbyname(args.dst)  # yarrp takes addresses only
+        targets.write_text(addr + "\n")
+        argv = [prog, "-i", str(targets), "-t", YARRP[name], "-m", str(max_ttl), "-r", str(pps),
+                "-p", str(80 + args.flow), "-o", str(out)]
+        # Yarrp allows one instance per machine via a lock in $HOME/.yarrp/.
+        # Parallel labs are separate networks, so give each run its own lock.
+        env = os.environ | {"HOME": tmp} if os.environ.get("NETLAB_TOPO") else None
+        res = subprocess.run(argv, capture_output=True, text=True, timeout=args.deadline, env=env)
+        traces = parsers.parse_yarrp(out.read_text()) if out.exists() else []
+    trace = next((t for t in traces if t.dst == addr), None)
+    if trace is None:
+        trace = Trace("yarrp", YARRP[name].lower(), addr, meta={"probes_sent": max_ttl})
+        trace.meta["error"] = (res.stderr or res.stdout).strip()[-300:] or "no replies recorded"
+    trace.meta["argv"] = [prog, "-t", YARRP[name], "-m", str(max_ttl), "-r", str(pps), "-p", str(80 + args.flow)]
+    return trace
 
 
 def run_tool(name: str, args) -> Trace:
@@ -38,7 +109,7 @@ def run_tool(name: str, args) -> Trace:
         if not shutil.which(argv[0]):
             raise SystemExit(f"tracelab: {argv[0]} not found on PATH (run 'make build'?)")
         res = subprocess.run(argv, capture_output=True, text=True, timeout=args.deadline)
-        tool = argv[0]
+        tool = LABEL.get(name, argv[0])
         if algorithm == "mda":
             trace = parsers.parse_mda(res.stdout, tool)
         else:
@@ -46,6 +117,10 @@ def run_tool(name: str, args) -> Trace:
         trace.meta["argv"] = argv
         if res.returncode != 0 or not trace.probes:
             trace.meta["error"] = (res.stderr or res.stdout).strip()[-300:]
+    elif name in DUBLIN:
+        trace = run_dublin(name, args)
+    elif name in YARRP:
+        trace = run_yarrp(name, args)
     elif name in INTERNAL:
         from . import probing
 
@@ -197,6 +272,9 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--seed", type=int, help="seed for random choices (reproducible campaigns)")
         p.add_argument("--alpha", type=float, default=0.05, help="MDA failure bound (default 0.05)")
         p.add_argument("--deadline", type=float, default=120, help="kill external tools after N s")
+        p.add_argument("--gap", type=float, default=1.0,
+                       help="ms between probes for dublin (--delay) and yarrp (rate = 1000/gap pps); default 1")
+        p.add_argument("--paths", type=int, default=20, help="flows probed by dublin-multi (default 20)")
 
     def truth_opts(p):
         p.add_argument("--topo", help="lab topology to use as ground truth")

@@ -1,0 +1,36 @@
+# Dst_Port: 80
+# Fill_Mode: 32
+# Max_TTL: 8
+# Min_TTL: 1
+# Output: udp.yrp
+# Output_Fields: target sec usec type code ttl hop rtt ipid psize rsize rttl rtos mpls count
+# Program: Yarrp v0.8 (b621084)
+# RTT_Granularity: us
+# Random: 1
+# Rate: 1000
+# Seed: 7
+# SourceIP: 10.0.1.1
+# Start: Fri, 20 Nov 2026 19:54:33 -0600
+# TTL_Nbrhd: 0
+# Targets: t.txt
+# Trace_Type: UDP
+10.0.7.2 1795226074 141608 11 0 1 10.0.1.2 187 27435 33 61 64 192 0 1
+10.0.7.2 1795226074 141631 11 0 4 10.0.4.2 152 22499 33 61 62 192 0 2
+10.0.7.2 1795226074 142229 3 3 7 10.0.7.2 108 64406 33 61 61 192 0 3
+10.0.7.2 1795226074 142783 3 3 6 10.0.7.2 91 64407 33 61 61 192 0 4
+10.0.7.2 1795226074 143306 11 0 3 10.0.5.2 79 27038 33 61 62 192 0 5
+10.0.7.2 1795226074 143853 3 3 8 10.0.7.2 81 64408 33 61 61 192 0 6
+10.0.7.2 1795226074 144361 3 3 5 10.0.7.2 75 64409 33 61 61 192 0 7
+10.0.7.2 1795226074 144815 11 0 2 10.0.3.2 27 2512 33 61 63 192 0 8
+# End: Fri, 20 Nov 2026 19:54:36 -0600
+# Bad_Resp: 0
+# Fills: 0
+# Outside_TTL: 0
+# Outside_BGP: 0
+# Outside_Addr: 0
+# Skipped_Nbr: 0
+# Skipped_BGP: 0
+# Pkts: 8
+# Elapsed: 2.20s
+# PPS: 3.63
+#

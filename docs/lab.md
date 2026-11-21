@@ -68,7 +68,13 @@ Rules the emulator follows:
   - `per-flow`: Linux ECMP hashing on the 5-tuple (`fib_multipath_hash_policy=1`).
   - `per-destination`: hashing on source and destination address only.
   - `per-packet`: each packet gets a random mark (nftables `numgen random`) and is policy-routed on it.
-- Node options: `kind`, `balance`, `silent`, `icmp_ratelimit` (ms between ICMP errors; default 0 = unlimited).
+- Node options: `kind`, `balance`, `silent`, `icmp_ratelimit` (ms between ICMP errors; default 0 = unlimited),
+  `nat` (see below).
+- `nat = "NEIGHBOUR"` on a router makes it a home-router style NAT: NEIGHBOUR and everything
+  behind it is the inside. Traffic from the inside leaving through another interface is
+  masqueraded (nftables, Linux conntrack), and routers outside get **no route** to the inside
+  subnets, as on the Internet. So a probe the NAT does not translate gets no answer.
+  See `lab/topologies/nat.toml` and its control `nat-control.toml`.
 
 ## Fidelity limits (read before trusting a result)
 
@@ -81,3 +87,10 @@ Rules the emulator follows:
 - **Timing.** RTTs are microseconds on veth; use `delay`/`loss` on links if timing matters
   (needs the `sch_netem` kernel module to be loadable).
 - **Scale.** At most 254 links; IPv4 only.
+- **NAT.** The lab's NAT is Linux conntrack, which translates replies correctly, including
+  the probe quoted inside ICMP errors, and leaves the IP ID alone. Real home routers vary
+  (Dublin flags them by the IP ID they rewrite); a failure seen only on a real router may be
+  that router's NAT, not the tool.
+- **Yarrp timing.** Inside the lab tracelab runs `yarrp-lab`: 2 s final wait instead of 60 s,
+  and a 200 ms pause so its listener is ready before the first probe (with ~50 µs RTTs the
+  first replies otherwise arrive before the socket exists). Plain `yarrp` is unchanged.
