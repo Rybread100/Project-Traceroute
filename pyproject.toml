@@ -1,0 +1,28 @@
+[project]
+name = "tracelab"
+version = "0.1.0"
+description = "Workspace tooling for studying traceroute algorithms (classic, Paris, MDA)"
+requires-python = ">=3.11"
+dependencies = []  # the core deliberately uses only the standard library
+
+[project.optional-dependencies]
+analysis = ["numpy", "pandas", "matplotlib", "networkx", "jupyterlab", "scapy"]
+dev = ["pytest", "ruff"]
+
+[project.scripts]
+tracelab = "tracelab.cli:main"
+netlab = "tracelab.netlab:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+src = ["src", "tests"]

@@ -1,0 +1,13 @@
+name = "line"
+description = """
+Baseline: a single path, no load balancing. Every algorithm must agree here.
+  src - r1 - r2 - r3 - dst
+"""
+links = [["src", "r1"], ["r1", "r2"], ["r2", "r3"], ["r3", "dst"]]
+
+[nodes]
+src = { kind = "host" }
+r1 = {}
+r2 = {}
+r3 = {}
+dst = { kind = "host" }

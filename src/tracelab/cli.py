@@ -1,0 +1,251 @@
+"""tracelab command line: probe, parse, run campaigns, analyse."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import random
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from . import anomalies, parsers
+from .model import Trace, dump_jsonl, load_jsonl
+
+# name -> (algorithm, argv builder). {flow} lets a campaign vary the flow id
+# between runs for tools that keep it constant within a run.
+EXTERNAL = {
+    "traceroute": ("classic", lambda a: ["traceroute", "-n", "-q", str(a.queries), "-w", str(a.wait), a.dst]),
+    "traceroute-icmp": ("classic", lambda a: ["traceroute", "-n", "-I", "-q", str(a.queries), "-w", str(a.wait), a.dst]),
+    "paris-traceroute": ("paris", lambda a: ["paris-traceroute", "-n", "-q", str(a.queries), "-w", str(a.wait),
+                                             "-s", str(33456 + a.flow), a.dst]),
+    "paris-traceroute-mda": ("mda", lambda a: ["paris-traceroute", "-n", "-a", "mda", "-w", str(a.wait),
+                                               "-s", str(33456 + a.flow), a.dst]),
+}
+INTERNAL = ("tracelab-classic", "tracelab-paris", "tracelab-mda")
+ALL_TOOLS = (*EXTERNAL, *INTERNAL)
+
+
+def run_tool(name: str, args) -> Trace:
+    """Run one measurement with tool ``name`` and return it as a Trace."""
+    started = time.time()
+    if name in EXTERNAL:
+        algorithm, build = EXTERNAL[name]
+        argv = build(args)
+        if not shutil.which(argv[0]):
+            raise SystemExit(f"tracelab: {argv[0]} not found on PATH (run 'make build'?)")
+        res = subprocess.run(argv, capture_output=True, text=True, timeout=args.deadline)
+        tool = argv[0]
+        if algorithm == "mda":
+            trace = parsers.parse_mda(res.stdout, tool)
+        else:
+            trace = parsers.parse_traceroute(res.stdout, tool, algorithm)
+        trace.meta["argv"] = argv
+        if res.returncode != 0 or not trace.probes:
+            trace.meta["error"] = (res.stderr or res.stdout).strip()[-300:]
+    elif name in INTERNAL:
+        from . import probing
+
+        algorithm = name.split("-", 1)[1]
+        # Like traceroute(8), classic picks a new source port per invocation;
+        # the Paris-style algorithms keep it fixed and vary only --flow.
+        sport = args.sport or (_rng(args).randrange(32768, 61000) if algorithm == "classic" else 33456)
+        with probing.Prober(args.dst, sport=sport, timeout=args.wait) as prober:
+            if algorithm == "classic":
+                trace = probing.classic(prober, args.max_ttl, args.queries)
+            elif algorithm == "paris":
+                trace = probing.paris(prober, args.max_ttl, args.queries, flow=args.flow)
+            else:
+                trace = probing.mda(prober, args.max_ttl, alpha=args.alpha)
+            trace.meta.update(probes_sent=prober.sent, sport=sport)
+    else:
+        raise SystemExit(f"tracelab: unknown tool {name!r}; choose from {', '.join(ALL_TOOLS)}")
+    if not trace.dst:
+        trace.dst = args.dst
+    trace.meta.update(started=round(started, 3), seconds=round(time.time() - started, 3))
+    if os.environ.get("NETLAB_TOPO"):
+        trace.meta["topology"] = os.environ["NETLAB_TOPO"]
+    return trace
+
+
+def _rng(args) -> random.Random:
+    if not hasattr(args, "_rng"):
+        args._rng = random.Random(args.seed)  # seed None => OS entropy
+    return args._rng
+
+
+def load_truth(args) -> dict | None:
+    if getattr(args, "topo", None):
+        from .netlab import load_plan
+
+        return load_plan(args.topo).truth()
+    path = getattr(args, "truth", None) or os.environ.get("NETLAB_MAP")
+    return json.loads(Path(path).read_text()) if path else None
+
+
+def _names(truth: dict | None) -> dict[str, str]:
+    return dict(truth["addr"]) if truth else {}
+
+
+def cmd_trace(args) -> int:
+    trace = run_tool(args.tool, args)
+    truth = load_truth(args)
+    if args.json:
+        print(json.dumps(trace.to_dict()))
+    else:
+        print(trace.render(_names(truth)))
+        _print_findings(trace, truth)
+    return 0
+
+
+def _print_findings(trace: Trace, truth: dict | None) -> None:
+    names = _names(truth)
+    nm = lambda a: names.get(a, a)  # noqa: E731
+    for ttl, a in anomalies.loops(trace):
+        print(f"  ! loop: {nm(a)} at hops {ttl} and {ttl + 1}")
+    for a, i, j in anomalies.cycles(trace):
+        print(f"  ! cycle: {nm(a)} at hops {i} and {j}")
+    for ttl, mids in anomalies.diamonds(trace):
+        print(f"  ! diamond: {len(mids)} interfaces at hop {ttl}: {', '.join(map(nm, mids))}")
+    if truth:
+        rep = anomalies.check_truth(trace, truth)
+        for a, b in sorted(rep.false_links):
+            print(f"  ! FALSE LINK (not in topology): {a} -> {b}")
+
+
+def cmd_campaign(args) -> int:
+    tools = [t.strip() for t in args.tools.split(",") if t.strip()]
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    base_flow = args.flow
+    with open(out, "a" if args.append else "w") as fh:
+        for run in range(args.runs):
+            for tool in tools:
+                args.flow = base_flow + (run if args.vary_flow else 0)
+                trace = run_tool(tool, args)
+                trace.meta["run"] = run
+                dump_jsonl([trace], fh)
+            if not args.quiet and (run + 1) % max(1, args.runs // 10) == 0:
+                print(f"tracelab: run {run + 1}/{args.runs}", file=sys.stderr)
+    print(f"tracelab: wrote {args.runs * len(tools)} traces to {out}", file=sys.stderr)
+    return 0
+
+
+def cmd_parse(args) -> int:
+    text = Path(args.file).read_text() if args.file != "-" else sys.stdin.read()
+    if args.format == "mda":
+        trace = parsers.parse_mda(text)
+    else:
+        trace = parsers.parse_traceroute(text, args.format, "paris" if "paris" in args.format else "classic")
+    print(json.dumps(trace.to_dict()))
+    return 0
+
+
+def cmd_analyze(args) -> int:
+    traces = [t for f in args.files for t in load_jsonl(f)]
+    truth = load_truth(args)
+    rows = anomalies.summarize(traces, truth)
+    table = anomalies.to_markdown(rows)
+    print(table)
+    if args.md:
+        Path(args.md).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.md).write_text(table + "\n")
+    if args.show:
+        for t in traces[: args.show]:
+            print("\n" + t.render(_names(truth)))
+            _print_findings(t, truth)
+    return 0
+
+
+def cmd_graph(args) -> int:
+    """Graphviz DOT of everything a set of traces discovered."""
+    truth = load_truth(args)
+    owner = _names(truth)
+    edges: dict[tuple[str, str], set[str]] = {}
+    for f in args.files:
+        for t in load_jsonl(f):
+            if args.tool and t.label != args.tool:
+                continue
+            for a, b in anomalies.inferred_links(t):
+                a, b = owner.get(a, a), owner.get(b, b)
+                if a != b:
+                    edges.setdefault((a, b), set()).add(t.label)
+    real = {frozenset(e) for e in truth["edges"]} if truth else None
+    print("digraph traces {\n  rankdir=LR; node [shape=box, fontname=monospace];")
+    for (a, b), _labels in sorted(edges.items()):
+        false = real is not None and frozenset((a, b)) not in real
+        style = ' [color=red, style=dashed, label="false"]' if false else ""
+        print(f'  "{a}" -> "{b}"{style};')
+    print("}")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="tracelab", description=__doc__)
+    sub = ap.add_subparsers(dest="command", required=True)
+
+    def probing_opts(p):
+        p.add_argument("dst")
+        p.add_argument("-q", "--queries", type=int, default=3, help="probes per hop (default 3)")
+        p.add_argument("-w", "--wait", type=float, default=1.0, help="reply timeout in s (default 1)")
+        p.add_argument("-m", "--max-ttl", type=int, default=30)
+        p.add_argument("--flow", type=int, default=0, help="flow id for Paris-style tools")
+        p.add_argument("--sport", type=int, help="fix the UDP source port of tracelab-* tools")
+        p.add_argument("--seed", type=int, help="seed for random choices (reproducible campaigns)")
+        p.add_argument("--alpha", type=float, default=0.05, help="MDA failure bound (default 0.05)")
+        p.add_argument("--deadline", type=float, default=120, help="kill external tools after N s")
+
+    def truth_opts(p):
+        p.add_argument("--topo", help="lab topology to use as ground truth")
+        p.add_argument("--truth", help="ground-truth JSON (default: $NETLAB_MAP inside the lab)")
+
+    p = sub.add_parser("trace", help="run one measurement and print it")
+    p.add_argument("-t", "--tool", default="tracelab-paris", choices=ALL_TOOLS)
+    p.add_argument("--json", action="store_true")
+    probing_opts(p)
+    truth_opts(p)
+    p.set_defaults(fn=cmd_trace)
+
+    p = sub.add_parser("campaign", help="repeat measurements with several tools, save JSONL")
+    p.add_argument("--tools", default="traceroute,paris-traceroute", help=f"comma list of: {', '.join(ALL_TOOLS)}")
+    p.add_argument("--runs", type=int, default=20)
+    p.add_argument("--out", required=True)
+    p.add_argument("--append", action="store_true")
+    p.add_argument("--quiet", action="store_true")
+    p.add_argument("--no-vary-flow", dest="vary_flow", action="store_false",
+                   help="keep the Paris flow id fixed across runs (default: run N uses flow N)")
+    probing_opts(p)
+    p.set_defaults(fn=cmd_campaign)
+
+    p = sub.add_parser("parse", help="convert saved tool output to trace JSON")
+    p.add_argument("-f", "--format", default="traceroute", choices=("traceroute", "paris-traceroute", "mda"))
+    p.add_argument("file", help="text file, or - for stdin")
+    p.set_defaults(fn=cmd_parse)
+
+    p = sub.add_parser("analyze", help="anomaly statistics for JSONL trace files")
+    p.add_argument("files", nargs="+")
+    p.add_argument("--md", help="also write the table to this Markdown file")
+    p.add_argument("--show", type=int, default=0, metavar="N", help="print the first N traces")
+    truth_opts(p)
+    p.set_defaults(fn=cmd_analyze)
+
+    p = sub.add_parser("graph", help="Graphviz DOT of the links found in JSONL trace files")
+    p.add_argument("files", nargs="+")
+    p.add_argument("--tool", help="only this tool/algorithm label, e.g. traceroute/classic")
+    truth_opts(p)
+    p.set_defaults(fn=cmd_graph)
+
+    args = ap.parse_args(argv)
+    try:
+        return args.fn(args)
+    except PermissionError:
+        raise SystemExit("tracelab: raw sockets need privileges; run inside 'netlab run ...' or as root")
+    except BrokenPipeError:
+        return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

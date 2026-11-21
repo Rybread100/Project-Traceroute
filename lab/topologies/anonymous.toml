@@ -1,0 +1,32 @@
+name = "anonymous"
+description = """
+Unequal diamond where router `a` never answers (a 'star' hop).
+Stars next to a load balancer are a second source of misleading output.
+
+                .- a* -----.
+  src - lb -<               >- m - dst
+                '- b - c --'
+"""
+links = [
+  ["src", "lb"],
+  ["lb", "a"],
+  ["lb", "b"],
+  ["a", "m"],
+  ["b", "c"],
+  ["c", "m"],
+  ["m", "dst"],
+]
+
+[nodes]
+src = { kind = "host" }
+lb = { balance = "per-flow" }
+a = { silent = true }
+b = {}
+c = {}
+m = {}
+dst = { kind = "host" }
+
+[[routes]]
+node = "lb"
+to = "dst"
+via = ["a", "b"]

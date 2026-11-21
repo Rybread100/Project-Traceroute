@@ -1,0 +1,19 @@
+[submodule "third_party/libparistraceroute"]
+	path = third_party/libparistraceroute
+	url = https://github.com/libparistraceroute/libparistraceroute
+	ignore = dirty
+[submodule "third_party/yarrp"]
+	path = third_party/yarrp
+	url = https://github.com/cmand/yarrp
+[submodule "third_party/dublin-traceroute"]
+	path = third_party/dublin-traceroute
+	url = https://github.com/insomniacslk/dublin-traceroute
+[submodule "third_party/libtins"]
+	path = third_party/libtins
+	url = https://github.com/mfontanini/libtins
+[submodule "third_party/jsoncpp"]
+	path = third_party/jsoncpp
+	url = https://github.com/open-source-parsers/jsoncpp
+[submodule "third_party/zlib"]
+	path = third_party/zlib
+	url = https://github.com/madler/zlib
