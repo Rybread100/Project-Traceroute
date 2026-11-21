@@ -46,7 +46,15 @@ build_dublin() {
 
 build_yarrp() {
   # Yarrp includes <zlib.h> unconditionally (for gzipped target lists).
-  [ -f "$PREFIX/include/zlib.h" ] || cmake_build zlib -DZLIB_BUILD_EXAMPLES=OFF
+  # zlib's CMake renames zconf.h inside its source tree, so build it from a copy.
+  if [ ! -f "$PREFIX/include/zlib.h" ]; then
+    submodule zlib
+    echo "== building zlib"
+    rm -rf "$BUILD/zlib-src" && mkdir -p "$BUILD" && cp -a "$ROOT/third_party/zlib" "$BUILD/zlib-src"
+    cmake -S "$BUILD/zlib-src" -B "$BUILD/zlib" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$PREFIX" \
+      -DZLIB_BUILD_EXAMPLES=OFF -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -Wno-dev >/dev/null
+    cmake --build "$BUILD/zlib" -j"$JOBS" >/dev/null && cmake --install "$BUILD/zlib" >/dev/null
+  fi
   submodule yarrp
   echo "== building yarrp"
   local src="$ROOT/third_party/yarrp" out="$BUILD/yarrp"
