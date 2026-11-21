@@ -33,7 +33,9 @@ What is in here:
   (loops, cycles, diamonds) and compares every trace with the lab's ground truth. It also has
   our own implementations of classic, Paris and MDA probing.
 - **experiments** 01-04 reproduce the Paris traceroute paper; 05 compares Paris, Dublin and
-  Yarrp on every lab network; 06 tests which tools and protocols survive a NAT.
+  Yarrp on every lab network; 06 tests which tools and protocols survive a NAT; 07 runs the
+  team's evaluation framework (12 metrics, graphs) over 43 targets:
+  [results/07-evaluation/report.md](results/07-evaluation/report.md).
 
 ## Quick start
 
@@ -101,7 +103,7 @@ $ bin/netlab run unequal-diamond -n src -- tracelab trace -t tracelab-classic ds
 
 ```bash
 make help                      # all targets
-make test                      # 44 tests, ~20 s
+make test                      # 53 tests, ~20 s
 make lab TOPO=diamond          # interactive shell inside a lab ('ns NODE CMD' runs on a node)
 make exp-01                    # one experiment;  make experiments RUNS=200  for all
 bin/netlab list                # available topologies

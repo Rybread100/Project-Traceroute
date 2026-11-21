@@ -139,6 +139,7 @@ def parse_dublin(text: str, dst: str = "", tool: str = "dublin-traceroute",
     data = json.loads(text)
     flows: dict = data.get("flows") or {}
     probes: list[Probe] = []
+    when: dict[int, float] = {}  # id(probe) -> reply time (s since epoch)
     nat_ids: set[int] = set()
     sent = 0
     for port, hops in sorted(flows.items(), key=lambda kv: int(kv[0])):
@@ -156,8 +157,10 @@ def parse_dublin(text: str, dst: str = "", tool: str = "dublin-traceroute",
             kind = _kind(11 if 11 in codes else 3 if 3 in codes else None, icmp.get("description", ""))
             if h.get("nat_id"):
                 nat_ids.add(h["nat_id"])
-            flow_probes.append(Probe(ttl, rec["ip"]["src"], round(h.get("rtt_usec", 0) / 1000, 3),
-                                     int(port), kind))
+            p = Probe(ttl, rec["ip"]["src"], round(h.get("rtt_usec", 0) / 1000, 3), int(port), kind)
+            if rec.get("timestamp"):
+                when[id(p)] = float(rec["timestamp"])
+            flow_probes.append(p)
         probes += _trim_after_destination(sorted(flow_probes, key=lambda p: p.ttl), dst)
     multi = len(flows) > 1
     links: list[tuple[str, str]] = []
@@ -174,7 +177,8 @@ def parse_dublin(text: str, dst: str = "", tool: str = "dublin-traceroute",
         links = list(dict.fromkeys(links))
     if ttls_per_flow:
         sent = ttls_per_flow * len(flows)
-    meta = {"probes_sent": sent, "paths": len(flows), "nat_detected": bool(nat_ids)}
+    meta = {"probes_sent": sent, "paths": len(flows), "nat_detected": bool(nat_ids),
+            "times": [when.get(id(p)) for p in probes]}
     return Trace(tool, "multipath" if multi else "paris", dst, probes, links, meta)
 
 
@@ -195,6 +199,7 @@ def parse_yarrp(text: str, tool: str = "yarrp") -> list[Trace]:
     """
     header: dict[str, str] = {}
     by_target: dict[str, dict[int, Probe]] = {}
+    when: dict[int, float] = {}
     bogus = 0
     for line in text.splitlines():
         if line.startswith("#"):
@@ -209,8 +214,10 @@ def parse_yarrp(text: str, tool: str = "yarrp") -> list[Trace]:
             bogus += 1
             continue
         scale = 1000 if header.get("RTT_Granularity", "us") == "us" else 1
-        by_target.setdefault(target, {}).setdefault(
-            ttl, Probe(ttl, hop, round(rtt / scale, 3), None, _kind(icmp_type)))
+        hops = by_target.setdefault(target, {})
+        if ttl not in hops:
+            hops[ttl] = Probe(ttl, hop, round(rtt / scale, 3), None, _kind(icmp_type))
+            when[id(hops[ttl])] = int(f[1]) + int(f[2]) / 1e6
     proto = header.get("Trace_Type", "?").lower()
     max_ttl = int(header.get("Max_TTL", "0") or 0)
     pkts = int(header.get("Pkts", "0") or 0)
@@ -220,5 +227,7 @@ def parse_yarrp(text: str, tool: str = "yarrp") -> list[Trace]:
         probes = [replies.get(t, Probe(t)) for t in range(1, deepest + 1)]
         meta = {"protocol": proto, "max_ttl": max_ttl,
                 "probes_sent": round(pkts / max(1, len(by_target)), 1), "bogus_replies": bogus}
-        traces.append(Trace(tool, proto, target, _trim_after_destination(probes, target), [], meta))
+        kept = _trim_after_destination(probes, target)
+        meta["times"] = [when.get(id(p)) for p in kept]
+        traces.append(Trace(tool, proto, target, kept, [], meta))
     return traces

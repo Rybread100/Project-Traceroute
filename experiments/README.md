@@ -21,7 +21,12 @@ make experiments RUNS=200
 | 05-three-tools | Paris vs Dublin vs Yarrp: accuracy, coverage, probe cost (max TTL 32, 1 probe/hop) | all six above, in parallel |
 | 06-nat | Which tools and protocols work from behind a NAT? | nat, nat-control |
 
+| 07-evaluation | The team's evaluation framework: 12 metrics in 4 categories, plus accuracy, with graphs | internet-sim (43 targets) |
+
 05 and 06 default to 30 and 20 runs per tool (Dublin and Yarrp take about 2 s per trace).
+07 ignores `RUNS` and does `EVAL_RUNS` runs (default 3, the team's rule) over the whole target
+list; its report is `results/07-evaluation/report.md`. The same evaluator works on a real host
+(`sudo bin/tracelab evaluate run targets.txt --out DIR`, then `tracelab evaluate report DIR --out ...`).
 
 New experiment: copy `_template/` to `NN-name/`, edit `run.sh`. `common.sh` provides
 `campaign TOPOLOGY TOOLS [options]` and `report TOPOLOGY`; extra options go to

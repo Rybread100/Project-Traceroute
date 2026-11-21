@@ -259,6 +259,10 @@ def cmd_graph(args) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["evaluate"]:  # its own sub-commands and --help
+        from . import evaluate
+        return evaluate.main(argv[1:])
     ap = argparse.ArgumentParser(prog="tracelab", description=__doc__)
     sub = ap.add_subparsers(dest="command", required=True)
 
@@ -315,6 +319,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--tool", help="only this tool/algorithm label, e.g. traceroute/classic")
     truth_opts(p)
     p.set_defaults(fn=cmd_graph)
+
+    sub.add_parser("evaluate", help="evaluate Paris, Dublin and Yarrp over a target list (run / report)")
 
     args = ap.parse_args(argv)
     try:

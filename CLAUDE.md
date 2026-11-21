@@ -124,6 +124,12 @@ no sudo: `make setup`. README.md explains it; results are in docs/findings.md (e
   modes never record the destination's reply; one running instance per user (~/.yarrp lock).
 - Probe cost: Dublin and Yarrp always send all 32 TTLs per target (no early stop); Paris
   stops at the destination. Lab timings are not speed measurements (fixed waits dominate).
+- Evaluation framework (12 metrics): `tracelab evaluate run TARGETS --out DIR` then
+  `tracelab evaluate report DIR --out RESULTS` computes all 12 metrics, a report and SVG graphs
+  (lab results: results/07-evaluation/report.md). Works on a real host as root too.
+- IMPORTANT: never run paris-traceroute in parallel on one host: concurrent processes take
+  each other's replies, even with different -s ports (verified). Dublin with unique --sport is fine.
+- Paris does not stop on "network unreachable": unroutable targets cost it ~15 s each.
 
 ## Last updated
 2026-11-20 (lab comparison section added; update this line and the checklist at the end of every work session)

@@ -51,7 +51,8 @@
         { "label": "03 MDA coverage: how much is found, at what probe cost?", "value": "03-mda-coverage" },
         { "label": "04 per-packet: where Paris stops helping", "value": "04-per-packet" },
         { "label": "05 three tools: Paris vs Dublin vs Yarrp on every network", "value": "05-three-tools" },
-        { "label": "06 NAT: which tools and protocols work from behind a NAT", "value": "06-nat" }
+        { "label": "06 NAT: which tools and protocols work from behind a NAT", "value": "06-nat" },
+        { "label": "07 evaluation: the team's 12 metrics + graphs, 43 targets (~5 min)", "value": "07-evaluation" }
       ],
       "default": "01-loops"
     },

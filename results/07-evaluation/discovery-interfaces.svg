@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="416" viewBox="0 0 760 416" role="img" aria-label="Unique interfaces discovered over time (run 1)">
+<style>
+svg { --surface: #fcfcfb; --text-1: #0b0b0b; --text-2: #52514e; --grid: #e4e3df; --axis: #a9a8a2;
+      --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+@media (prefers-color-scheme: dark) {
+  svg { --surface: #1a1a19; --text-1: #f0efec; --text-2: #c3c2b7; --grid: #33332f; --axis: #6b6a64;
+        --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; }
+}
+.bg { fill: var(--surface); }
+.title { fill: var(--text-1); font-size: 15px; font-weight: 600; }
+.sub { fill: var(--text-2); font-size: 12px; }
+.lab { fill: var(--text-1); font-size: 12px; }
+.val { fill: var(--text-1); font-size: 12px; font-variant-numeric: tabular-nums; }
+.tick { fill: var(--text-2); font-size: 11px; font-variant-numeric: tabular-nums; }
+.grid { stroke: var(--grid); stroke-width: 1; }
+.axis { stroke: var(--axis); stroke-width: 1; }
+.hit { fill: transparent; }
+.hit:hover + .mark, .mark:hover { opacity: 0.8; }
+</style>
+<rect class="bg" width="760" height="416" rx="8"/>
+<text class="title" x="24" y="30">Unique interfaces discovered over time (run 1)</text>
+<text class="sub" x="24" y="50">Cumulative count from the start of each tool&#x27;s run (steeper = faster discovery); each line runs until that tool</text>
+<text class="sub" x="24" y="66">finished. Paris prints no per-reply times, so its replies count when each target&#x27;s trace ends.</text>
+<line class="grid" x1="64" y1="364.0" x2="560" y2="364.0"/>
+<text class="tick" x="56" y="368.0" text-anchor="end">0</text>
+<line class="grid" x1="64" y1="308.4" x2="560" y2="308.4"/>
+<text class="tick" x="56" y="312.4" text-anchor="end">5</text>
+<line class="grid" x1="64" y1="252.8" x2="560" y2="252.8"/>
+<text class="tick" x="56" y="256.8" text-anchor="end">10</text>
+<line class="grid" x1="64" y1="197.2" x2="560" y2="197.2"/>
+<text class="tick" x="56" y="201.2" text-anchor="end">15</text>
+<line class="grid" x1="64" y1="141.6" x2="560" y2="141.6"/>
+<text class="tick" x="56" y="145.6" text-anchor="end">20</text>
+<line class="grid" x1="64" y1="86.0" x2="560" y2="86.0"/>
+<text class="tick" x="56" y="90.0" text-anchor="end">25</text>
+<text class="tick" x="64.0" y="382" text-anchor="middle">0</text>
+<text class="tick" x="146.7" y="382" text-anchor="middle">10</text>
+<text class="tick" x="229.3" y="382" text-anchor="middle">20</text>
+<text class="tick" x="312.0" y="382" text-anchor="middle">30</text>
+<text class="tick" x="394.7" y="382" text-anchor="middle">40</text>
+<text class="tick" x="477.3" y="382" text-anchor="middle">50</text>
+<text class="tick" x="560.0" y="382" text-anchor="middle">60</text>
+<line class="axis" x1="64" y1="364" x2="560" y2="364"/>
+<text class="tick" x="312.0" y="404" text-anchor="middle">seconds since the tool started</text>
+<text class="tick" transform="translate(16,225.0) rotate(-90)" text-anchor="middle">unique interfaces</text>
+<path d="M64.0,364.0 H65.8 V352.9 H65.8 V341.8 H65.8 V330.6 H65.8 V319.5 H65.8 V308.4 H65.8 V297.3 H67.3 V286.2 H67.3 V275.0 H67.3 V263.9 H78.0 V252.8 H78.0 V241.7 H78.0 V230.6 H78.0 V219.4 H78.0 V208.3 H93.3 V197.2 H93.3 V186.1 H93.3 V175.0 H96.0 V163.8 H96.0 V152.7 H109.6 V141.6 H109.6 V130.5 H157.7 V119.4 H543.8 V119.4" fill="none" stroke="var(--series-1)" stroke-width="2" stroke-linejoin="round"/>
+<circle class="hit" cx="65.8" cy="352.9" r="9"><title>Paris: 1 at 0.22 s</title></circle>
+<circle class="hit" cx="65.8" cy="341.8" r="9"><title>Paris: 2 at 0.22 s</title></circle>
+<circle class="hit" cx="65.8" cy="330.6" r="9"><title>Paris: 3 at 0.22 s</title></circle>
+<circle class="hit" cx="65.8" cy="319.5" r="9"><title>Paris: 4 at 0.22 s</title></circle>
+<circle class="hit" cx="65.8" cy="308.4" r="9"><title>Paris: 5 at 0.22 s</title></circle>
+<circle class="hit" cx="65.8" cy="297.3" r="9"><title>Paris: 6 at 0.22 s</title></circle>
+<circle class="hit" cx="67.3" cy="286.2" r="9"><title>Paris: 7 at 0.4 s</title></circle>
+<circle class="hit" cx="67.3" cy="275.0" r="9"><title>Paris: 8 at 0.4 s</title></circle>
+<circle class="hit" cx="67.3" cy="263.9" r="9"><title>Paris: 9 at 0.4 s</title></circle>
+<circle class="hit" cx="78.0" cy="252.8" r="9"><title>Paris: 10 at 1.69 s</title></circle>
+<circle class="hit" cx="78.0" cy="241.7" r="9"><title>Paris: 11 at 1.69 s</title></circle>
+<circle class="hit" cx="78.0" cy="230.6" r="9"><title>Paris: 12 at 1.69 s</title></circle>
+<circle class="hit" cx="78.0" cy="219.4" r="9"><title>Paris: 13 at 1.69 s</title></circle>
+<circle class="hit" cx="78.0" cy="208.3" r="9"><title>Paris: 14 at 1.69 s</title></circle>
+<circle class="hit" cx="93.3" cy="197.2" r="9"><title>Paris: 15 at 3.55 s</title></circle>
+<circle class="hit" cx="93.3" cy="186.1" r="9"><title>Paris: 16 at 3.55 s</title></circle>
+<circle class="hit" cx="93.3" cy="175.0" r="9"><title>Paris: 17 at 3.55 s</title></circle>
+<circle class="hit" cx="96.0" cy="163.8" r="9"><title>Paris: 18 at 3.87 s</title></circle>
+<circle class="hit" cx="96.0" cy="152.7" r="9"><title>Paris: 19 at 3.87 s</title></circle>
+<circle class="hit" cx="109.6" cy="141.6" r="9"><title>Paris: 20 at 5.51 s</title></circle>
+<circle class="hit" cx="109.6" cy="130.5" r="9"><title>Paris: 21 at 5.51 s</title></circle>
+<circle class="hit" cx="157.7" cy="119.4" r="9"><title>Paris: 22 at 11.3 s</title></circle>
+<circle class="hit" cx="543.8" cy="119.4" r="9"><title>Paris: 22 at 58 s</title></circle>
+<circle class="hit" cx="543.8" cy="119.4" r="9"><title>Paris: 22 at 58 s</title></circle>
+<line x1="543.8" y1="112.4" x2="543.8" y2="126.4" stroke="var(--series-1)" stroke-width="2"><title>Paris: run finished at 58 s</title></line>
+<path d="M64.0,364.0 H64.1 V352.9 H64.2 V341.8 H64.3 V330.6 H64.3 V319.5 H64.4 V308.4 H64.4 V297.3 H64.4 V286.2 H64.5 V275.0 H64.5 V263.9 H132.9 V252.8 H133.0 V241.7 H133.1 V230.6 H133.2 V219.4 H133.3 V208.3 H201.6 V197.2 H201.6 V186.1 H201.7 V175.0 H201.9 V163.8 H218.7 V152.7 H253.0 V141.6 H253.1 V130.5 H304.5 V119.4 H441.3 V119.4" fill="none" stroke="var(--series-2)" stroke-width="2" stroke-linejoin="round"/>
+<circle class="hit" cx="64.1" cy="352.9" r="9"><title>Dublin: 1 at 0.01 s</title></circle>
+<circle class="hit" cx="64.2" cy="341.8" r="9"><title>Dublin: 2 at 0.02 s</title></circle>
+<circle class="hit" cx="64.3" cy="330.6" r="9"><title>Dublin: 3 at 0.03 s</title></circle>
+<circle class="hit" cx="64.3" cy="319.5" r="9"><title>Dublin: 4 at 0.04 s</title></circle>
+<circle class="hit" cx="64.4" cy="308.4" r="9"><title>Dublin: 5 at 0.04 s</title></circle>
+<circle class="hit" cx="64.4" cy="297.3" r="9"><title>Dublin: 6 at 0.05 s</title></circle>
+<circle class="hit" cx="64.4" cy="286.2" r="9"><title>Dublin: 7 at 0.05 s</title></circle>
+<circle class="hit" cx="64.5" cy="275.0" r="9"><title>Dublin: 8 at 0.06 s</title></circle>
+<circle class="hit" cx="64.5" cy="263.9" r="9"><title>Dublin: 9 at 0.06 s</title></circle>
+<circle class="hit" cx="132.9" cy="252.8" r="9"><title>Dublin: 10 at 8.34 s</title></circle>
+<circle class="hit" cx="133.0" cy="241.7" r="9"><title>Dublin: 11 at 8.35 s</title></circle>
+<circle class="hit" cx="133.1" cy="230.6" r="9"><title>Dublin: 12 at 8.36 s</title></circle>
+<circle class="hit" cx="133.2" cy="219.4" r="9"><title>Dublin: 13 at 8.37 s</title></circle>
+<circle class="hit" cx="133.3" cy="208.3" r="9"><title>Dublin: 14 at 8.38 s</title></circle>
+<circle class="hit" cx="201.6" cy="197.2" r="9"><title>Dublin: 15 at 16.6 s</title></circle>
+<circle class="hit" cx="201.6" cy="186.1" r="9"><title>Dublin: 16 at 16.6 s</title></circle>
+<circle class="hit" cx="201.7" cy="175.0" r="9"><title>Dublin: 17 at 16.7 s</title></circle>
+<circle class="hit" cx="201.9" cy="163.8" r="9"><title>Dublin: 18 at 16.7 s</title></circle>
+<circle class="hit" cx="218.7" cy="152.7" r="9"><title>Dublin: 19 at 18.7 s</title></circle>
+<circle class="hit" cx="253.0" cy="141.6" r="9"><title>Dublin: 20 at 22.9 s</title></circle>
+<circle class="hit" cx="253.1" cy="130.5" r="9"><title>Dublin: 21 at 22.9 s</title></circle>
+<circle class="hit" cx="304.5" cy="119.4" r="9"><title>Dublin: 22 at 29.1 s</title></circle>
+<circle class="hit" cx="441.3" cy="119.4" r="9"><title>Dublin: 22 at 45.6 s</title></circle>
+<circle class="hit" cx="441.3" cy="119.4" r="9"><title>Dublin: 22 at 45.6 s</title></circle>
+<line x1="441.3" y1="112.4" x2="441.3" y2="126.4" stroke="var(--series-2)" stroke-width="2"><title>Dublin: run finished at 45.6 s</title></line>
+<path d="M64.0,364.0 H65.7 V352.9 H66.2 V341.8 H66.3 V330.6 H66.3 V319.5 H66.3 V308.4 H66.5 V297.3 H66.8 V286.2 H66.9 V275.0 H67.1 V263.9 H67.8 V252.8 H68.0 V241.7 H68.1 V230.6 H68.2 V219.4 H68.6 V208.3 H68.7 V197.2 H71.6 V186.1 H72.8 V175.0 H74.2 V163.8 H75.8 V152.7 H77.3 V141.6 H85.3 V130.5 H86.5 V119.4 H104.7 V119.4" fill="none" stroke="var(--series-3)" stroke-width="2" stroke-linejoin="round"/>
+<circle class="hit" cx="65.7" cy="352.9" r="9"><title>Yarrp: 1 at 0.2 s</title></circle>
+<circle class="hit" cx="66.2" cy="341.8" r="9"><title>Yarrp: 2 at 0.27 s</title></circle>
+<circle class="hit" cx="66.3" cy="330.6" r="9"><title>Yarrp: 3 at 0.27 s</title></circle>
+<circle class="hit" cx="66.3" cy="319.5" r="9"><title>Yarrp: 4 at 0.28 s</title></circle>
+<circle class="hit" cx="66.3" cy="308.4" r="9"><title>Yarrp: 5 at 0.28 s</title></circle>
+<circle class="hit" cx="66.5" cy="297.3" r="9"><title>Yarrp: 6 at 0.3 s</title></circle>
+<circle class="hit" cx="66.8" cy="286.2" r="9"><title>Yarrp: 7 at 0.34 s</title></circle>
+<circle class="hit" cx="66.9" cy="275.0" r="9"><title>Yarrp: 8 at 0.35 s</title></circle>
+<circle class="hit" cx="67.1" cy="263.9" r="9"><title>Yarrp: 9 at 0.37 s</title></circle>
+<circle class="hit" cx="67.8" cy="252.8" r="9"><title>Yarrp: 10 at 0.46 s</title></circle>
+<circle class="hit" cx="68.0" cy="241.7" r="9"><title>Yarrp: 11 at 0.49 s</title></circle>
+<circle class="hit" cx="68.1" cy="230.6" r="9"><title>Yarrp: 12 at 0.49 s</title></circle>
+<circle class="hit" cx="68.2" cy="219.4" r="9"><title>Yarrp: 13 at 0.5 s</title></circle>
+<circle class="hit" cx="68.6" cy="208.3" r="9"><title>Yarrp: 14 at 0.56 s</title></circle>
+<circle class="hit" cx="68.7" cy="197.2" r="9"><title>Yarrp: 15 at 0.57 s</title></circle>
+<circle class="hit" cx="71.6" cy="186.1" r="9"><title>Yarrp: 16 at 0.92 s</title></circle>
+<circle class="hit" cx="72.8" cy="175.0" r="9"><title>Yarrp: 17 at 1.06 s</title></circle>
+<circle class="hit" cx="74.2" cy="163.8" r="9"><title>Yarrp: 18 at 1.24 s</title></circle>
+<circle class="hit" cx="75.8" cy="152.7" r="9"><title>Yarrp: 19 at 1.43 s</title></circle>
+<circle class="hit" cx="77.3" cy="141.6" r="9"><title>Yarrp: 20 at 1.6 s</title></circle>
+<circle class="hit" cx="85.3" cy="130.5" r="9"><title>Yarrp: 21 at 2.58 s</title></circle>
+<circle class="hit" cx="86.5" cy="119.4" r="9"><title>Yarrp: 22 at 2.72 s</title></circle>
+<circle class="hit" cx="104.7" cy="119.4" r="9"><title>Yarrp: 22 at 4.92 s</title></circle>
+<circle class="hit" cx="104.7" cy="119.4" r="9"><title>Yarrp: 22 at 4.92 s</title></circle>
+<line x1="104.7" y1="112.4" x2="104.7" y2="126.4" stroke="var(--series-3)" stroke-width="2"><title>Yarrp: run finished at 4.92 s</title></line>
+<rect x="572" y="114.4" width="10" height="10" rx="2" fill="var(--series-2)"/>
+<text class="lab" x="588" y="123.4">Dublin 22, done 45.6 s</text>
+<rect x="572" y="130.4" width="10" height="10" rx="2" fill="var(--series-1)"/>
+<text class="lab" x="588" y="139.4">Paris 22, done 58 s</text>
+<rect x="572" y="146.4" width="10" height="10" rx="2" fill="var(--series-3)"/>
+<text class="lab" x="588" y="155.4">Yarrp 22, done 4.92 s</text>
+</svg>
