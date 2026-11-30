@@ -1,0 +1,33 @@
+name = "unequal-diamond"
+description = """
+Per-flow load balancer over two paths of different length (Fig. 2/3 of Augustin et al., IMC 2006).
+Classic traceroute reports loops (m at two consecutive hops); Paris traceroute does not.
+
+                .- a ------.
+  src - lb -<               >- m - dst
+                '- b - c --'
+"""
+links = [
+  ["src", "lb"],
+  ["lb", "a"],
+  ["lb", "b"],
+  ["a", "m"],
+  ["b", "c"],
+  ["c", "m"],
+  ["m", "dst"],
+]
+
+[nodes]
+src = { kind = "host" }
+lb = { balance = "per-flow" }
+a = {}
+b = {}
+c = {}
+m = {}
+dst = { kind = "host" }
+
+# Shortest-path routing alone would only use `a`; force both branches.
+[[routes]]
+node = "lb"
+to = "dst"
+via = ["a", "b"]

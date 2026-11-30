@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="984" height="256" viewBox="0 0 984 256" role="img" aria-label="Accuracy against the lab&#x27;s ground truth">
+<style>
+svg { --surface: #fcfcfb; --text-1: #0b0b0b; --text-2: #52514e; --grid: #e4e3df; --axis: #a9a8a2;
+      --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+@media (prefers-color-scheme: dark) {
+  svg { --surface: #1a1a19; --text-1: #f0efec; --text-2: #c3c2b7; --grid: #33332f; --axis: #6b6a64;
+        --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; }
+}
+.bg { fill: var(--surface); }
+.title { fill: var(--text-1); font-size: 15px; font-weight: 600; }
+.sub { fill: var(--text-2); font-size: 12px; }
+.lab { fill: var(--text-1); font-size: 12px; }
+.val { fill: var(--text-1); font-size: 12px; font-variant-numeric: tabular-nums; }
+.tick { fill: var(--text-2); font-size: 11px; font-variant-numeric: tabular-nums; }
+.grid { stroke: var(--grid); stroke-width: 1; }
+.axis { stroke: var(--axis); stroke-width: 1; }
+.hit { fill: transparent; }
+.hit:hover + .mark, .mark:hover { opacity: 0.8; }
+</style>
+<rect class="bg" width="984" height="256" rx="8"/>
+<text class="title" x="24" y="30">Accuracy against the lab&#x27;s ground truth</text>
+<text class="sub" x="24" y="50">43 targets, mean of 3 runs per tool, max TTL 32, UDP, lab network internet-sim</text>
+<text class="lab" x="24" y="86" font-weight="600">False edges</text>
+<text class="tick" x="24" y="102">links that do not exist  (lower is better)</text>
+<line class="grid" x1="88.0" y1="110" x2="88.0" y2="198"/>
+<text class="tick" x="88.0" y="212" text-anchor="middle">0</text>
+<line class="grid" x1="177.0" y1="110" x2="177.0" y2="198"/>
+<text class="tick" x="177.0" y="212" text-anchor="middle">0.4</text>
+<line class="grid" x1="266.0" y1="110" x2="266.0" y2="198"/>
+<text class="tick" x="266.0" y="212" text-anchor="middle">0.8</text>
+<text class="lab" x="80" y="127" text-anchor="end">Paris</text>
+<rect class="hit" x="24" y="111" width="290" height="26"><title>Paris: 0.67 links that do not exist</title></rect>
+<path class="mark" d="M88.0,114.0 H232.3 Q236.3,114.0 236.3,118.0 V128.0 Q236.3,132.0 232.3,132.0 H88.0 Z" style="fill: var(--series-1)"><title>Paris: 0.67 links that do not exist</title></path>
+<text class="val" x="242.3" y="127">0.67</text>
+<text class="lab" x="80" y="157" text-anchor="end">Dublin</text>
+<rect class="hit" x="24" y="141" width="290" height="26"><title>Dublin: 0 links that do not exist</title></rect>
+<text class="val" x="94.0" y="157">0</text>
+<text class="lab" x="80" y="187" text-anchor="end">Yarrp</text>
+<rect class="hit" x="24" y="171" width="290" height="26"><title>Yarrp: 0 links that do not exist</title></rect>
+<text class="val" x="94.0" y="187">0</text>
+<text class="lab" x="342" y="86" font-weight="600">Edge precision</text>
+<text class="tick" x="342" y="102">% of edges that are real  (higher is better)</text>
+<line class="grid" x1="406.0" y1="110" x2="406.0" y2="198"/>
+<text class="tick" x="406.0" y="212" text-anchor="middle">0</text>
+<line class="grid" x1="495.0" y1="110" x2="495.0" y2="198"/>
+<text class="tick" x="495.0" y="212" text-anchor="middle">50</text>
+<line class="grid" x1="584.0" y1="110" x2="584.0" y2="198"/>
+<text class="tick" x="584.0" y="212" text-anchor="middle">100</text>
+<text class="lab" x="398" y="127" text-anchor="end">Paris</text>
+<rect class="hit" x="342" y="111" width="290" height="26"><title>Paris: 97.6 % of edges that are real</title></rect>
+<path class="mark" d="M406.0,114.0 H575.8 Q579.8,114.0 579.8,118.0 V128.0 Q579.8,132.0 575.8,132.0 H406.0 Z" style="fill: var(--series-1)"><title>Paris: 97.6 % of edges that are real</title></path>
+<text class="val" x="585.8" y="127">97.6</text>
+<text class="lab" x="398" y="157" text-anchor="end">Dublin</text>
+<rect class="hit" x="342" y="141" width="290" height="26"><title>Dublin: 100 % of edges that are real</title></rect>
+<path class="mark" d="M406.0,144.0 H580.0 Q584.0,144.0 584.0,148.0 V158.0 Q584.0,162.0 580.0,162.0 H406.0 Z" style="fill: var(--series-2)"><title>Dublin: 100 % of edges that are real</title></path>
+<text class="val" x="590.0" y="157">100</text>
+<text class="lab" x="398" y="187" text-anchor="end">Yarrp</text>
+<rect class="hit" x="342" y="171" width="290" height="26"><title>Yarrp: 100 % of edges that are real</title></rect>
+<path class="mark" d="M406.0,174.0 H580.0 Q584.0,174.0 584.0,178.0 V188.0 Q584.0,192.0 580.0,192.0 H406.0 Z" style="fill: var(--series-3)"><title>Yarrp: 100 % of edges that are real</title></path>
+<text class="val" x="590.0" y="187">100</text>
+<text class="lab" x="660" y="86" font-weight="600">Routers found</text>
+<text class="tick" x="660" y="102">of 21 routers  (higher is better)</text>
+<line class="grid" x1="724.0" y1="110" x2="724.0" y2="198"/>
+<text class="tick" x="724.0" y="212" text-anchor="middle">0</text>
+<line class="grid" x1="813.0" y1="110" x2="813.0" y2="198"/>
+<text class="tick" x="813.0" y="212" text-anchor="middle">10</text>
+<line class="grid" x1="902.0" y1="110" x2="902.0" y2="198"/>
+<text class="tick" x="902.0" y="212" text-anchor="middle">20</text>
+<text class="lab" x="716" y="127" text-anchor="end">Paris</text>
+<rect class="hit" x="660" y="111" width="290" height="26"><title>Paris: 20 of 21 routers</title></rect>
+<path class="mark" d="M724.0,114.0 H898.0 Q902.0,114.0 902.0,118.0 V128.0 Q902.0,132.0 898.0,132.0 H724.0 Z" style="fill: var(--series-1)"><title>Paris: 20 of 21 routers</title></path>
+<text class="val" x="908.0" y="127">20</text>
+<text class="lab" x="716" y="157" text-anchor="end">Dublin</text>
+<rect class="hit" x="660" y="141" width="290" height="26"><title>Dublin: 20 of 21 routers</title></rect>
+<path class="mark" d="M724.0,144.0 H898.0 Q902.0,144.0 902.0,148.0 V158.0 Q902.0,162.0 898.0,162.0 H724.0 Z" style="fill: var(--series-2)"><title>Dublin: 20 of 21 routers</title></path>
+<text class="val" x="908.0" y="157">20</text>
+<text class="lab" x="716" y="187" text-anchor="end">Yarrp</text>
+<rect class="hit" x="660" y="171" width="290" height="26"><title>Yarrp: 20 of 21 routers</title></rect>
+<path class="mark" d="M724.0,174.0 H898.0 Q902.0,174.0 902.0,178.0 V188.0 Q902.0,192.0 898.0,192.0 H724.0 Z" style="fill: var(--series-3)"><title>Yarrp: 20 of 21 routers</title></path>
+<text class="val" x="908.0" y="187">20</text>
+<text class="tick" x="660" y="226">The one never found (z1) is built to stay silent.</text>
+</svg>

@@ -1,0 +1,227 @@
+{
+ "paris": {
+  "runs": [
+   {
+    "interfaces": 22,
+    "edges": 25,
+    "iface_rate": 0.3790263449605865,
+    "edge_rate": 0.4307117556370301,
+    "runtime_s": 58.043458700180054,
+    "probes": 370,
+    "probe_rate": 6.374533983428045,
+    "ifaces_per_1k_probes": 59.45945945945946,
+    "coverage_pct": 100.0,
+    "reached_pct": 83.72093023255815,
+    "max_ttl_mean": 6.837209302325581,
+    "max_ttl_median": 7,
+    "max_ttl_max": 9,
+    "false_edges": 0,
+    "edge_precision_pct": 100.0,
+    "routers_found": 20,
+    "routers_total": 21
+   },
+   {
+    "interfaces": 22,
+    "edges": 28,
+    "iface_rate": 0.380482505485131,
+    "edge_rate": 0.4842504615265304,
+    "runtime_s": 57.82131814956665,
+    "probes": 370,
+    "probe_rate": 6.399023955886295,
+    "ifaces_per_1k_probes": 59.45945945945946,
+    "coverage_pct": 100.0,
+    "reached_pct": 83.72093023255815,
+    "max_ttl_mean": 6.837209302325581,
+    "max_ttl_median": 7,
+    "max_ttl_max": 9,
+    "false_edges": 2,
+    "edge_precision_pct": 92.85714285714286,
+    "routers_found": 20,
+    "routers_total": 21
+   },
+   {
+    "interfaces": 22,
+    "edges": 25,
+    "iface_rate": 0.38069414282247727,
+    "edge_rate": 0.43260698048008783,
+    "runtime_s": 57.78917384147644,
+    "probes": 370,
+    "probe_rate": 6.4025833111053,
+    "ifaces_per_1k_probes": 59.45945945945946,
+    "coverage_pct": 100.0,
+    "reached_pct": 83.72093023255815,
+    "max_ttl_mean": 6.837209302325581,
+    "max_ttl_median": 7,
+    "max_ttl_max": 9,
+    "false_edges": 0,
+    "edge_precision_pct": 100.0,
+    "routers_found": 20,
+    "routers_total": 21
+   }
+  ],
+  "repeat": {
+   "jaccard_ifaces": [
+    1.0,
+    1.0
+   ],
+   "jaccard_edges": [
+    0.8928571428571429,
+    0.8928571428571429
+   ],
+   "path_edit_mean": 0.10465116279069768,
+   "path_identical_pct": 89.53488372093024
+  },
+  "union_ifaces": 22,
+  "union_edges": 28
+ },
+ "dublin": {
+  "runs": [
+   {
+    "interfaces": 22,
+    "edges": 26,
+    "iface_rate": 0.4820694101112315,
+    "edge_rate": 0.5697183937678191,
+    "runtime_s": 45.63658165931702,
+    "probes": 1376,
+    "probe_rate": 30.151250377866116,
+    "ifaces_per_1k_probes": 15.988372093023257,
+    "coverage_pct": 100.0,
+    "reached_pct": 83.72093023255815,
+    "max_ttl_mean": 6.767441860465116,
+    "max_ttl_median": 7,
+    "max_ttl_max": 9,
+    "false_edges": 0,
+    "edge_precision_pct": 100.0,
+    "routers_found": 20,
+    "routers_total": 21
+   },
+   {
+    "interfaces": 22,
+    "edges": 25,
+    "iface_rate": 0.48193746336394594,
+    "edge_rate": 0.5476562083681203,
+    "runtime_s": 45.64907622337341,
+    "probes": 1376,
+    "probe_rate": 30.142997708581348,
+    "ifaces_per_1k_probes": 15.988372093023257,
+    "coverage_pct": 100.0,
+    "reached_pct": 83.72093023255815,
+    "max_ttl_mean": 6.767441860465116,
+    "max_ttl_median": 7,
+    "max_ttl_max": 9,
+    "false_edges": 0,
+    "edge_precision_pct": 100.0,
+    "routers_found": 20,
+    "routers_total": 21
+   },
+   {
+    "interfaces": 22,
+    "edges": 26,
+    "iface_rate": 0.4821121850608156,
+    "edge_rate": 0.569768945980964,
+    "runtime_s": 45.632532596588135,
+    "probes": 1376,
+    "probe_rate": 30.153925756531013,
+    "ifaces_per_1k_probes": 15.988372093023257,
+    "coverage_pct": 100.0,
+    "reached_pct": 83.72093023255815,
+    "max_ttl_mean": 6.767441860465116,
+    "max_ttl_median": 7,
+    "max_ttl_max": 9,
+    "false_edges": 0,
+    "edge_precision_pct": 100.0,
+    "routers_found": 20,
+    "routers_total": 21
+   }
+  ],
+  "repeat": {
+   "jaccard_ifaces": [
+    1.0,
+    1.0
+   ],
+   "jaccard_edges": [
+    0.9615384615384616,
+    0.9615384615384616
+   ],
+   "path_edit_mean": 0.08139534883720931,
+   "path_identical_pct": 91.86046511627907
+  },
+  "union_ifaces": 22,
+  "union_edges": 26
+ },
+ "yarrp": {
+  "runs": [
+   {
+    "interfaces": 22,
+    "edges": 25,
+    "iface_rate": 4.470468838098571,
+    "edge_rate": 5.080078225112013,
+    "runtime_s": 4.921184062957764,
+    "probes": 1376.0,
+    "probe_rate": 279.6075055101652,
+    "ifaces_per_1k_probes": 15.988372093023257,
+    "coverage_pct": 100.0,
+    "reached_pct": 83.72093023255815,
+    "max_ttl_mean": 6.767441860465116,
+    "max_ttl_median": 7,
+    "max_ttl_max": 9,
+    "false_edges": 0,
+    "edge_precision_pct": 100.0,
+    "routers_found": 20,
+    "routers_total": 21
+   },
+   {
+    "interfaces": 22,
+    "edges": 25,
+    "iface_rate": 4.466558181334308,
+    "edge_rate": 5.075634296970804,
+    "runtime_s": 4.925492763519287,
+    "probes": 1376.0,
+    "probe_rate": 279.36291170527306,
+    "ifaces_per_1k_probes": 15.988372093023257,
+    "coverage_pct": 100.0,
+    "reached_pct": 83.72093023255815,
+    "max_ttl_mean": 6.767441860465116,
+    "max_ttl_median": 7,
+    "max_ttl_max": 9,
+    "false_edges": 0,
+    "edge_precision_pct": 100.0,
+    "routers_found": 20,
+    "routers_total": 21
+   },
+   {
+    "interfaces": 22,
+    "edges": 25,
+    "iface_rate": 4.465766367058828,
+    "edge_rate": 5.074734508021395,
+    "runtime_s": 4.926366090774536,
+    "probes": 1376.0,
+    "probe_rate": 279.3133873214976,
+    "ifaces_per_1k_probes": 15.988372093023257,
+    "coverage_pct": 100.0,
+    "reached_pct": 83.72093023255815,
+    "max_ttl_mean": 6.767441860465116,
+    "max_ttl_median": 7,
+    "max_ttl_max": 9,
+    "false_edges": 0,
+    "edge_precision_pct": 100.0,
+    "routers_found": 20,
+    "routers_total": 21
+   }
+  ],
+  "repeat": {
+   "jaccard_ifaces": [
+    1.0,
+    1.0
+   ],
+   "jaccard_edges": [
+    1.0,
+    1.0
+   ],
+   "path_edit_mean": 0.08139534883720931,
+   "path_identical_pct": 91.86046511627907
+  },
+  "union_ifaces": 22,
+  "union_edges": 25
+ }
+}

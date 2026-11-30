@@ -1,0 +1,6 @@
+| tool | traces | probes/trace | loops % | cycles % | diamonds % | false-link % | false links (union) | routers/trace | routers (union) |
+|---|---|---|---|---|---|---|---|---|---|
+| traceroute/classic | 100 | 15.0 | 0.0 | 0.0 | 92.0 | 84.0 | 2 | 5.49 | 6/6 |
+| paris-traceroute/paris | 100 | 15.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0 | 4.0 | 6/6 |
+| tracelab/classic | 100 | 15.0 | 0.0 | 0.0 | 96.0 | 95.0 | 2 | 5.52 | 6/6 |
+| tracelab/paris | 100 | 15.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0 | 4.0 | 6/6 |

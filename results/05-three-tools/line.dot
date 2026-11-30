@@ -1,0 +1,6 @@
+digraph traces {
+  rankdir=LR; node [shape=box, fontname=monospace];
+  "r1" -> "r2";
+  "r2" -> "r3";
+  "r3" -> "dst";
+}

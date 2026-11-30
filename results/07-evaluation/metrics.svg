@@ -1,0 +1,265 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="984" height="778" viewBox="0 0 984 778" role="img" aria-label="Paris vs Dublin vs Yarrp: evaluation metrics">
+<style>
+svg { --surface: #fcfcfb; --text-1: #0b0b0b; --text-2: #52514e; --grid: #e4e3df; --axis: #a9a8a2;
+      --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+@media (prefers-color-scheme: dark) {
+  svg { --surface: #1a1a19; --text-1: #f0efec; --text-2: #c3c2b7; --grid: #33332f; --axis: #6b6a64;
+        --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; }
+}
+.bg { fill: var(--surface); }
+.title { fill: var(--text-1); font-size: 15px; font-weight: 600; }
+.sub { fill: var(--text-2); font-size: 12px; }
+.lab { fill: var(--text-1); font-size: 12px; }
+.val { fill: var(--text-1); font-size: 12px; font-variant-numeric: tabular-nums; }
+.tick { fill: var(--text-2); font-size: 11px; font-variant-numeric: tabular-nums; }
+.grid { stroke: var(--grid); stroke-width: 1; }
+.axis { stroke: var(--axis); stroke-width: 1; }
+.hit { fill: transparent; }
+.hit:hover + .mark, .mark:hover { opacity: 0.8; }
+</style>
+<rect class="bg" width="984" height="778" rx="8"/>
+<text class="title" x="24" y="30">Paris vs Dublin vs Yarrp: evaluation metrics</text>
+<text class="sub" x="24" y="50">43 targets, mean of 3 runs per tool, max TTL 32, UDP, lab network internet-sim</text>
+<text class="lab" x="24" y="86" font-weight="600">1  Unique interfaces</text>
+<text class="tick" x="24" y="102">interfaces  (higher is better)</text>
+<line class="grid" x1="88.0" y1="110" x2="88.0" y2="198"/>
+<text class="tick" x="88.0" y="212" text-anchor="middle">0</text>
+<line class="grid" x1="177.0" y1="110" x2="177.0" y2="198"/>
+<text class="tick" x="177.0" y="212" text-anchor="middle">12.5</text>
+<line class="grid" x1="266.0" y1="110" x2="266.0" y2="198"/>
+<text class="tick" x="266.0" y="212" text-anchor="middle">25</text>
+<text class="lab" x="80" y="127" text-anchor="end">Paris</text>
+<rect class="hit" x="24" y="111" width="290" height="26"><title>Paris: 22 interfaces</title></rect>
+<path class="mark" d="M88.0,114.0 H240.6 Q244.6,114.0 244.6,118.0 V128.0 Q244.6,132.0 240.6,132.0 H88.0 Z" style="fill: var(--series-1)"><title>Paris: 22 interfaces</title></path>
+<text class="val" x="250.6" y="127">22</text>
+<text class="lab" x="80" y="157" text-anchor="end">Dublin</text>
+<rect class="hit" x="24" y="141" width="290" height="26"><title>Dublin: 22 interfaces</title></rect>
+<path class="mark" d="M88.0,144.0 H240.6 Q244.6,144.0 244.6,148.0 V158.0 Q244.6,162.0 240.6,162.0 H88.0 Z" style="fill: var(--series-2)"><title>Dublin: 22 interfaces</title></path>
+<text class="val" x="250.6" y="157">22</text>
+<text class="lab" x="80" y="187" text-anchor="end">Yarrp</text>
+<rect class="hit" x="24" y="171" width="290" height="26"><title>Yarrp: 22 interfaces</title></rect>
+<path class="mark" d="M88.0,174.0 H240.6 Q244.6,174.0 244.6,178.0 V188.0 Q244.6,192.0 240.6,192.0 H88.0 Z" style="fill: var(--series-3)"><title>Yarrp: 22 interfaces</title></path>
+<text class="val" x="250.6" y="187">22</text>
+<text class="lab" x="342" y="86" font-weight="600">2  Unique edges</text>
+<text class="tick" x="342" y="102">edges  (higher is better)</text>
+<line class="grid" x1="406.0" y1="110" x2="406.0" y2="198"/>
+<text class="tick" x="406.0" y="212" text-anchor="middle">0</text>
+<line class="grid" x1="495.0" y1="110" x2="495.0" y2="198"/>
+<text class="tick" x="495.0" y="212" text-anchor="middle">15</text>
+<line class="grid" x1="584.0" y1="110" x2="584.0" y2="198"/>
+<text class="tick" x="584.0" y="212" text-anchor="middle">30</text>
+<text class="lab" x="398" y="127" text-anchor="end">Paris</text>
+<rect class="hit" x="342" y="111" width="290" height="26"><title>Paris: 26 edges</title></rect>
+<path class="mark" d="M406.0,114.0 H556.3 Q560.3,114.0 560.3,118.0 V128.0 Q560.3,132.0 556.3,132.0 H406.0 Z" style="fill: var(--series-1)"><title>Paris: 26 edges</title></path>
+<text class="val" x="566.3" y="127">26</text>
+<text class="lab" x="398" y="157" text-anchor="end">Dublin</text>
+<rect class="hit" x="342" y="141" width="290" height="26"><title>Dublin: 25.7 edges</title></rect>
+<path class="mark" d="M406.0,144.0 H554.3 Q558.3,144.0 558.3,148.0 V158.0 Q558.3,162.0 554.3,162.0 H406.0 Z" style="fill: var(--series-2)"><title>Dublin: 25.7 edges</title></path>
+<text class="val" x="564.3" y="157">25.7</text>
+<text class="lab" x="398" y="187" text-anchor="end">Yarrp</text>
+<rect class="hit" x="342" y="171" width="290" height="26"><title>Yarrp: 25 edges</title></rect>
+<path class="mark" d="M406.0,174.0 H550.3 Q554.3,174.0 554.3,178.0 V188.0 Q554.3,192.0 550.3,192.0 H406.0 Z" style="fill: var(--series-3)"><title>Yarrp: 25 edges</title></path>
+<text class="val" x="560.3" y="187">25</text>
+<text class="lab" x="660" y="86" font-weight="600">3  Interface discovery rate</text>
+<text class="tick" x="660" y="102">interfaces per second  (higher is better)</text>
+<line class="grid" x1="724.0" y1="110" x2="724.0" y2="198"/>
+<text class="tick" x="724.0" y="212" text-anchor="middle">0</text>
+<line class="grid" x1="813.0" y1="110" x2="813.0" y2="198"/>
+<text class="tick" x="813.0" y="212" text-anchor="middle">2.5</text>
+<line class="grid" x1="902.0" y1="110" x2="902.0" y2="198"/>
+<text class="tick" x="902.0" y="212" text-anchor="middle">5</text>
+<text class="lab" x="716" y="127" text-anchor="end">Paris</text>
+<rect class="hit" x="660" y="111" width="290" height="26"><title>Paris: 0.38 interfaces per second</title></rect>
+<path class="mark" d="M724.0,114.0 H733.5 Q737.5,114.0 737.5,118.0 V128.0 Q737.5,132.0 733.5,132.0 H724.0 Z" style="fill: var(--series-1)"><title>Paris: 0.38 interfaces per second</title></path>
+<text class="val" x="743.5" y="127">0.38</text>
+<text class="lab" x="716" y="157" text-anchor="end">Dublin</text>
+<rect class="hit" x="660" y="141" width="290" height="26"><title>Dublin: 0.48 interfaces per second</title></rect>
+<path class="mark" d="M724.0,144.0 H737.2 Q741.2,144.0 741.2,148.0 V158.0 Q741.2,162.0 737.2,162.0 H724.0 Z" style="fill: var(--series-2)"><title>Dublin: 0.48 interfaces per second</title></path>
+<text class="val" x="747.2" y="157">0.48</text>
+<text class="lab" x="716" y="187" text-anchor="end">Yarrp</text>
+<rect class="hit" x="660" y="171" width="290" height="26"><title>Yarrp: 4.47 interfaces per second</title></rect>
+<path class="mark" d="M724.0,174.0 H879.0 Q883.0,174.0 883.0,178.0 V188.0 Q883.0,192.0 879.0,192.0 H724.0 Z" style="fill: var(--series-3)"><title>Yarrp: 4.47 interfaces per second</title></path>
+<text class="val" x="889.0" y="187">4.47</text>
+<text class="lab" x="24" y="260" font-weight="600">4  Edge discovery rate</text>
+<text class="tick" x="24" y="276">edges per second  (higher is better)</text>
+<line class="grid" x1="88.0" y1="284" x2="88.0" y2="372"/>
+<text class="tick" x="88.0" y="386" text-anchor="middle">0</text>
+<line class="grid" x1="177.0" y1="284" x2="177.0" y2="372"/>
+<text class="tick" x="177.0" y="386" text-anchor="middle">3</text>
+<line class="grid" x1="266.0" y1="284" x2="266.0" y2="372"/>
+<text class="tick" x="266.0" y="386" text-anchor="middle">6</text>
+<text class="lab" x="80" y="301" text-anchor="end">Paris</text>
+<rect class="hit" x="24" y="285" width="290" height="26"><title>Paris: 0.45 edges per second</title></rect>
+<path class="mark" d="M88.0,288.0 H97.3 Q101.3,288.0 101.3,292.0 V302.0 Q101.3,306.0 97.3,306.0 H88.0 Z" style="fill: var(--series-1)"><title>Paris: 0.45 edges per second</title></path>
+<text class="val" x="107.3" y="301">0.45</text>
+<text class="lab" x="80" y="331" text-anchor="end">Dublin</text>
+<rect class="hit" x="24" y="315" width="290" height="26"><title>Dublin: 0.56 edges per second</title></rect>
+<path class="mark" d="M88.0,318.0 H100.7 Q104.7,318.0 104.7,322.0 V332.0 Q104.7,336.0 100.7,336.0 H88.0 Z" style="fill: var(--series-2)"><title>Dublin: 0.56 edges per second</title></path>
+<text class="val" x="110.7" y="331">0.56</text>
+<text class="lab" x="80" y="361" text-anchor="end">Yarrp</text>
+<rect class="hit" x="24" y="345" width="290" height="26"><title>Yarrp: 5.08 edges per second</title></rect>
+<path class="mark" d="M88.0,348.0 H234.6 Q238.6,348.0 238.6,352.0 V362.0 Q238.6,366.0 234.6,366.0 H88.0 Z" style="fill: var(--series-3)"><title>Yarrp: 5.08 edges per second</title></path>
+<text class="val" x="244.6" y="361">5.08</text>
+<text class="lab" x="342" y="260" font-weight="600">5  Wall-clock runtime</text>
+<text class="tick" x="342" y="276">seconds  (lower is better)</text>
+<line class="grid" x1="406.0" y1="284" x2="406.0" y2="372"/>
+<text class="tick" x="406.0" y="386" text-anchor="middle">0</text>
+<line class="grid" x1="495.0" y1="284" x2="495.0" y2="372"/>
+<text class="tick" x="495.0" y="386" text-anchor="middle">30</text>
+<line class="grid" x1="584.0" y1="284" x2="584.0" y2="372"/>
+<text class="tick" x="584.0" y="386" text-anchor="middle">60</text>
+<text class="lab" x="398" y="301" text-anchor="end">Paris</text>
+<rect class="hit" x="342" y="285" width="290" height="26"><title>Paris: 57.9 seconds</title></rect>
+<path class="mark" d="M406.0,288.0 H573.7 Q577.7,288.0 577.7,292.0 V302.0 Q577.7,306.0 573.7,306.0 H406.0 Z" style="fill: var(--series-1)"><title>Paris: 57.9 seconds</title></path>
+<text class="val" x="583.7" y="301">57.9</text>
+<text class="lab" x="398" y="331" text-anchor="end">Dublin</text>
+<rect class="hit" x="342" y="315" width="290" height="26"><title>Dublin: 45.6 seconds</title></rect>
+<path class="mark" d="M406.0,318.0 H537.4 Q541.4,318.0 541.4,322.0 V332.0 Q541.4,336.0 537.4,336.0 H406.0 Z" style="fill: var(--series-2)"><title>Dublin: 45.6 seconds</title></path>
+<text class="val" x="547.4" y="331">45.6</text>
+<text class="lab" x="398" y="361" text-anchor="end">Yarrp</text>
+<rect class="hit" x="342" y="345" width="290" height="26"><title>Yarrp: 4.92 seconds</title></rect>
+<path class="mark" d="M406.0,348.0 H416.6 Q420.6,348.0 420.6,352.0 V362.0 Q420.6,366.0 416.6,366.0 H406.0 Z" style="fill: var(--series-3)"><title>Yarrp: 4.92 seconds</title></path>
+<text class="val" x="426.6" y="361">4.92</text>
+<text class="lab" x="660" y="260" font-weight="600">6  Probes transmitted</text>
+<text class="tick" x="660" y="276">probes  (lower is better)</text>
+<line class="grid" x1="724.0" y1="284" x2="724.0" y2="372"/>
+<text class="tick" x="724.0" y="386" text-anchor="middle">0</text>
+<line class="grid" x1="813.0" y1="284" x2="813.0" y2="372"/>
+<text class="tick" x="813.0" y="386" text-anchor="middle">750</text>
+<line class="grid" x1="902.0" y1="284" x2="902.0" y2="372"/>
+<text class="tick" x="902.0" y="386" text-anchor="middle">1,500</text>
+<text class="lab" x="716" y="301" text-anchor="end">Paris</text>
+<rect class="hit" x="660" y="285" width="290" height="26"><title>Paris: 370 probes</title></rect>
+<path class="mark" d="M724.0,288.0 H763.9 Q767.9,288.0 767.9,292.0 V302.0 Q767.9,306.0 763.9,306.0 H724.0 Z" style="fill: var(--series-1)"><title>Paris: 370 probes</title></path>
+<text class="val" x="773.9" y="301">370</text>
+<text class="lab" x="716" y="331" text-anchor="end">Dublin</text>
+<rect class="hit" x="660" y="315" width="290" height="26"><title>Dublin: 1,376 probes</title></rect>
+<path class="mark" d="M724.0,318.0 H883.3 Q887.3,318.0 887.3,322.0 V332.0 Q887.3,336.0 883.3,336.0 H724.0 Z" style="fill: var(--series-2)"><title>Dublin: 1,376 probes</title></path>
+<text class="val" x="893.3" y="331">1,376</text>
+<text class="lab" x="716" y="361" text-anchor="end">Yarrp</text>
+<rect class="hit" x="660" y="345" width="290" height="26"><title>Yarrp: 1,376 probes</title></rect>
+<path class="mark" d="M724.0,348.0 H883.3 Q887.3,348.0 887.3,352.0 V362.0 Q887.3,366.0 883.3,366.0 H724.0 Z" style="fill: var(--series-3)"><title>Yarrp: 1,376 probes</title></path>
+<text class="val" x="893.3" y="361">1,376</text>
+<text class="lab" x="24" y="434" font-weight="600">7  Actual probe rate</text>
+<text class="tick" x="24" y="450">probes per second</text>
+<line class="grid" x1="88.0" y1="458" x2="88.0" y2="546"/>
+<text class="tick" x="88.0" y="560" text-anchor="middle">0</text>
+<line class="grid" x1="177.0" y1="458" x2="177.0" y2="546"/>
+<text class="tick" x="177.0" y="560" text-anchor="middle">150</text>
+<line class="grid" x1="266.0" y1="458" x2="266.0" y2="546"/>
+<text class="tick" x="266.0" y="560" text-anchor="middle">300</text>
+<text class="lab" x="80" y="475" text-anchor="end">Paris</text>
+<rect class="hit" x="24" y="459" width="290" height="26"><title>Paris: 6.39 probes per second</title></rect>
+<path class="mark" d="M88.0,462.0 H89.9 Q91.8,462.0 91.8,463.9 V478.1 Q91.8,480.0 89.9,480.0 H88.0 Z" style="fill: var(--series-1)"><title>Paris: 6.39 probes per second</title></path>
+<text class="val" x="97.8" y="475">6.39</text>
+<text class="lab" x="80" y="505" text-anchor="end">Dublin</text>
+<rect class="hit" x="24" y="489" width="290" height="26"><title>Dublin: 30.1 probes per second</title></rect>
+<path class="mark" d="M88.0,492.0 H101.9 Q105.9,492.0 105.9,496.0 V506.0 Q105.9,510.0 101.9,510.0 H88.0 Z" style="fill: var(--series-2)"><title>Dublin: 30.1 probes per second</title></path>
+<text class="val" x="111.9" y="505">30.1</text>
+<text class="lab" x="80" y="535" text-anchor="end">Yarrp</text>
+<rect class="hit" x="24" y="519" width="290" height="26"><title>Yarrp: 279 probes per second</title></rect>
+<path class="mark" d="M88.0,522.0 H249.8 Q253.8,522.0 253.8,526.0 V536.0 Q253.8,540.0 249.8,540.0 H88.0 Z" style="fill: var(--series-3)"><title>Yarrp: 279 probes per second</title></path>
+<text class="val" x="259.8" y="535">279</text>
+<text class="lab" x="342" y="434" font-weight="600">8  Discovery efficiency</text>
+<text class="tick" x="342" y="450">interfaces per 1,000 probes  (higher is better)</text>
+<line class="grid" x1="406.0" y1="458" x2="406.0" y2="546"/>
+<text class="tick" x="406.0" y="560" text-anchor="middle">0</text>
+<line class="grid" x1="495.0" y1="458" x2="495.0" y2="546"/>
+<text class="tick" x="495.0" y="560" text-anchor="middle">30</text>
+<line class="grid" x1="584.0" y1="458" x2="584.0" y2="546"/>
+<text class="tick" x="584.0" y="560" text-anchor="middle">60</text>
+<text class="lab" x="398" y="475" text-anchor="end">Paris</text>
+<rect class="hit" x="342" y="459" width="290" height="26"><title>Paris: 59.5 interfaces per 1,000 probes</title></rect>
+<path class="mark" d="M406.0,462.0 H578.4 Q582.4,462.0 582.4,466.0 V476.0 Q582.4,480.0 578.4,480.0 H406.0 Z" style="fill: var(--series-1)"><title>Paris: 59.5 interfaces per 1,000 probes</title></path>
+<text class="val" x="588.4" y="475">59.5</text>
+<text class="lab" x="398" y="505" text-anchor="end">Dublin</text>
+<rect class="hit" x="342" y="489" width="290" height="26"><title>Dublin: 16 interfaces per 1,000 probes</title></rect>
+<path class="mark" d="M406.0,492.0 H449.4 Q453.4,492.0 453.4,496.0 V506.0 Q453.4,510.0 449.4,510.0 H406.0 Z" style="fill: var(--series-2)"><title>Dublin: 16 interfaces per 1,000 probes</title></path>
+<text class="val" x="459.4" y="505">16</text>
+<text class="lab" x="398" y="535" text-anchor="end">Yarrp</text>
+<rect class="hit" x="342" y="519" width="290" height="26"><title>Yarrp: 16 interfaces per 1,000 probes</title></rect>
+<path class="mark" d="M406.0,522.0 H449.4 Q453.4,522.0 453.4,526.0 V536.0 Q453.4,540.0 449.4,540.0 H406.0 Z" style="fill: var(--series-3)"><title>Yarrp: 16 interfaces per 1,000 probes</title></path>
+<text class="val" x="459.4" y="535">16</text>
+<text class="lab" x="660" y="434" font-weight="600">9  Target coverage</text>
+<text class="tick" x="660" y="450">% of targets  (higher is better)</text>
+<line class="grid" x1="724.0" y1="458" x2="724.0" y2="546"/>
+<text class="tick" x="724.0" y="560" text-anchor="middle">0</text>
+<line class="grid" x1="813.0" y1="458" x2="813.0" y2="546"/>
+<text class="tick" x="813.0" y="560" text-anchor="middle">50</text>
+<line class="grid" x1="902.0" y1="458" x2="902.0" y2="546"/>
+<text class="tick" x="902.0" y="560" text-anchor="middle">100</text>
+<text class="lab" x="716" y="475" text-anchor="end">Paris</text>
+<rect class="hit" x="660" y="459" width="290" height="26"><title>Paris: 100 % of targets</title></rect>
+<path class="mark" d="M724.0,462.0 H898.0 Q902.0,462.0 902.0,466.0 V476.0 Q902.0,480.0 898.0,480.0 H724.0 Z" style="fill: var(--series-1)"><title>Paris: 100 % of targets</title></path>
+<text class="val" x="908.0" y="475">100</text>
+<text class="lab" x="716" y="505" text-anchor="end">Dublin</text>
+<rect class="hit" x="660" y="489" width="290" height="26"><title>Dublin: 100 % of targets</title></rect>
+<path class="mark" d="M724.0,492.0 H898.0 Q902.0,492.0 902.0,496.0 V506.0 Q902.0,510.0 898.0,510.0 H724.0 Z" style="fill: var(--series-2)"><title>Dublin: 100 % of targets</title></path>
+<text class="val" x="908.0" y="505">100</text>
+<text class="lab" x="716" y="535" text-anchor="end">Yarrp</text>
+<rect class="hit" x="660" y="519" width="290" height="26"><title>Yarrp: 100 % of targets</title></rect>
+<path class="mark" d="M724.0,522.0 H898.0 Q902.0,522.0 902.0,526.0 V536.0 Q902.0,540.0 898.0,540.0 H724.0 Z" style="fill: var(--series-3)"><title>Yarrp: 100 % of targets</title></path>
+<text class="val" x="908.0" y="535">100</text>
+<text class="lab" x="24" y="608" font-weight="600">10  Max responding TTL (mean)</text>
+<text class="tick" x="24" y="624">TTL</text>
+<line class="grid" x1="88.0" y1="632" x2="88.0" y2="720"/>
+<text class="tick" x="88.0" y="734" text-anchor="middle">0</text>
+<line class="grid" x1="177.0" y1="632" x2="177.0" y2="720"/>
+<text class="tick" x="177.0" y="734" text-anchor="middle">4</text>
+<line class="grid" x1="266.0" y1="632" x2="266.0" y2="720"/>
+<text class="tick" x="266.0" y="734" text-anchor="middle">8</text>
+<text class="lab" x="80" y="649" text-anchor="end">Paris</text>
+<rect class="hit" x="24" y="633" width="290" height="26"><title>Paris: 6.84 TTL</title></rect>
+<path class="mark" d="M88.0,636.0 H236.1 Q240.1,636.0 240.1,640.0 V650.0 Q240.1,654.0 236.1,654.0 H88.0 Z" style="fill: var(--series-1)"><title>Paris: 6.84 TTL</title></path>
+<text class="val" x="246.1" y="649">6.84</text>
+<text class="lab" x="80" y="679" text-anchor="end">Dublin</text>
+<rect class="hit" x="24" y="663" width="290" height="26"><title>Dublin: 6.77 TTL</title></rect>
+<path class="mark" d="M88.0,666.0 H234.6 Q238.6,666.0 238.6,670.0 V680.0 Q238.6,684.0 234.6,684.0 H88.0 Z" style="fill: var(--series-2)"><title>Dublin: 6.77 TTL</title></path>
+<text class="val" x="244.6" y="679">6.77</text>
+<text class="lab" x="80" y="709" text-anchor="end">Yarrp</text>
+<rect class="hit" x="24" y="693" width="290" height="26"><title>Yarrp: 6.77 TTL</title></rect>
+<path class="mark" d="M88.0,696.0 H234.6 Q238.6,696.0 238.6,700.0 V710.0 Q238.6,714.0 234.6,714.0 H88.0 Z" style="fill: var(--series-3)"><title>Yarrp: 6.77 TTL</title></path>
+<text class="val" x="244.6" y="709">6.77</text>
+<text class="lab" x="342" y="608" font-weight="600">11  Edge repeatability</text>
+<text class="tick" x="342" y="624">Jaccard, successive runs  (higher is better)</text>
+<line class="grid" x1="406.0" y1="632" x2="406.0" y2="720"/>
+<text class="tick" x="406.0" y="734" text-anchor="middle">0</text>
+<line class="grid" x1="495.0" y1="632" x2="495.0" y2="720"/>
+<text class="tick" x="495.0" y="734" text-anchor="middle">0.5</text>
+<line class="grid" x1="584.0" y1="632" x2="584.0" y2="720"/>
+<text class="tick" x="584.0" y="734" text-anchor="middle">1</text>
+<text class="lab" x="398" y="649" text-anchor="end">Paris</text>
+<rect class="hit" x="342" y="633" width="290" height="26"><title>Paris: 0.89 Jaccard, successive runs</title></rect>
+<path class="mark" d="M406.0,636.0 H560.9 Q564.9,636.0 564.9,640.0 V650.0 Q564.9,654.0 560.9,654.0 H406.0 Z" style="fill: var(--series-1)"><title>Paris: 0.89 Jaccard, successive runs</title></path>
+<text class="val" x="570.9" y="649">0.89</text>
+<text class="lab" x="398" y="679" text-anchor="end">Dublin</text>
+<rect class="hit" x="342" y="663" width="290" height="26"><title>Dublin: 0.96 Jaccard, successive runs</title></rect>
+<path class="mark" d="M406.0,666.0 H573.2 Q577.2,666.0 577.2,670.0 V680.0 Q577.2,684.0 573.2,684.0 H406.0 Z" style="fill: var(--series-2)"><title>Dublin: 0.96 Jaccard, successive runs</title></path>
+<text class="val" x="583.2" y="679">0.96</text>
+<text class="lab" x="398" y="709" text-anchor="end">Yarrp</text>
+<rect class="hit" x="342" y="693" width="290" height="26"><title>Yarrp: 1 Jaccard, successive runs</title></rect>
+<path class="mark" d="M406.0,696.0 H580.0 Q584.0,696.0 584.0,700.0 V710.0 Q584.0,714.0 580.0,714.0 H406.0 Z" style="fill: var(--series-3)"><title>Yarrp: 1 Jaccard, successive runs</title></path>
+<text class="val" x="590.0" y="709">1</text>
+<text class="tick" x="342" y="748">Interface Jaccard: Paris 1.00, Dublin 1.00, Yarrp 1.00</text>
+<text class="lab" x="660" y="608" font-weight="600">12  Identical paths across runs</text>
+<text class="tick" x="660" y="624">% of targets  (higher is better)</text>
+<line class="grid" x1="724.0" y1="632" x2="724.0" y2="720"/>
+<text class="tick" x="724.0" y="734" text-anchor="middle">0</text>
+<line class="grid" x1="813.0" y1="632" x2="813.0" y2="720"/>
+<text class="tick" x="813.0" y="734" text-anchor="middle">50</text>
+<line class="grid" x1="902.0" y1="632" x2="902.0" y2="720"/>
+<text class="tick" x="902.0" y="734" text-anchor="middle">100</text>
+<text class="lab" x="716" y="649" text-anchor="end">Paris</text>
+<rect class="hit" x="660" y="633" width="290" height="26"><title>Paris: 89.5 % of targets</title></rect>
+<path class="mark" d="M724.0,636.0 H879.4 Q883.4,636.0 883.4,640.0 V650.0 Q883.4,654.0 879.4,654.0 H724.0 Z" style="fill: var(--series-1)"><title>Paris: 89.5 % of targets</title></path>
+<text class="val" x="889.4" y="649">89.5</text>
+<text class="lab" x="716" y="679" text-anchor="end">Dublin</text>
+<rect class="hit" x="660" y="663" width="290" height="26"><title>Dublin: 91.9 % of targets</title></rect>
+<path class="mark" d="M724.0,666.0 H883.5 Q887.5,666.0 887.5,670.0 V680.0 Q887.5,684.0 883.5,684.0 H724.0 Z" style="fill: var(--series-2)"><title>Dublin: 91.9 % of targets</title></path>
+<text class="val" x="893.5" y="679">91.9</text>
+<text class="lab" x="716" y="709" text-anchor="end">Yarrp</text>
+<rect class="hit" x="660" y="693" width="290" height="26"><title>Yarrp: 91.9 % of targets</title></rect>
+<path class="mark" d="M724.0,696.0 H883.5 Q887.5,696.0 887.5,700.0 V710.0 Q887.5,714.0 883.5,714.0 H724.0 Z" style="fill: var(--series-3)"><title>Yarrp: 91.9 % of targets</title></path>
+<text class="val" x="893.5" y="709">91.9</text>
+</svg>

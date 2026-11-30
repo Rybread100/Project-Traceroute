@@ -1,0 +1,9 @@
+digraph traces {
+  rankdir=LR; node [shape=box, fontname=monospace];
+  "a" -> "m";
+  "b" -> "m";
+  "gw" -> "lb";
+  "lb" -> "a";
+  "lb" -> "b";
+  "m" -> "dst";
+}

@@ -1,0 +1,10 @@
+{
+  "recommendations": [
+    "ms-python.python",
+    "seunlanlege.action-buttons",
+    "ms-vscode.cpptools",
+    "ms-vscode.makefile-tools",
+    "tamasfe.even-better-toml",
+    "tintinweb.graphviz-interactive-preview"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  // Double-click this file (or: code Project-Traceroute.code-workspace) to open the workspace.
+  // Opening the folder itself (File > Open Folder) works just as well.
+  "folders": [{ "path": "." }],
+  "settings": {
+    // Copy of the button row in .vscode/settings.json: a workspace file does not hand
+    // folder-level settings to the buttons extension. Keep the two lists the same.
+    "actionButtons": {
+      "defaultColor": "",
+      "loadNpmCommands": false,
+      "reloadButton": null,
+      "commands": [
+        { "name": "$(book) Tour", "tooltip": "Open the guided walkthrough (docs/tour.md)",
+          "useVsCodeApi": true, "command": "workbench.action.tasks.runTask", "args": ["Tour"] },
+        { "name": "$(type-hierarchy) Topology", "tooltip": "Print a lab network: nodes, addresses, routes",
+          "useVsCodeApi": true, "command": "workbench.action.tasks.runTask", "args": ["Topology"] },
+        { "name": "$(play) Trace", "tooltip": "Run one traceroute tool in a lab and check it against the truth",
+          "useVsCodeApi": true, "command": "workbench.action.tasks.runTask", "args": ["Trace"] },
+        { "name": "$(git-compare) Compare", "tooltip": "Classic, Paris, Dublin, Yarrp and MDA on the same lab",
+          "useVsCodeApi": true, "command": "workbench.action.tasks.runTask", "args": ["Compare"] },
+        { "name": "$(list-ordered) Probes", "tooltip": "Every probe's ports and who answered, classic vs Paris",
+          "useVsCodeApi": true, "command": "workbench.action.tasks.runTask", "args": ["Probes"] },
+        { "name": "$(terminal) Lab shell", "tooltip": "Interactive shell inside a lab",
+          "useVsCodeApi": true, "command": "workbench.action.tasks.runTask", "args": ["Lab shell"] },
+        { "name": "$(beaker) Experiment", "tooltip": "Run one experiment campaign and print its table",
+          "useVsCodeApi": true, "command": "workbench.action.tasks.runTask", "args": ["Experiment"] },
+        { "name": "$(rocket) Evaluate", "tooltip": "Run all 3 tools over 43 lab targets, compute the 12 metrics, open the dashboard (~5 min)",
+          "useVsCodeApi": true, "command": "workbench.action.tasks.runTask", "args": ["Evaluate"] },
+        { "name": "$(graph) Report", "tooltip": "Recompute the 12 metrics and dashboard from saved runs (seconds)",
+          "useVsCodeApi": true, "command": "workbench.action.tasks.runTask", "args": ["Report"] },
+        { "name": "$(dashboard) Dashboard", "tooltip": "Open the interactive metrics dashboard in the browser",
+          "useVsCodeApi": true, "command": "workbench.action.tasks.runTask", "args": ["Dashboard"] },
+        { "name": "$(check-all) Tests", "tooltip": "Run the test suite",
+          "useVsCodeApi": true, "command": "workbench.action.tasks.runTask", "args": ["Tests"] }
+      ]
+    }
+  },
+  "extensions": { "recommendations": ["seunlanlege.action-buttons", "ms-python.python"] }
+}

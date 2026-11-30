@@ -1,0 +1,167 @@
+{
+  // Every button in the status bar runs one of these tasks (see "actionButtons" in settings.json).
+  // They are also in the menu: Terminal > Run Task...   Walkthrough: docs/tour.md
+  "version": "2.0.0",
+  "inputs": [
+    {
+      "id": "topo",
+      "type": "pickString",
+      "description": "Which lab network?",
+      "options": [
+        { "label": "unequal-diamond: two paths of different length (shows loops)", "value": "unequal-diamond" },
+        { "label": "diamond: two paths of equal length (shows false links)", "value": "diamond" },
+        { "label": "wide-diamond: four parallel paths (exercises MDA)", "value": "wide-diamond" },
+        { "label": "diamond-per-packet: balancer ignores flows (Paris stops helping)", "value": "diamond-per-packet" },
+        { "label": "anonymous: one router never answers (star hops)", "value": "anonymous" },
+        { "label": "line: single path, no balancing (control)", "value": "line" },
+        { "label": "nat: source behind a NAT router, like a home network or WSL2", "value": "nat" },
+        { "label": "nat-control: same network without NAT", "value": "nat-control" }
+      ],
+      "default": "unequal-diamond"
+    },
+    {
+      "id": "tool",
+      "type": "pickString",
+      "description": "Which traceroute?",
+      "options": [
+        { "label": "traceroute: the system tool, classic algorithm", "value": "traceroute" },
+        { "label": "paris-traceroute: upstream tool, Paris algorithm", "value": "paris-traceroute" },
+        { "label": "paris-traceroute-mda: upstream tool, MDA (finds all paths)", "value": "paris-traceroute-mda" },
+        { "label": "paris-traceroute-tcp: Paris with TCP probes (fails behind NAT)", "value": "paris-traceroute-tcp" },
+        { "label": "paris-traceroute-icmp: Paris with ICMP probes", "value": "paris-traceroute-icmp" },
+        { "label": "dublin: Dublin traceroute, one flow (how the team runs it)", "value": "dublin" },
+        { "label": "dublin-multi: Dublin traceroute, 20 flows (finds parallel paths)", "value": "dublin-multi" },
+        { "label": "yarrp-udp: Yarrp, UDP probes, random TTL order", "value": "yarrp-udp" },
+        { "label": "yarrp-tcp: Yarrp, TCP_ACK probes (the paper's default)", "value": "yarrp-tcp" },
+        { "label": "yarrp-icmp: Yarrp, ICMP probes", "value": "yarrp-icmp" },
+        { "label": "tracelab-classic: our Python classic", "value": "tracelab-classic" },
+        { "label": "tracelab-paris: our Python Paris", "value": "tracelab-paris" },
+        { "label": "tracelab-mda: our Python MDA", "value": "tracelab-mda" },
+        { "label": "traceroute-icmp: system tool with ICMP probes", "value": "traceroute-icmp" }
+      ],
+      "default": "traceroute"
+    },
+    {
+      "id": "experiment",
+      "type": "pickString",
+      "description": "Which experiment?",
+      "options": [
+        { "label": "01 loops: do loops come from the changing flow id?", "value": "01-loops" },
+        { "label": "02 false links: equal-length branches", "value": "02-false-links" },
+        { "label": "03 MDA coverage: how much is found, at what probe cost?", "value": "03-mda-coverage" },
+        { "label": "04 per-packet: where Paris stops helping", "value": "04-per-packet" },
+        { "label": "05 three tools: Paris vs Dublin vs Yarrp on every network", "value": "05-three-tools" },
+        { "label": "06 NAT: which tools and protocols work from behind a NAT", "value": "06-nat" },
+        { "label": "07 evaluation: the team's 12 metrics + graphs, 43 targets (~5 min)", "value": "07-evaluation" }
+      ],
+      "default": "01-loops"
+    },
+    {
+      "id": "evalRuns",
+      "type": "pickString",
+      "description": "Runs per tool (at least 2: repeatability compares successive runs; the team uses 3)",
+      "options": ["2", "3", "5"],
+      "default": "3"
+    },
+    {
+      "id": "runs",
+      "type": "pickString",
+      "description": "Traces per tool (more = steadier percentages, slower)",
+      "options": ["20", "50", "100", "200"],
+      "default": "20"
+    }
+  ],
+  "presentation": { "panel": "dedicated", "clear": true, "showReuseMessage": false, "focus": false },
+  "problemMatcher": [],
+  "tasks": [
+    {
+      "label": "Tour",
+      "detail": "Open the guided walkthrough (docs/tour.md)",
+      "type": "shell",
+      "command": "code -r docs/tour.md",
+      "presentation": { "reveal": "silent", "panel": "shared" }
+    },
+    {
+      "label": "Topology",
+      "detail": "Print a lab network: diagram, nodes, addresses, load-balanced routes",
+      "type": "shell",
+      "command": "bin/netlab show ${input:topo}"
+    },
+    {
+      "label": "Trace",
+      "detail": "Run one traceroute tool in a lab and check it against the real topology",
+      "type": "shell",
+      "command": "bin/netlab run ${input:topo} -n src -- tracelab trace -t ${input:tool} dst"
+    },
+    {
+      "label": "Compare",
+      "detail": "Classic, Paris, Dublin, Yarrp and MDA on the same lab, one after the other",
+      "type": "shell",
+      "command": "bin/netlab run ${input:topo} -n src -- sh -c 'for t in traceroute paris-traceroute dublin yarrp-udp dublin-multi tracelab-mda; do echo \"######## $t\"; tracelab trace -t $t -m 32 -q 1 dst; echo; done'"
+    },
+    {
+      "label": "Probes",
+      "detail": "Show every probe's ports and which router answered, classic vs Paris",
+      "type": "shell",
+      "command": "scripts/show-probes.sh ${input:topo}"
+    },
+    {
+      "label": "Lab shell",
+      "detail": "Interactive shell inside a lab; 'ns NODE CMD' runs a command on a node, 'exit' leaves",
+      "type": "shell",
+      "command": "bin/netlab shell ${input:topo}",
+      "presentation": { "focus": true, "panel": "new", "clear": false }
+    },
+    {
+      "label": "Experiment",
+      "detail": "Run one experiment campaign; rewrites its tables in results/",
+      "type": "shell",
+      "command": "RUNS=${input:runs} experiments/${input:experiment}/run.sh"
+    },
+    {
+      "label": "Evaluate",
+      "detail": "Run Paris, Dublin and Yarrp over 43 lab targets, compute the 12 metrics, open the dashboard (~5 min)",
+      "type": "shell",
+      "command": "EVAL_RUNS=${input:evalRuns} experiments/07-evaluation/run.sh && scripts/open-dashboard.sh"
+    },
+    {
+      "label": "Report",
+      "detail": "Recompute the 12 metrics, graphs and dashboard from the saved runs (no probing, seconds)",
+      "type": "shell",
+      "command": "bin/tracelab evaluate report data/raw/07-evaluation --out results/07-evaluation --topo internet-sim && scripts/open-dashboard.sh"
+    },
+    {
+      "label": "Dashboard",
+      "detail": "Open the interactive metrics dashboard (results/07-evaluation/dashboard.html) in the browser",
+      "type": "shell",
+      "command": "scripts/open-dashboard.sh",
+      "presentation": { "reveal": "silent", "panel": "shared" }
+    },
+    {
+      "label": "All experiments",
+      "detail": "Run experiments 01-06 with 100 traces per tool (about 30 minutes; 05 and 06 are the slow ones)",
+      "type": "shell",
+      "command": "make experiments"
+    },
+    {
+      "label": "Tests",
+      "detail": "Run the unit and live-lab tests",
+      "type": "shell",
+      "command": "make test",
+      "group": { "kind": "test", "isDefault": true }
+    },
+    {
+      "label": "Doctor",
+      "detail": "Check which required tools are installed",
+      "type": "shell",
+      "command": "make doctor"
+    },
+    {
+      "label": "Build tools",
+      "detail": "Rebuild Paris, Dublin and Yarrp from third_party/ into .prefix/ (no sudo)",
+      "type": "shell",
+      "command": "make build",
+      "group": { "kind": "build", "isDefault": true }
+    }
+  ]
+}

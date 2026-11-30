@@ -1,0 +1,29 @@
+name = "diamond"
+description = """
+Per-flow load balancer over two equal-length two-hop paths.
+Classic traceroute infers false links (a1-b2, b1-a2); Paris does not; MDA finds both paths.
+
+                .- a1 - a2 -.
+  src - lb -<                 >- m - dst
+                '- b1 - b2 -'
+"""
+links = [
+  ["src", "lb"],
+  ["lb", "a1"],
+  ["lb", "b1"],
+  ["a1", "a2"],
+  ["b1", "b2"],
+  ["a2", "m"],
+  ["b2", "m"],
+  ["m", "dst"],
+]
+
+[nodes]
+src = { kind = "host" }
+lb = { balance = "per-flow" }
+a1 = {}
+a2 = {}
+b1 = {}
+b2 = {}
+m = {}
+dst = { kind = "host" }
