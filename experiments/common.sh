@@ -3,8 +3,9 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export PATH="$ROOT/bin:$ROOT/.prefix/bin:$PATH"
 EXP="$(basename "$(cd "$(dirname "${BASH_SOURCE[1]}")" && pwd)")"
-RAW="$ROOT/data/raw/$EXP"
-OUT="$ROOT/results/$EXP"
+# TRACELAB_RAW_DIR / TRACELAB_OUT_DIR redirect the output (the web server gives each run its own folder)
+RAW="${TRACELAB_RAW_DIR:-$ROOT/data/raw/$EXP}"
+OUT="${TRACELAB_OUT_DIR:-$ROOT/results/$EXP}"
 RUNS="${RUNS:-100}"
 mkdir -p "$RAW" "$OUT"
 

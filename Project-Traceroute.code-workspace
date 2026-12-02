@@ -30,6 +30,8 @@
           "useVsCodeApi": true, "command": "workbench.action.tasks.runTask", "args": ["Report"] },
         { "name": "$(dashboard) Dashboard", "tooltip": "Open the interactive metrics dashboard in the browser",
           "useVsCodeApi": true, "command": "workbench.action.tasks.runTask", "args": ["Dashboard"] },
+        { "name": "$(globe) Website", "tooltip": "Open the Traceroute Lab website with a local lab server",
+          "useVsCodeApi": true, "command": "workbench.action.tasks.runTask", "args": ["Website"] },
         { "name": "$(check-all) Tests", "tooltip": "Run the test suite",
           "useVsCodeApi": true, "command": "workbench.action.tasks.runTask", "args": ["Tests"] }
       ]

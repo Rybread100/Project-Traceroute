@@ -138,6 +138,14 @@
       "presentation": { "reveal": "silent", "panel": "shared" }
     },
     {
+      "label": "Website",
+      "detail": "Run the Traceroute Lab website and its lab server on http://localhost:8080 (Ctrl+C stops it)",
+      "type": "shell",
+      "command": "(sleep 2; xdg-open http://localhost:8080 >/dev/null 2>&1 || echo 'Open http://localhost:8080 in your browser') & bin/tracelab serve --site web",
+      "isBackground": false,
+      "presentation": { "focus": true, "panel": "dedicated", "clear": true }
+    },
+    {
       "label": "All experiments",
       "detail": "Run experiments 01-06 with 100 traces per tool (about 30 minutes; 05 and 06 are the slow ones)",
       "type": "shell",

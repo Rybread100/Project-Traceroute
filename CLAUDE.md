@@ -130,6 +130,12 @@ no sudo: `make setup`. README.md explains it; results are in docs/findings.md (e
   `report` also writes dashboard.html: one button per metric with chart, explanation and per-run
   numbers, plus a how-to-run guide. VS Code status bar: Evaluate (full run, ~5 min), Report
   (recompute from saved runs, seconds), Dashboard (open it; scripts/open-dashboard.sh).
+- Website (added 2026-12-01): web/ = static learning site (lessons, Lab, Experiments, Evaluation,
+  Server pages), deployed by .github/workflows/website.yml to GitHub Pages. Run buttons call
+  `bin/tracelab serve` (src/tracelab/server.py): lab-only, whitelisted jobs, one at a time, queue
+  limits, optional --token. Saved data in web/data/ from `bin/tracelab webdata [--examples]`.
+  Local: `bin/tracelab serve --site web` -> http://localhost:8080. Guide: docs/website.md.
+  The GitHub repo is private (API 404 unauthenticated): Pages needs a public repo or a paid plan.
 - IMPORTANT: never run paris-traceroute in parallel on one host: concurrent processes take
   each other's replies, even with different -s ports (verified). Dublin with unique --sport is fine.
 - Paris does not stop on "network unreachable": unroutable targets cost it ~15 s each.

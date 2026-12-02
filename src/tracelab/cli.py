@@ -176,19 +176,23 @@ def cmd_trace(args) -> int:
     return 0
 
 
-def _print_findings(trace: Trace, truth: dict | None) -> None:
+def findings(trace: Trace, truth: dict | None) -> list[str]:
+    """The '!' lines printed under a trace: anomalies, and false links when the truth is known."""
     names = _names(truth)
     nm = lambda a: names.get(a, a)  # noqa: E731
-    for ttl, a in anomalies.loops(trace):
-        print(f"  ! loop: {nm(a)} at hops {ttl} and {ttl + 1}")
-    for a, i, j in anomalies.cycles(trace):
-        print(f"  ! cycle: {nm(a)} at hops {i} and {j}")
-    for ttl, mids in anomalies.diamonds(trace):
-        print(f"  ! diamond: {len(mids)} interfaces at hop {ttl}: {', '.join(map(nm, mids))}")
+    out = [f"  ! loop: {nm(a)} at hops {ttl} and {ttl + 1}" for ttl, a in anomalies.loops(trace)]
+    out += [f"  ! cycle: {nm(a)} at hops {i} and {j}" for a, i, j in anomalies.cycles(trace)]
+    out += [f"  ! diamond: {len(mids)} interfaces at hop {ttl}: {', '.join(map(nm, mids))}"
+            for ttl, mids in anomalies.diamonds(trace)]
     if truth:
         rep = anomalies.check_truth(trace, truth)
-        for a, b in sorted(rep.false_links):
-            print(f"  ! FALSE LINK (not in topology): {a} -> {b}")
+        out += [f"  ! FALSE LINK (not in topology): {a} -> {b}" for a, b in sorted(rep.false_links)]
+    return out
+
+
+def _print_findings(trace: Trace, truth: dict | None) -> None:
+    for line in findings(trace, truth):
+        print(line)
 
 
 def cmd_campaign(args) -> int:
@@ -263,6 +267,12 @@ def main(argv: list[str] | None = None) -> int:
     if argv[:1] == ["evaluate"]:  # its own sub-commands and --help
         from . import evaluate
         return evaluate.main(argv[1:])
+    if argv[:1] == ["serve"]:
+        from . import server
+        return server.main(argv[1:])
+    if argv[:1] == ["webdata"]:
+        from . import webdata
+        return webdata.main(argv[1:])
     ap = argparse.ArgumentParser(prog="tracelab", description=__doc__)
     sub = ap.add_subparsers(dest="command", required=True)
 
@@ -321,6 +331,8 @@ def main(argv: list[str] | None = None) -> int:
     p.set_defaults(fn=cmd_graph)
 
     sub.add_parser("evaluate", help="evaluate Paris, Dublin and Yarrp over a target list (run / report)")
+    sub.add_parser("serve", help="HTTP API that runs lab measurements for the website (see docs/website.md)")
+    sub.add_parser("webdata", help="export topologies, results and examples for the website (web/data/)")
 
     args = ap.parse_args(argv)
     try:

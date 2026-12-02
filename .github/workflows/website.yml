@@ -1,0 +1,34 @@
+# Publishes web/ (the Traceroute Lab website) to GitHub Pages.
+# One-time setup by the repository owner: Settings > Pages > Source: "GitHub Actions".
+# The site is plain files; the Run buttons talk to a lab server (see docs/website.md).
+name: Website
+
+on:
+  push:
+    branches: [main, comparison_Paris_dublin_yarp]
+    paths: ["web/**", ".github/workflows/website.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+      - id: deployment
+        uses: actions/deploy-pages@v4

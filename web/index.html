@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Traceroute Lab</title>
+<meta name="description" content="Learn how traceroute maps the Internet, and run Paris, Dublin and Yarrp traceroute in a simulated network.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b4f81'/%3E%3Cpath d='M6 22 L13 14 L19 18 L26 9' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='6' cy='22' r='2.6' fill='white'/%3E%3Ccircle cx='13' cy='14' r='2.6' fill='white'/%3E%3Ccircle cx='19' cy='18' r='2.6' fill='white'/%3E%3Ccircle cx='26' cy='9' r='2.6' fill='white'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#learn" aria-label="Traceroute Lab home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--accent)"/><path d="M6 22 L13 14 L19 18 L26 9" stroke="var(--accent-ink)" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="6" cy="22" r="2.6" fill="var(--accent-ink)"/><circle cx="13" cy="14" r="2.6" fill="var(--accent-ink)"/><circle cx="19" cy="18" r="2.6" fill="var(--accent-ink)"/><circle cx="26" cy="9" r="2.6" fill="var(--accent-ink)"/></svg>
+      Traceroute Lab
+    </a>
+    <nav class="main" aria-label="Sections">
+      <a href="#learn" data-nav="learn">Learn</a>
+      <a href="#lab" data-nav="lab">Lab</a>
+      <a href="#experiments" data-nav="experiments">Experiments</a>
+      <a href="#evaluation" data-nav="evaluation">Evaluation</a>
+      <a href="#server" data-nav="server">Server</a>
+    </nav>
+    <a class="status" id="status" href="#server" title="Connection to a lab server"><i></i><span>Checking for a lab server…</span></a>
+  </div>
+</header>
+<main id="main" tabindex="-1"><div class="empty">Loading…</div></main>
+<footer>
+  Course project replicating “Yarrp’ing the Internet” (Beverly, IMC 2016) with Paris, Dublin and Yarrp traceroute.
+  Every run happens inside a simulated network: no probe is sent to the real Internet.
+</footer>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script src="learn.js"></script>
+</body>
+</html>

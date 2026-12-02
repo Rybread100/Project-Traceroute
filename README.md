@@ -37,6 +37,20 @@ What is in here:
   team's evaluation framework (12 metrics, graphs) over 43 targets:
   [results/07-evaluation/report.md](results/07-evaluation/report.md).
 
+## The website: Traceroute Lab
+
+`web/` is a learning site for the project: interactive lessons (TTL, load balancers, the three
+tools, NAT, the 12 metrics), a Lab where you run any tool on any lab network and see its path
+drawn on the real topology, the experiments with their results, and the evaluation dashboard.
+It publishes to GitHub Pages; its **Run** buttons use a lab server (`bin/tracelab serve`) that
+runs everything inside netlab, so no probe reaches the real Internet.
+
+```bash
+bin/tracelab serve --site web     # site + lab server on http://localhost:8080
+```
+
+Publishing it and running a public lab server: [docs/website.md](docs/website.md).
+
 ## Quick start
 
 ```bash
