@@ -146,6 +146,13 @@
       "presentation": { "focus": true, "panel": "dedicated", "clear": true }
     },
     {
+      "label": "Public lab server",
+      "detail": "Serve the public website's Run buttons from this computer (port 8787 + Cloudflare tunnel); prints the public address",
+      "type": "shell",
+      "command": "scripts/public-server.sh --set-config",
+      "presentation": { "focus": true, "panel": "dedicated", "clear": true }
+    },
+    {
       "label": "All experiments",
       "detail": "Run experiments 01-06 with 100 traces per tool (about 30 minutes; 05 and 06 are the slow ones)",
       "type": "shell",

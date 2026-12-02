@@ -60,6 +60,23 @@ It prints an address like `https://random-words.trycloudflare.com`. Put that add
 A quick tunnel's address changes every time it restarts; for a permanent address use a named
 Cloudflare tunnel, or a server with a domain name behind Caddy or nginx.
 
+### This project's public server (Ubuntu 24.04+ and VS Code)
+
+Ubuntu 24.04 and later only let approved programs create unprivileged user namespaces
+(`kernel.apparmor_restrict_unprivileged_userns = 1`). VS Code is approved, so the lab works in its
+terminal, but a background service (systemd) is refused (`unshare: write failed /proc/self/uid_map:
+Operation not permitted`). So the server runs in a VS Code terminal and only the tunnel is a service:
+
+- **Terminal > Run Task... > Public lab server** (or `scripts/public-server.sh --set-config`) starts the
+  server on port 8787, starts the tunnel service `traceroute-lab-tunnel`, prints the public address and
+  writes it into `web/config.js` (commit and push to publish it).
+- The tunnel service: `~/.config/systemd/user/traceroute-lab-tunnel.service`
+  (`systemctl --user status|stop|disable traceroute-lab-tunnel`). `cloudflared` is in `~/.local/bin`.
+- Too many new quick-tunnel addresses in a short time gives error 429: wait a few minutes.
+
+To run the server as a service instead, an administrator can allow user namespaces for it with an
+AppArmor profile (this loosens a system-wide protection for that program, so weigh it first).
+
 ### Options
 
 | Option | Meaning |
