@@ -121,6 +121,11 @@ def callout(text, kind="info"):
     return KeepTogether([t, Spacer(1, 9)])
 
 
+def plain(text_):
+    """A short 'in plain words' box for readers new to networking."""
+    return callout("<b>In plain words.</b> " + text_)
+
+
 def table(rows, widths, head=True, bold_first=False, mono_cols=()):
     data = []
     for i, r in enumerate(rows):
@@ -616,12 +621,51 @@ toc = TableOfContents()
 toc.levelStyles = [ss["toc1"], ss["toc2"]]
 S += [P("Contents", "h3"), toc, PageBreak()]
 
+_cu = sum(r.get("traceroute", {}).get("split", 0) for r in B09.values()) if B09 else None
+_tgt_split = sum(1 for r in B09.values() if r.get("traceroute", {}).get("split", 0)) if B09 else None
+S += [H("The report at a glance", 0),
+      P("<b>What traceroute does.</b> It sends test packets (<i>probes</i>) that are allowed to travel 1, 2, 3… "
+        "routers before they expire. Each router where a probe expires sends back a short error message from its own "
+        "address, so the list of those addresses is the path. Do that towards many destinations and you get a map of "
+        "the Internet's routers, which is what the Yarrp paper is about."),
+      P("<b>The problem.</b> Many routers split traffic over several parallel paths. They decide which path a packet "
+        "takes by looking at a few fixed places in its header (its <i>flow identifier</i>). Old-style traceroute "
+        "changes one of those places on every probe, so its probes wander down different paths and it reports links "
+        "between routers that are not connected."),
+      P("<b>The three tools.</b> Paris, Dublin and Yarrp all keep the flow identifier fixed for a whole trace, so every "
+        "probe follows one path. They differ in how they label probes and in their order: Paris goes hop by hop and "
+        "stops early; Dublin sends a target's probes all at once and works through home routers (NAT); Yarrp fires "
+        "probes at every target and depth in shuffled order without ever waiting, which is what makes it fast."),
+      P("<b>What we did.</b> We read the three tools' source code (Section 3), built a simulated network where the "
+        "right answer is known (netlab), ran nine experiments, and measured the real network from this computer."),
+      P("<b>What we found.</b>"),
+      *B(["On every network whose balancers decide per flow, Paris, Dublin and Yarrp reported no false links; classic "
+          "traceroute did in 57–98% of traces. A balancer that decides per packet fools every tool.",
+          f"Over {T07} simulated targets all three found the same routers. Paris needed about a quarter of the probes; "
+          "Yarrp finished first.",
+          "Load balancing is not only a UDP problem. Routers that look at the ICMP checksum split ICMP traceroutes too. "
+          "The Paris build we use stores its probe label in that checksum, so its ICMP mode made a false link in every "
+          "trace through such a router; Yarrp keeps the checksum fixed and made none.",
+          (f"On the real network, old-style UDP traceroute was split by load balancers on {_tgt_split} of "
+           f"{len(B09)} paths; Paris never was. " if B09 else "")
+          + ("Paris also found fewer routers than Dublin and Yarrp, because by default it gives up after three silent "
+             "hops in a row, the same effect the Yarrp paper reports for Ark's traceroutes." if M09 else "")]),
+      P("<b>What the team should do.</b> Run all three tools on one machine with a public address; run Paris in UDP mode "
+        "with <font name='Mono'>-M 32</font>; give Yarrp a maximum TTL of 32; measure speed only on large target lists; "
+        "never run two Paris processes at once."),
+      P("<b>How to read this report.</b> New to networking: Section 2, then the summary at the end of each experiment in "
+        "Section 5. How the tools work inside: Section 3. Running things yourself: Appendices A and B. Unfamiliar word: "
+        "Appendix C."),
+      PageBreak()]
+
 # ---------------------------------------------------------------- 1 introduction
 S += [P("1", "part"), H("Introduction", 0),
       P("A map of the Internet's router-level topology is assembled from millions of traceroutes. Beverly's "
         "Yarrp (IMC 2016) argued that the classic way of running them, one destination at a time and one hop "
         "after another, wastes most of its time waiting, and showed that a stateless prober sending every "
-        "(target, TTL) pair in random order can discover topology at far higher rates. Our project replicates "
+        "(target, TTL) pair in random order can discover topology at far higher rates: probing at 100,000 packets per "
+        "second from one machine, Yarrp found 421,162 router interfaces in 25 minutes, about 280 per second, against "
+        "about 8 per second for one monitor of CAIDA's Ark system. Our project replicates "
         "that comparison with three tools the team uses: <b>Yarrp</b>, <b>Paris traceroute</b> and "
         "<b>Dublin traceroute</b>."),
       P("Before comparing their speed it is worth asking whether they are right. Traceroute is an inference, and "
@@ -740,7 +784,10 @@ S += [P("3", "part"), H("The three tools: design and implementation", 0),
         "header, the part every ICMP error quotes back, and colours each field by its role."),
       role_legend(),
       H("3.1 Classic traceroute (baseline)", 1),
-      P("The Linux <font name='Mono'>traceroute</font> sends, by default, UDP probes to destination port 33434, "
+      plain("Classic traceroute labels each probe by changing something the load balancer looks at, so its probes can "
+            "be sent down different paths and the result can mix two paths into one that does not exist."),
+      P("The Linux <font name='Mono'>traceroute</font> sends, by default, UDP probes to destination port 33434 "
+        "(16 at a time), "
         "incrementing the port for every probe, and matches replies by the quoted port. With <font name='Mono'>-I"
         "</font> it sends ICMP echo requests and increments the sequence number instead, which changes the ICMP "
         "checksum. In both modes the field that identifies the probe lies inside the four bytes a per-flow "
@@ -755,9 +802,13 @@ S += [P("3", "part"), H("The three tools: design and implementation", 0),
       H("3.2 Paris traceroute (libparistraceroute)", 1),
       P("<b>Goal.</b> Keep every probe of a trace in the same flow, so a per-flow balancer sends them all down one "
         "path, and still tell probes apart."),
+      plain("Paris gives all the probes of a trace the same “address label”, so a load balancer sends them all the "
+            "same way, and writes each probe's number into the checksum instead. For UDP that works, because "
+            "balancers look at the ports, not the checksum. In this build's ICMP mode the checksum is exactly what "
+            "many balancers look at, so the trick backfires."),
       P("<b>Flow identifier.</b> The flow is chosen by the source port: libparistraceroute encodes its "
         "<font name='Mono'>flow_id</font> as source port 24000 + flow_id (<font name='Mono'>probe.c</font>, "
-        "a comment calls it a temporary hack). The destination port is fixed. A Paris trace therefore stays on "
+        "a comment calls it a temporary hack). The destination port is fixed (33457 by default). A Paris trace therefore stays on "
         "one flow; MDA runs simply use many flow_id values."),
       P("<b>Probe tag.</b> <font name='Mono'>network_tag_probe</font> in <font name='Mono'>network.c</font> "
         "gives each probe a unique 16-bit tag and stores it <b>in the transport checksum</b>. It writes the tag "
@@ -788,6 +839,9 @@ S += [P("3", "part"), H("The three tools: design and implementation", 0),
           "Figure 6. Paris traceroute ICMP probe in libparistraceroute. The tag sits in a hashed field."),
       H("3.3 Dublin traceroute 0.4.2", 1),
       P("<b>Goal.</b> Trace several flows at once, each a Paris-style path, and work through NAT."),
+      plain("Dublin is Paris with several fixed lanes at once, one per destination port. It numbers its probes in the "
+            "IP ID field, which a home router leaves alone, so replies still match after the router has rewritten the "
+            "packet, and comparing what came back with what was sent reveals where that rewriting happened."),
       P("<b>Flow identifier.</b> UDP only. Flow <i>i</i> uses destination port 33434 + <i>i</i> "
         "(<font name='Mono'>--npaths</font> flows) and one fixed source port (<font name='Mono'>--sport</font>). "
         "The team uses one flow and a different source port per target so that parallel runs do not collide."),
@@ -796,9 +850,12 @@ S += [P("3", "part"), H("The three tools: design and implementation", 0),
         "TTL. Dublin then copies that checksum into the <b>IP identification</b> field. Replies are matched by "
         "the quoted IP ID (<font name='Mono'>USE_IP_ID_MATCHING</font> in <font name='Mono'>traceroute_results.cc</font>): "
         "a NAT rewrites the UDP checksum but leaves the IP ID alone, so matching survives translation."),
-      P("<b>NAT detection.</b> Each hop's <font name='Mono'>nat_id</font> is the quoted UDP checksum minus the sent "
-        "one (<font name='Mono'>hop.cc</font>). Zero means nobody rewrote the packet; a change from one hop to the "
-        "next marks where a NAT sits. Linux conntrack also translates the packet quoted inside ICMP errors back to "
+      P("<b>NAT detection.</b> Dublin's website describes the idea: probes carry a chosen IP ID, which stays unchanged "
+        "on the way because the don't-fragment bit is set, so each reply can be tied to its probe; if the probe quoted "
+        "in the reply has different addresses or ports from the one sent, something translated it. Version 0.4.2 "
+        "implements the comparison as the difference between the quoted UDP checksum and the sent one (each hop's "
+        "<font name='Mono'>nat_id</font>, <font name='Mono'>hop.cc</font>), which any change of address or port "
+        "produces. Zero means nobody rewrote the packet; a change from one hop to the next marks where a NAT sits. Linux conntrack also translates the packet quoted inside ICMP errors back to "
         "its original form, checksum included, so the difference is zero and Dublin flagged no NAT in the lab; "
         "on the team's laptop it flagged the home router, which does not restore the quotation."),
       P("<b>Scheduling.</b> All TTLs from <font name='Mono'>--min-ttl</font> to <font name='Mono'>--max-ttl</font> "
@@ -814,9 +871,18 @@ S += [P("3", "part"), H("The three tools: design and implementation", 0),
       H("3.4 Yarrp v0.8", 1),
       P("<b>Goal.</b> Probe millions of targets fast. Yarrp keeps no table of probes in flight: everything it "
         "needs to interpret a reply is encoded in the probe itself and comes back in the quotation. It walks a "
-        "keyed pseudo-random permutation of all (target, TTL) pairs, so consecutive probes go to different "
-        "targets and different depths, no router sees a burst, and Yarrp never waits before sending the next "
-        "probe. A listener thread decodes replies as they arrive."),
+        "pseudo-random permutation of all (target, TTL) pairs, produced by encrypting a counter with the RC5 block "
+        "cipher, so consecutive probes go to different targets and different depths, no router sees a burst, and "
+        "Yarrp never waits before sending the next probe. A separate receive thread decodes replies as they arrive, "
+        "and paths are put back in order afterwards."),
+      plain("Yarrp shuffles every (destination, hop) pair and fires them off without waiting for answers. Because it "
+            "keeps no notes, it writes everything it needs (which destination, which hop, what time) into the probe "
+            "itself; the router's reply carries a copy back, and that copy tells Yarrp everything."),
+      P("The 2016 paper used TCP ACK probes only (ACK rather than SYN, so that large volumes would not look like a "
+        "SYN flood) and described UDP and ICMP probing as future work that must keep “the first four bytes constant "
+        "to keep packets on a single load-balanced path”: time in UDP's length and checksum, and for ICMP a payload "
+        "that keeps the checksum the same for every probe to a target. Version 0.8 implements exactly that, and adds "
+        "IPv6."),
       P("<b>Encoding</b> (<font name='Mono'>trace4.cpp</font>):"),
       *B(["<b>TTL</b>: IP ID = TTL + (instance &lt;&lt; 8). The quoted IP ID says which hop answered even though "
           "probes are sent out of order.",
@@ -829,6 +895,10 @@ S += [P("3", "part"), H("The three tools: design and implementation", 0),
           "<b>ICMP checksum</b>: Yarrp sets it to the checksum of the destination address and crafts two payload "
           "bytes so the packet is still valid. The checksum is therefore constant per target, so an ICMP Yarrp "
           "trace stays in one flow even through routers that hash the checksum."]),
+      P("<b>Defaults.</b> TCP_ACK probes, destination port 80, 10 probes per second, maximum TTL 16 with “fill "
+        "mode”: when a reply arrives from TTL 16 or beyond, Yarrp also probes the next TTL, up to 32. The team sets "
+        "<font name='Mono'>-m 32</font> and the rate explicitly. The paper chose TTLs 1 to 32 because almost no "
+        "topology lies beyond 32 hops."),
       P("<b>Limits found in the code and in the lab.</b> The permutation decodes the TTL with "
         "floor(log<sub>2</sub>(max TTL)) bits, so the maximum TTL must be a power of two; <font name='Mono'>-m 30</font> "
         "silently skips TTLs 16 to 30 and sends probes to 0.0.0.0. After the last probe Yarrp waits a fixed 60 s. "
@@ -913,19 +983,19 @@ S += [P("4", "part"), H("Methods", 0),
       H("4.3 The evaluation framework", 1),
       P("The team's framework has twelve metrics in four categories. Interfaces and edges count routers only; a "
         "path ends at the destination, at an unreachable reply, or where a router repeats."),
-      table([["#", "Metric", "Definition"],
-             ["1", "Unique interfaces", "distinct replying router addresses over the target list"],
-             ["2", "Unique edges", "distinct (hop k, hop k+1) pairs where both answered"],
-             ["3, 4", "Discovery rates", "interfaces or edges ÷ wall-clock runtime"],
-             ["5", "Runtime", "time from start to finish of one tool over all targets"],
-             ["6", "Probes transmitted", "packets actually sent"],
-             ["7", "Probe rate", "probes ÷ runtime (a load, not a score)"],
-             ["8", "Discovery efficiency", "1000 × interfaces ÷ probes"],
-             ["9", "Target coverage", "share of targets with at least one reply"],
-             ["10", "Maximum responding TTL", "deepest answering TTL per target (mean, median, maximum)"],
-             ["11", "Repeatability", "Jaccard |A ∩ B| ÷ |A ∪ B| of interface and edge sets, successive runs"],
-             ["12", "Path stability", "per-target edit distance between successive runs' paths"]],
-            [0.45, 1.6, 4.45]),
+      table([["#", "Metric", "Definition", "In the Yarrp paper"],
+             ["1", "Unique interfaces", "distinct replying router addresses over the target list", "§4.1 recall vs scamper"],
+             ["2", "Unique edges", "distinct (hop k, hop k+1) pairs where both answered", "§4.1"],
+             ["3, 4", "Discovery rates", "interfaces or edges ÷ wall-clock runtime", "§4.2, Fig. 4"],
+             ["5", "Runtime", "time from start to finish of one tool over all targets", "§4.2"],
+             ["6", "Probes transmitted", "packets actually sent", "–"],
+             ["7", "Probe rate", "probes ÷ runtime (a load, not a score)", "100 kpps, 4 kpps"],
+             ["8", "Discovery efficiency", "1000 × interfaces ÷ probes", "–"],
+             ["9", "Target coverage", "share of targets with at least one reply", "–"],
+             ["10", "Maximum responding TTL", "deepest answering TTL per target (mean, median, maximum)", "§4.1, Fig. 3"],
+             ["11", "Repeatability", "Jaccard |A ∩ B| ÷ |A ∪ B| of interface and edge sets, successive runs", "§4.3 snapshots"],
+             ["12", "Path stability", "per-target edit distance between successive runs' paths", "§4.3, Fig. 6"]],
+            [0.4, 1.45, 3.25, 1.4]),
       H("4.4 Real-network measurements", 1),
       P("The measuring computer is attached directly to a campus-style network with a public address, so no NAT "
         "sits between it and the Internet. Targets were public infrastructure that expects traffic: the default "
@@ -1121,7 +1191,9 @@ if M09:
             "The cause is Paris's stopping rule: libparistraceroute gives up after three consecutive silent hops "
             "(<font name='Mono'>-M</font>, default 3, <font name='Mono'>traceroute.c</font>), and on most of these paths "
             "the routers at hops 7 to 9 did not answer UDP probes. Dublin and Yarrp send every TTL to 32 and collect the "
-            "answers beyond the silent stretch. The same rule makes Paris cheap: "
+            "answers beyond the silent stretch. This is the effect the Yarrp paper reports in its Section 4.1: Ark's "
+            "scamper gives up after five silent hops, and Yarrp, probing every TTL, found more hops beyond the gap for "
+            "some targets. The same rule makes Paris cheap: "
             f"{f(mean('paris', 'probes', M09), 0)} probes against {f(mean('dublin', 'probes', M09), 0)}. "
             f"Yarrp's runtime ({f(mean('yarrp', 'runtime_s', M09), 0)} s) is almost entirely its fixed 60 s final wait. "
             "Only a minority of targets answered themselves, because public resolvers and web servers ignore UDP probes "
@@ -1160,7 +1232,10 @@ S += [P("6", "part"), H("Discussion", 0),
           "The real-network section uses one vantage point, a handful of targets and one trace per tool and protocol; "
           "it demonstrates effects, it does not estimate their prevalence.",
           "The libparistraceroute build tracks upstream master; its ICMP behaviour may differ from other Paris "
-          "implementations, including the original paris-traceroute."]),
+          "implementations, including the original paris-traceroute.",
+          "Keeping the probe's flow fixed controls only the forward path. The Yarrp paper (Section 5) notes that the "
+          "ICMP replies themselves differ (their quotation contains each probe's timestamp), so a router with parallel "
+          "paths back to the source may answer from different interfaces in different traces."]),
       P("8", "part"), H("Conclusion", 0),
       P("Paris, Dublin and Yarrp all keep a trace on one path and, in our lab, never reported a false link on a "
         "per-flow balancer; per-packet balancing defeats every tool. Over a simulated Internet they found the same "
@@ -1189,7 +1264,9 @@ make setup                                   # builds Paris, Dublin, Yarrp into 
              ["The website", "bin/tracelab serve --site web   (http://localhost:8080)"],
              ["This report", "build/pdfenv/bin/python scripts/make-report.py"]],
             [2.0, 4.5], bold_first=True, mono_cols=(1,)),
-      P("Real-network rules: probe only hosts you may measure, keep at least 20 ms between probes, and ask the "
+      P("Real-network rules, following the Yarrp paper's own practice (low rates agreed with the network administrator, "
+        "TCP ACK rather than SYN, an opt-out page for large runs): probe only hosts you may measure, keep at least 20 ms "
+        "between probes, and ask the "
         "network administrator before scaling up."),
       PageBreak(),
       P("B", "part"), H("Appendix B: running each tool by hand", 0),
