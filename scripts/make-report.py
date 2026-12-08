@@ -601,7 +601,7 @@ S += [P("1", "part"), H("Introduction", 0),
       P("Section 2 gives the background a reader new to networking needs. Section 3 describes the tools' "
         "implementations. Section 4 describes the lab, the harness and the metrics; Section 5 presents the "
         "results; Section 6 discusses them; Section 7 lists the limitations. Appendix A explains how to "
-        "reproduce everything."),
+        "reproduce everything, and Appendix B gives a command to run each tool by hand."),
       PageBreak()]
 
 # ---------------------------------------------------------------- 2 background
@@ -1113,7 +1113,92 @@ make setup                                   # builds Paris, Dublin, Yarrp into 
             [2.0, 4.5], bold_first=True, mono_cols=(1,)),
       P("Real-network rules: probe only hosts you may measure, keep at least 20 ms between probes, and ask the "
         "network administrator before scaling up."),
-      P("B", "part"), H("Appendix B: glossary", 0),
+      PageBreak(),
+      P("B", "part"), H("Appendix B: running each tool by hand", 0),
+      P("Every command below runs one tool once, the way you would use it at a prompt, like "
+        "<font name='Mono'>tracert www.google.com</font> on Windows. Run them in the VS Code terminal "
+        "(<b>Terminal › New Terminal</b>), which opens in the project folder with the tools on its PATH. "
+        "Replace <font name='Mono'>www.google.com</font> with any host you are allowed to measure, run one "
+        "command at a time, and do not loop them."),
+      H("B.1 Once, before the real-network commands", 1),
+      code("""
+cd Project-Traceroute                            # the project folder (VS Code is already there)
+export PATH="$PWD/bin:$PWD/.prefix/bin:$PATH"    # only needed outside VS Code
+scripts/grant-raw-sockets.sh                     # asks for your password once; lets Paris and
+                                                 # Dublin send raw packets without sudo
+"""),
+      H("B.2 Classic traceroute (the baseline)", 1),
+      code("""
+traceroute -n www.google.com                     # UDP probes, 3 per hop, port +1 per probe
+traceroute -n -q 1 -m 32 www.google.com          # team settings: 1 probe per hop, up to TTL 32
+traceroute -n -I www.google.com                  # ICMP echo probes (what Windows tracert does)
+sudo traceroute -n -T -p 443 www.google.com      # TCP SYN probes to port 443 (needs sudo)
+"""),
+      P("<font name='Mono'>-n</font> prints addresses instead of looking up names, which is faster. Each line "
+        "of output is one hop; <font name='Mono'>*</font> means no answer.", "small"),
+      H("B.3 Paris traceroute", 1),
+      code("""
+paris-traceroute -n www.google.com               # UDP, 3 probes per hop, one fixed flow
+paris-traceroute -n -q 1 -m 32 -M 32 -w 1 www.google.com
+                                                 # team settings; -M 32 = do not give up after
+                                                 # 3 silent hops; -w 1 = wait 1 s per probe
+paris-traceroute -n -I www.google.com            # ICMP probes (tag in the checksum: Section 5.5)
+paris-traceroute -n -T -p 443 www.google.com     # TCP probes (no flags; fail behind a NAT)
+paris-traceroute -n -a mda www.google.com        # MDA: find every parallel path (many probes)
+"""),
+      P("Never run two <font name='Mono'>paris-traceroute</font> commands at the same time on one computer: "
+        "they take each other's replies.", "small"),
+      H("B.4 Dublin traceroute", 1),
+      code("""
+mkdir -p ~/dublin-runs && cd ~/dublin-runs       # Dublin saves trace.json in the current folder
+dublin-traceroute www.google.com --npaths=1 --max-ttl=32 --delay=20
+                                                 # one flow, the team's settings
+dublin-traceroute www.google.com --npaths=5 --max-ttl=32 --delay=20
+                                                 # 5 flows: different flows may show parallel paths
+python3 -m json.tool trace.json | less           # read the saved result (q to quit)
+cd -                                             # back to the project folder
+"""),
+      P("Dublin prints one line per hop with its IP ID and <i>NAT ID</i> (non-zero where a NAT rewrote the "
+        "probe). Its default is 20 flows, so always pass <font name='Mono'>--npaths</font>.", "small"),
+      H("B.5 Yarrp", 1),
+      code("""
+getent ahostsv4 www.google.com | awk 'NR==1 {print $1}' > /tmp/yarrp-targets.txt
+                                                 # Yarrp needs IP addresses: look one up
+cat /tmp/yarrp-targets.txt                       # check the file has one address in it
+sudo .prefix/bin/yarrp -i /tmp/yarrp-targets.txt -t UDP -m 32 -r 50 -o /tmp/out.yrp
+                                                 # UDP probes, TTL 1-32, 50 probes/s; needs sudo;
+                                                 # waits 60 s after the last probe
+grep -v '^#' /tmp/out.yrp | sort -n -k6,6        # one reply per line, sorted by TTL (column 6)
+"""),
+      P("Use <font name='Mono'>-t ICMP</font> or <font name='Mono'>-t TCP_ACK</font> (the paper's default) for "
+        "other probe types; put one address per line in the file to probe several targets in one sweep. "
+        "Columns of <font name='Mono'>out.yrp</font>: target, seconds, microseconds, ICMP type, code, TTL, "
+        "replying hop, RTT, IP ID, sizes, reply TTL, TOS, MPLS, count. Always keep <font name='Mono'>-m</font> a "
+        "power of two (8, 16, 32).", "small"),
+      H("B.6 Any tool through tracelab (one output format for all)", 1),
+      code("""
+bin/tracelab trace -t paris-traceroute -m 32 -q 1 www.google.com
+bin/tracelab trace -t dublin -m 32 www.google.com
+bin/tracelab trace -t traceroute-icmp -m 32 www.google.com
+bin/tracelab trace -t paris-traceroute-mda www.google.com
+"""),
+      P("Other names for <font name='Mono'>-t</font>: traceroute, paris-traceroute-icmp, paris-traceroute-tcp, "
+        "dublin-multi, yarrp-udp, yarrp-tcp, yarrp-icmp (Yarrp through tracelab needs root:  "
+        "<font name='Mono'>sudo env PATH=$PATH bin/tracelab trace -t yarrp-udp www.google.com</font>).", "small"),
+      H("B.7 The same tools in the lab (no sudo, nothing leaves your computer)", 1),
+      code("""
+bin/netlab run unequal-diamond -n src -- traceroute -n dst          # classic: watch for loops
+bin/netlab run unequal-diamond -n src -- paris-traceroute -n dst    # Paris: one clean path
+bin/netlab run unequal-diamond -n src -- tracelab trace -t dublin dst
+bin/netlab run unequal-diamond -n src -- tracelab trace -t yarrp-udp dst
+bin/netlab run diamond-transport -n src -- tracelab trace -t paris-traceroute-icmp dst
+bin/netlab run nat -n src -- tracelab trace -t paris-traceroute-tcp dst
+bin/netlab list                                                     # every lab network
+"""),
+      P("<font name='Mono'>dst</font> is the destination host inside the lab network; <font name='Mono'>-n "
+        "src</font> runs the command on the source host. Through tracelab, every line the real topology "
+        "contradicts is flagged with <font name='Mono'>!</font>.", "small"),
+      Spacer(1, 14), P("C", "part"), H("Appendix C: glossary", 0),
       table([["Term", "Meaning"],
              ["TTL", "hop counter in every IPv4 packet; the router that brings it to 0 answers “time exceeded”"],
              ["Quotation", "the copy of the probe's IP header and first 8+ payload bytes inside an ICMP error"],
@@ -1127,7 +1212,7 @@ make setup                                   # builds Paris, Dublin, Yarrp into 
              ["Namespace, veth", "Linux's isolated network stacks and virtual cables, the material of netlab"],
              ["Jaccard, edit distance", "set overlap (shared ÷ all) / fewest single changes between two paths"]],
             [1.8, 4.7], bold_first=True),
-      P("C", "part"), H("Appendix C: references", 0),
+      P("D", "part"), H("Appendix D: references", 0),
       *[P(r, "ref") for r in [
           "B. Augustin, X. Cuvellier, B. Orgogozo, F. Viger, T. Friedman, M. Latapy, C. Magnien and R. Teixeira. "
           "Avoiding traceroute anomalies with Paris traceroute. <i>Proc. ACM Internet Measurement Conference (IMC)</i>, 2006.",
