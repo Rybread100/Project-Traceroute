@@ -47,7 +47,53 @@ EXPERIMENTS = [
      "question": "Do routers that hash the ICMP checksum split ICMP traceroutes the way per-flow balancers split UDP ones?",
      "expect": "Yes. On diamond-transport classic ICMP made false links in 40% of traces and Paris ICMP (tag stored in the "
                "ICMP checksum) in 100%; Yarrp ICMP (constant checksum) and every UDP Paris-style tool in 0%."},
+    {"id": "09-real-network", "title": "The real network", "topologies": ["8 public targets"], "real": True,
+     "question": "Outside the lab, do real load balancers split traceroutes, and how do Paris, Dublin and Yarrp compare?",
+     "expect": "Classic UDP traceroute was split by load balancers on 7 of 8 paths; classic ICMP, Paris UDP and Paris ICMP "
+               "never were (these routers do not hash the ICMP checksum). Paris found about 15 routers against about 22 for "
+               "Dublin and Yarrp, because by default it gives up after three silent hops in a row."},
 ]
+
+
+def real_network_tables() -> list[dict]:
+    """Experiment 09 summarized without any address: target names and counts only."""
+    names = []
+    for line in (ROOT / "experiments/09-real-network/targets.txt").read_text().splitlines():
+        line = line.split("#")[0].strip()
+        if line:
+            names.append("our gateway" if line == "_gateway" else line)
+    tables = []
+    raw = ROOT / "data/raw/09-real-network/balance.jsonl"
+    if raw.exists():
+        per: dict[str, dict] = {}
+        for line in raw.read_text().splitlines():
+            if not line.strip():
+                continue
+            t = json.loads(line)
+            hops: dict[int, set] = {}
+            for pr in t["probes"]:
+                if pr["addr"]:
+                    hops.setdefault(pr["ttl"], set()).add(pr["addr"])
+            per.setdefault(t["dst"], {})[t["tool"]] = (sum(len(a) > 1 for a in hops.values()), len(hops))
+        cols = [("traceroute", "classic UDP"), ("traceroute-icmp", "classic ICMP"),
+                ("paris-traceroute", "Paris UDP"), ("paris-traceroute-icmp", "Paris ICMP")]
+        md = ["| target | " + " | ".join(c for _, c in cols) + " |", "|---|" + "---|" * len(cols)]
+        for i, r in enumerate(per.values()):  # same order as targets.txt
+            name = names[i] if i < len(names) else f"target {i + 1}"
+            md.append(f"| {name} | " + " | ".join(f"{r[k][0]} of {r[k][1]}" if k in r else "–" for k, _ in cols) + " |")
+        tables.append({"name": "hops split by a load balancer, of hops that answered", "markdown": "\n".join(md)})
+    m = ROOT / "results/09-real-network/eval/metrics.json"
+    if m.exists():
+        mt = json.loads(m.read_text())
+        tools = [t for t in ("paris", "dublin", "yarrp") if t in mt]
+        mean = lambda t, k: sum(r[k] for r in mt[t]["runs"]) / len(mt[t]["runs"])  # noqa: E731
+        rows = [("unique interfaces", "interfaces", 1), ("unique edges", "edges", 1), ("runtime (s)", "runtime_s", 1),
+                ("probes sent", "probes", 0), ("interfaces per 1,000 probes", "ifaces_per_1k_probes", 1),
+                ("deepest responding TTL (mean)", "max_ttl_mean", 2)]
+        md = ["| metric | " + " | ".join(t.capitalize() for t in tools) + " |", "|---|" + "---|" * len(tools)]
+        md += [f"| {label} | " + " | ".join(f"{mean(t, k):,.{d}f}" for t in tools) + " |" for label, k, d in rows]
+        tables.append({"name": "Paris, Dublin and Yarrp, 3 runs each", "markdown": "\n".join(md)})
+    return tables
 
 # example traces: the tools worth seeing on each network
 EXAMPLE_TOOLS = ("traceroute", "paris-traceroute", "paris-traceroute-mda", "dublin", "dublin-multi", "yarrp-udp")
@@ -64,6 +110,8 @@ def experiments() -> list[dict]:
         tables = [{"name": p.stem, "markdown": p.read_text()}
                   for p in sorted(folder.glob("*.md"), key=lambda p: (order.get(p.stem, 99), p.stem)) if p.name != "report.md"]
         stamp = max((p.stat().st_mtime for p in folder.glob("*")), default=None) if folder.exists() else None
+        if e.get("real"):
+            tables = real_network_tables()
         out.append({**e, "tables": tables, "saved": time.strftime("%Y-%m-%d", time.localtime(stamp)) if stamp else None})
     return out
 

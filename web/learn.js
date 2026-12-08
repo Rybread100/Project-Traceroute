@@ -1,4 +1,4 @@
-/* Traceroute Lab: the Learn section. Five short lessons, each with an interactive
+/* Traceroute Lab: the Learn section. Six short lessons, each with an interactive
    model that runs in the browser (no server needed) and a quick check. */
 "use strict";
 
@@ -125,6 +125,57 @@
     stats();
   }
 
+  // ------------------------------------------------------------------ lesson: probe bytes
+  function bytesWidget(el) {
+    const hex = v => "0x" + (v & 0xffff).toString(16).padStart(4, "0");
+    // field values of probe i (0..3) for each tool and probe type: [label, bytes, value(i)]
+    const T = {
+      udp: {
+        "Classic": [["Source port", 2, () => 40312], ["Dest. port", 2, i => 33434 + i], ["Length", 2, () => 40], ["Checksum", 2, i => 0x9a31 - i * 257]],
+        "Paris (2006 design)": [["Source port", 2, () => 24000], ["Dest. port", 2, () => 33457], ["Length", 2, () => 10], ["Checksum", 2, i => i + 1]],
+        "Paris (our build)": [["Source port", 2, () => 24000], ["Dest. port", 2, () => 33457], ["Length", 2, () => 10], ["Checksum", 2, i => i + 1]],
+        "Dublin": [["Source port", 2, () => 20000], ["Dest. port", 2, () => 33434], ["Length", 2, () => 15], ["Checksum", 2, i => 0x4e21 + i]],
+        "Yarrp": [["Source port", 2, () => 0x5a3c], ["Dest. port", 2, () => 53], ["Length", 2, i => 10], ["Checksum", 2, i => 812 + i * 20]],
+      },
+      icmp: {
+        "Classic": [["Type", 1, () => 8], ["Code", 1, () => 0], ["Checksum", 2, i => 0x6b2e - i], ["Identifier", 2, () => 0x1f40], ["Sequence", 2, i => i + 1]],
+        "Paris (2006 design)": [["Type", 1, () => 8], ["Code", 1, () => 0], ["Checksum", 2, () => 0x7c12], ["Identifier", 2, i => 0x83ec - i], ["Sequence", 2, i => i + 1]],
+        "Paris (our build)": [["Type", 1, () => 8], ["Code", 1, () => 0], ["Checksum", 2, i => i + 1], ["Identifier", 2, () => 0x5d61], ["Sequence", 2, () => 0]],
+        "Dublin": null,
+        "Yarrp": [["Type", 1, () => 8], ["Code", 1, () => 0], ["Checksum", 2, () => 0x5a3c], ["Identifier", 2, i => 812 + i * 20], ["Sequence", 2, () => 0]],
+      },
+    };
+    let proto = "udp", tool = "Classic";
+    el.innerHTML = `<div class="widget"><span class="eyebrow">Try it: which bytes change from probe to probe?</span>
+      <div class="controls"><div class="seg" role="group" aria-label="Probe type"><button data-p="udp" aria-pressed="true">UDP probes</button><button data-p="icmp" aria-pressed="false">ICMP probes</button></div></div>
+      <div class="controls"><div class="seg" role="group" aria-label="Tool">${Object.keys(T.udp).map((t, i) => `<button data-t="${t}" aria-pressed="${i === 0}">${t}</button>`).join("")}</div></div>
+      <div id="by-out"></div></div>`;
+    const paint = () => {
+      const f = T[proto][tool];
+      if (!f) { $("#by-out").innerHTML = `<p class="note">Dublin traceroute only sends UDP probes.</p>`; return; }
+      const head = `<tr><th>Probe</th>${f.map(([n, b]) => `<th style="text-align:center">${n}<br><span class="muted small">${b} byte${b > 1 ? "s" : ""}${f.slice(0, f.indexOf(f.find(x => x[0] === n))).reduce((a, x) => a + x[1], 0) < 4 ? ", hashed" : ""}</span></th>`).join("")}</tr>`;
+      let hashedChanges = false;
+      const rows = [0, 1, 2, 3].map(i => `<tr><td>${i + 1}</td>${f.map(([n, b, v], k) => {
+        const off = f.slice(0, k).reduce((a, x) => a + x[1], 0), hashed = off < 4;
+        const changed = i > 0 && v(i) !== v(i - 1);
+        if (changed && hashed) hashedChanges = true;
+        const bg = changed ? (hashed ? "var(--bad-soft)" : "var(--warn-soft)") : (hashed ? "var(--accent-soft)" : "transparent");
+        const asHex = /Checksum|Identifier/.test(n);  // ports, lengths and sequence numbers read better in decimal
+        return `<td style="text-align:center;background:${bg}" class="mono">${asHex ? hex(v(i)) : v(i)}</td>`;
+      }).join("")}</tr>`).join("");
+      $("#by-out").innerHTML = `<div class="tbl"><table class="data">${head}${rows}</table></div>
+        <div class="legend"><span><span class="sw" style="background:var(--accent-soft)"></span> hashed, same every probe</span>
+          <span><span class="sw" style="background:var(--bad-soft)"></span> hashed AND changed</span>
+          <span><span class="sw" style="background:var(--warn-soft)"></span> changed, not hashed</span></div>
+        <p>${hashedChanges
+          ? `<span class="chip bad">can split</span> A byte the balancer hashes changes between probes, so each probe looks like a new connection and may take another path.`
+          : `<span class="chip good">one path</span> The four hashed bytes are identical in every probe, so a per-flow balancer sends them all the same way.`}</p>`;
+    };
+    $$("[data-p]", el).forEach(b => b.onclick = () => { proto = b.dataset.p; $$("[data-p]", el).forEach(x => x.setAttribute("aria-pressed", x === b)); paint(); });
+    $$("[data-t]", el).forEach(b => b.onclick = () => { tool = b.dataset.t; $$("[data-t]", el).forEach(x => x.setAttribute("aria-pressed", x === b)); paint(); });
+    paint();
+  }
+
   // ------------------------------------------------------------------ lesson 3: probing strategies
   function raceWidget(el) {
     const TARGETS = [["t1", 4], ["t2", 6], ["t3", 3], ["t4", 7], ["dead", 0], ["t5", 5], ["t6", 6]], MAXT = 8, RTT = 0.08;
@@ -136,12 +187,14 @@
       if (t === "Paris") {
         let now = 0;
         TARGETS.forEach(([, L], r) => {
+          let silent = 0;
           for (let ttl = 1; ttl <= MAXT; ttl++) {
             const k = kindOf(L, ttl);
             ev.push([now, r, ttl, "sent"]);
-            now += k === "waste" ? 1.0 : RTT;
+            now += k === "waste" ? 1.0 : RTT;  // waits for a reply that never comes
             ev.push([now, r, ttl, k]);
-            if (k === "dst") break;
+            silent = k === "waste" ? silent + 1 : 0;
+            if (k === "dst" || silent === 3) break;  // Paris gives up after 3 silent hops (-M 3)
           }
         });
         return { ev, end: now };
@@ -210,7 +263,7 @@
     const PROBES = {
       "Paris, TCP probes": { ok: false, ct: "invalid", why: "Its TCP probes carry no flags at all (not SYN, not ACK). Linux connection tracking cannot place such a packet in any connection and marks it invalid, so the NAT does not translate it." },
       "Paris, UDP probes": { ok: true, ct: "new", why: "An ordinary UDP packet starts a new tracked connection, so the NAT translates it." },
-      "Dublin, UDP probes": { ok: true, ct: "new", why: "Ordinary UDP: translated. Dublin can also detect a NAT that rewrites the IP ID field (many home routers do; the lab's Linux NAT does not)." },
+      "Dublin, UDP probes": { ok: true, ct: "new", why: "Ordinary UDP: translated. Dublin also matches replies by the IP ID, which a NAT leaves alone, and compares the copy of the probe quoted in each reply with what it sent: if the addresses or ports changed, a NAT is there. (A Linux NAT repairs that copy, so Dublin cannot see it; most home routers do not.)" },
       "Yarrp, TCP_ACK probes": { ok: true, ct: "new", why: "A TCP packet with the ACK flag is accepted as a new tracked connection, so it is translated." },
     };
     el.innerHTML = `<div class="widget"><span class="eyebrow">Try it: send a probe through a NAT</span>
@@ -281,19 +334,42 @@
         why: "Same flow identifier means the load balancer sends every probe down the same branch.", hint: "What does the load balancer look at to choose a branch?" },
       { q: "Which problem can no traceroute fix by keeping the flow fixed?", opts: ["Per-flow load balancing", "Per-packet load balancing, where each packet goes a random way", "Routers that answer slowly"], answer: 1,
         why: "A per-packet balancer ignores the flow identifier, so even Paris gets mixed paths (experiment 04: about half its traces)." }] },
+    { id: "lesson-probes", short: "UDP and ICMP", title: "UDP, ICMP and the bytes routers hash",
+      lead: "Is load balancing only a UDP problem? No. It depends on which bytes a router looks at, and which of them a traceroute changes.",
+      text: `<p>A probe is an ordinary packet of one of three kinds. <b>UDP</b> is the simple protocol programs use for DNS, calls and games;
+        its header starts with a <b>source port</b> and a <b>destination port</b>, which say which program a packet is for. <b>ICMP</b> is the
+        Internet's own system of error and test messages and has <b>no ports</b>: it starts with a type, a code and a <b>checksum</b>, and a
+        ping (echo request) adds an <b>identifier</b> and a <b>sequence number</b>. <b>TCP</b> carries web pages and has ports like UDP.
+        Whatever the probe, the replies traceroute reads are always ICMP.</p>
+        <p>Many load balancers pick a path from a hash of the addresses plus the <b>first four bytes</b> after the IP header. For UDP and TCP
+        those are the two ports. For ICMP they are the type, the code and the checksum. If any of those bytes changes between probes, the
+        probes can take different paths.</p>`,
+      widget: bytesWidget,
+      after: `<p>The original Paris traceroute (2006) protected all three probe types: for ICMP it changed the sequence number and the
+        identifier together so the checksum stayed the same. The libparistraceroute build our team uses stores its probe number in the
+        checksum instead, so its ICMP mode changes a hashed byte on every probe. In the lab's <code>diamond-transport</code> network,
+        which hashes like many hardware routers, that gave a false link in every Paris ICMP trace, and none for Yarrp ICMP
+        (experiment 08). Routers differ: Linux ignores the ICMP checksum, and the campus routers we measured did not split ICMP at all.</p>`,
+      quiz: [{ q: "Is hashing what makes load balancing a problem for traceroute?", opts: ["Yes: any hashing breaks traceroute", "Partly: the problem is a probe that changes a hashed field, so each probe looks like a new connection", "No: only per-packet balancing matters"], answer: 1,
+        why: "Hashing keeps one connection on one path, which is what lets Paris work at all. The trouble is a traceroute that changes a hashed field between probes." },
+      { q: "Does Paris traceroute fix only UDP?", opts: ["Yes, by design", "Not by design: the original fixed UDP, TCP and ICMP. Our build's ICMP mode breaks the fix, so use Paris in UDP mode", "It fixes only ICMP"], answer: 1,
+        why: "The 2006 design kept the ICMP checksum constant. Our libparistraceroute build puts its tag in that checksum." },
+      { q: "Doesn't ICMP's identifier act like a port and keep the flow?", opts: ["Yes, routers hash the identifier", "No: the identifier is at bytes 4-5, outside the four bytes most balancers hash; the checksum at bytes 2-3 changes with every sequence number", "ICMP has ports"], answer: 1,
+        why: "The identifier plays a port's role for the sending computer, but balancers look at type, code and checksum." }] },
     { id: "lesson-3", short: "Three strategies", title: "Paris, Dublin and Yarrp: three ways to probe",
       lead: "All three keep the flow fixed, so all three draw correct paths. What differs is the order they send probes in, and when they stop.",
       text: `<ul class="plain">
         <li><b style="color:var(--s-paris)">Paris</b> traces one target at a time, hop by hop, and <b>stops when the destination answers</b>.
-          Cheap in probes, but it waits for every reply, and it keeps waiting on targets that never answer.</li>
+          Cheap in probes, but it waits for every reply, and by default it gives up after three silent hops in a row.</li>
         <li><b style="color:var(--s-dublin)">Dublin</b> sends all TTLs of a target at once, then waits a fixed time. The team runs two targets in parallel.</li>
         <li><b style="color:var(--s-yarrp)">Yarrp</b> (the paper we replicate) shuffles every (target, TTL) pair and fires them in random order
           without ever waiting. It keeps no state: everything it needs is encoded in the probe and comes back inside the reply. Built for
           millions of targets.</li></ul>`,
       widget: raceWidget,
       after: `<p>This is the trade-off the evaluation measures: Paris spends the fewest probes per router found; Yarrp finishes first; Dublin
-        and Yarrp send probes past the end of every path because they never stop early. The “dead” row is a target that never answers:
-        watch how long Paris waits on it.</p>`,
+        and Yarrp send probes past the end of every path because they never stop early. The “dead” row is a target that stops answering
+        after hop 3: Paris waits a second on each silent hop and gives up after three. On the real network this rule cost Paris about a
+        third of the routers, because some paths have three silent hops in the middle and answer again further on (experiment 09).</p>`,
       quiz: [{ q: "Why do Dublin and Yarrp send more probes than Paris?", opts: ["They send several probes per hop", "They send every TTL up to the maximum, even after the destination answered", "They retry every lost probe"], answer: 1,
         why: "With max TTL 32, they send 32 probes per target however short the path is. Paris stops at the destination." },
       { q: "What makes Yarrp fast?", opts: ["It probes fewer routers", "It never waits for a reply before sending the next probe, and spreads probes over all targets", "It uses a faster protocol"], answer: 1,
@@ -328,7 +404,7 @@
     const d = new Set(done());
     main.innerHTML = `<div class="page">
       <div class="hero"><span class="eyebrow">Learn</span><h1>How do you map the Internet with nothing but timed-out packets?</h1>
-        <p class="lead">Five short lessons on traceroute and the three tools our project compares: Paris, Dublin and Yarrp. Each has
+        <p class="lead">Six short lessons on traceroute and the three tools our project compares: Paris, Dublin and Yarrp. Each has
         something to click and a quick check at the end. No networking background needed.</p>
         <div class="row"><a class="btn primary" href="#${LESSONS.find(l => !d.has(l.id))?.id || "lesson-1"}">${d.size ? "Continue" : "Start lesson 1"} →</a>
           <span class="small muted">${d.size} of ${LESSONS.length} lessons done</span></div></div>

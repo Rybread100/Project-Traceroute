@@ -346,7 +346,7 @@ const COLUMNS = `<details class="small"><summary>What the columns mean</summary>
 App.register("experiments", main => {
   const { S, esc, $, $$ } = App;
   main.innerHTML = `<div class="page">
-    <div class="hero"><span class="eyebrow">Experiments</span><h1>Seven questions we asked the lab</h1>
+    <div class="hero"><span class="eyebrow">Experiments</span><h1>Nine questions we asked the lab and the real network</h1>
       <p class="lead">Each experiment repeats traces many times so the numbers mean something. Saved results are from our runs;
       with a lab server connected you can run any of them again and get your own numbers.</p></div>
     ${COLUMNS}
@@ -359,7 +359,11 @@ App.register("experiments", main => {
       <div class="stack" style="gap:6px"><span class="eyebrow">Experiment ${e.id.slice(0, 2)}</span><h2>${esc(e.title)}</h2>
         <p><b>Question:</b> ${esc(e.question)}</p><p class="muted"><b>What we found:</b> ${esc(e.expect)}</p>
         <div class="row">${e.topologies.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div></div>
-      ${is07 ? `<p><a class="btn" href="#evaluation">Open the evaluation dashboard →</a></p>` : `
+      ${e.real ? `<p class="note">Measured from a computer on a campus network, 20 ms between probes. It probes the real Internet, so it
+        does not run from this website; run it yourself with <code>experiments/09-real-network/run.sh</code> (see Commands).
+        Addresses of the measuring network are not shown.</p>
+        <div>${e.tables.map((t, i) => `<details ${i === 0 ? "open" : ""}><summary>${esc(t.name)}</summary>${App.mdTable(t.markdown)}</details>`).join("")}</div>` :
+      is07 ? `<p><a class="btn" href="#evaluation">Open the evaluation dashboard →</a></p>` : `
       <div class="row" data-run="${e.id}">
         <label class="field" style="width:150px">Traces per tool<input type="number" min="${l.min}" max="${l.max}" value="${l.default}" data-runs></label>
         <button class="btn primary" data-go ${S.server ? "" : "disabled"}>▶ Run on the lab server</button>
@@ -407,6 +411,63 @@ App.register("evaluation", main => {
     const url = `${S.server}/api/jobs/${job.id}/files/dashboard.html`;
     $("#ev-frame").src = url; $("#ev-open").href = url;
     $("#ev-label").innerHTML = `<span class="chip good">Your run</span> finished ${new Date(job.finished * 1000).toLocaleTimeString()}. The server keeps it for a while; save anything you need.`;
+  });
+});
+
+// ==================================================================== Commands page
+const COMMANDS = [
+  { title: "Once, before measuring the real network", note: "In a terminal in the project folder (VS Code: Terminal › New Terminal). Asks for your password once, then lets Paris and Dublin send raw packets without sudo.",
+    cmds: [["scripts/grant-raw-sockets.sh", "give Paris and Dublin raw-socket permission"]] },
+  { title: "Classic traceroute", note: "-n prints addresses instead of names. Each output line is one hop; * means no answer.",
+    cmds: [["traceroute -n www.google.com", "UDP probes, 3 per hop, port +1 per probe"],
+           ["traceroute -n -q 1 -m 32 www.google.com", "team settings: 1 probe per hop, up to TTL 32"],
+           ["traceroute -n -I www.google.com", "ICMP echo probes (what Windows tracert does)"],
+           ["sudo traceroute -n -T -p 443 www.google.com", "TCP SYN probes to port 443 (needs sudo)"]] },
+  { title: "Paris traceroute", note: "Never run two paris-traceroute commands at the same time on one computer: they take each other's replies.",
+    cmds: [["paris-traceroute -n www.google.com", "UDP, 3 probes per hop, one fixed flow"],
+           ["paris-traceroute -n -q 1 -m 32 -M 32 -w 1 www.google.com", "team settings; -M 32 = do not give up after 3 silent hops"],
+           ["paris-traceroute -n -I www.google.com", "ICMP probes (tag in the checksum: see the UDP and ICMP lesson)"],
+           ["paris-traceroute -n -T -p 443 www.google.com", "TCP probes (no flags; fail behind a NAT)"],
+           ["paris-traceroute -n -a mda www.google.com", "MDA: find every parallel path (many probes)"]] },
+  { title: "Dublin traceroute", note: "Dublin saves trace.json in the current folder. Its default is 20 flows, so always pass --npaths.",
+    cmds: [["mkdir -p ~/dublin-runs && cd ~/dublin-runs", "a folder for its output"],
+           ["dublin-traceroute www.google.com --npaths=1 --max-ttl=32 --delay=20", "one flow, the team's settings"],
+           ["dublin-traceroute www.google.com --npaths=5 --max-ttl=32 --delay=20", "5 flows: may show parallel paths"],
+           ["python3 -m json.tool trace.json | less", "read the saved result (q to quit)"]] },
+  { title: "Yarrp", note: "Yarrp needs root and IP addresses, and waits 60 s after its last probe. Keep -m a power of two (8, 16, 32).",
+    cmds: [["getent ahostsv4 www.google.com | awk 'NR==1 {print $1}' > /tmp/yarrp-targets.txt", "look up an IP address"],
+           ["sudo .prefix/bin/yarrp -i /tmp/yarrp-targets.txt -t UDP -m 32 -r 50 -o /tmp/out.yrp", "UDP probes, TTL 1-32, 50 per second"],
+           ["grep -v '^#' /tmp/out.yrp | sort -n -k6,6", "one reply per line, sorted by TTL"]] },
+  { title: "Any tool through tracelab (one output format for all)", note: "Other names for -t: traceroute, paris-traceroute-icmp, paris-traceroute-tcp, dublin-multi, yarrp-udp (root), yarrp-tcp, yarrp-icmp.",
+    cmds: [["bin/tracelab trace -t paris-traceroute -m 32 -q 1 www.google.com", ""],
+           ["bin/tracelab trace -t dublin -m 32 www.google.com", ""],
+           ["bin/tracelab trace -t traceroute-icmp -m 32 www.google.com", ""]] },
+  { title: "The same tools in the lab (no sudo; nothing leaves your computer)", note: "dst is the destination inside the lab network; lines the real topology contradicts are marked with !.",
+    cmds: [["bin/netlab run unequal-diamond -n src -- traceroute -n dst", "classic: watch for loops"],
+           ["bin/netlab run unequal-diamond -n src -- paris-traceroute -n dst", "Paris: one clean path"],
+           ["bin/netlab run unequal-diamond -n src -- tracelab trace -t yarrp-udp dst", "Yarrp, no root needed in the lab"],
+           ["bin/netlab run diamond-transport -n src -- tracelab trace -t paris-traceroute-icmp dst", "the ICMP checksum problem"],
+           ["bin/netlab list", "every lab network"]] },
+  { title: "Experiments", note: "Experiment 09 measures the real network; its second part needs sudo because Yarrp runs only as root.",
+    cmds: [["make exp-01", "one lab experiment"], ["experiments/07-evaluation/run.sh", "the 12-metric evaluation, about 5 minutes"],
+           ["experiments/09-real-network/run.sh balance", "real network: UDP vs ICMP"],
+           ["sudo experiments/09-real-network/run.sh evaluate", "real network: Paris, Dublin, Yarrp"]] },
+];
+
+App.register("commands", main => {
+  const { esc, $$ } = App;
+  main.innerHTML = `<div class="page">
+    <div class="hero"><span class="eyebrow">Commands</span><h1>Run each tool yourself</h1>
+      <p class="lead">One command per line, run in a terminal in the project folder after <code>make setup</code>
+      (see the repository's README). Replace <code>www.google.com</code> with any host you are allowed to measure, run one
+      command at a time, and keep probing slow.</p></div>
+    ${COMMANDS.map(g => `<section class="panel"><h2>${esc(g.title)}</h2><p class="small muted">${esc(g.note)}</p>
+      <div class="stack">${g.cmds.map(([c, d]) => `<div class="cmdrow"><pre class="term">${esc(c)}</pre><button class="btn small" data-copy>Copy</button>${d ? `<span class="small muted">${esc(d)}</span>` : ""}</div>`).join("")}</div></section>`).join("")}
+  </div>`;
+  $$("[data-copy]", main).forEach(b => b.onclick = () => {
+    const text = b.previousElementSibling.textContent;
+    const done = ok => { b.textContent = ok ? "Copied" : "Select it"; setTimeout(() => (b.textContent = "Copy"), 1500); };
+    try { navigator.clipboard.writeText(text).then(() => done(true), () => done(false)); } catch { done(false); }
   });
 });
 

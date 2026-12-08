@@ -149,7 +149,7 @@
   "question": "Over 43 targets, how do Paris, Dublin and Yarrp compare on discovery, cost, coverage and repeatability?",
   "expect": "Same topology found by all three; Paris uses about 3.7\u00d7 fewer probes; Yarrp is fastest in the lab.",
   "tables": [],
-  "saved": "2026-11-29"
+  "saved": "2026-12-07"
  },
  {
   "id": "08-icmp-balancing",
@@ -168,6 +168,27 @@
    {
     "name": "diamond-transport",
     "markdown": "| tool | traces | probes/trace | loops % | cycles % | diamonds % | false-link % | false links (union) | routers/trace | routers (union) | router links (union) | s/trace |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n| traceroute/classic | 30 | 5.0 | 0.0 | 0.0 | 0.0 | 43.3 | 2 | 4.0 | 6/6 | 6/6 | 0.0 |\n| traceroute-icmp/classic | 30 | 5.0 | 0.0 | 0.0 | 0.0 | 40.0 | 2 | 4.0 | 6/6 | 6/6 | 0.0 |\n| paris-traceroute/paris | 30 | 5.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0 | 4.0 | 6/6 | 6/6 | 0.0 |\n| paris-traceroute-icmp/paris | 30 | 7.0 | 0.0 | 0.0 | 0.0 | 100.0 | 1 | 4.0 | 4/6 | 2/6 | 3.0 |\n| dublin-traceroute/paris | 30 | 32.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0 | 4.0 | 6/6 | 6/6 | 2.04 |\n| yarrp/udp | 30 | 32.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0 | 4.0 | 6/6 | 6/6 | 2.22 |\n| yarrp/icmp | 30 | 32.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0 | 4.0 | 4/6 | 3/6 | 2.22 |\n"
+   }
+  ],
+  "saved": "2026-12-07"
+ },
+ {
+  "id": "09-real-network",
+  "title": "The real network",
+  "topologies": [
+   "8 public targets"
+  ],
+  "real": true,
+  "question": "Outside the lab, do real load balancers split traceroutes, and how do Paris, Dublin and Yarrp compare?",
+  "expect": "Classic UDP traceroute was split by load balancers on 7 of 8 paths; classic ICMP, Paris UDP and Paris ICMP never were (these routers do not hash the ICMP checksum). Paris found about 15 routers against about 22 for Dublin and Yarrp, because by default it gives up after three silent hops in a row.",
+  "tables": [
+   {
+    "name": "hops split by a load balancer, of hops that answered",
+    "markdown": "| target | classic UDP | classic ICMP | Paris UDP | Paris ICMP |\n|---|---|---|---|---|\n| our gateway | 0 of 1 | 0 of 1 | 0 of 1 | 0 of 0 |\n| 1.1.1.1 | 3 of 11 | 0 of 11 | 0 of 11 | 0 of 10 |\n| 8.8.8.8 | 2 of 7 | 0 of 10 | 0 of 6 | 0 of 9 |\n| 9.9.9.9 | 2 of 9 | 0 of 10 | 0 of 9 | 0 of 9 |\n| 208.67.222.222 | 2 of 7 | 0 of 7 | 0 of 6 | 0 of 6 |\n| 4.2.2.2 | 1 of 6 | 0 of 8 | 0 of 6 | 0 of 6 |\n| en.wikipedia.org | 5 of 11 | 0 of 13 | 0 of 6 | 0 of 6 |\n| github.com | 2 of 7 | 0 of 8 | 0 of 6 | 0 of 6 |"
+   },
+   {
+    "name": "Paris, Dublin and Yarrp, 3 runs each",
+    "markdown": "| metric | Paris | Dublin | Yarrp |\n|---|---|---|---|\n| unique interfaces | 14.7 | 22.7 | 22.0 |\n| unique edges | 12.7 | 17.0 | 17.0 |\n| runtime (s) | 21.6 | 10.7 | 65.1 |\n| probes sent | 72 | 256 | 256 |\n| interfaces per 1,000 probes | 203.7 | 88.5 | 85.9 |\n| deepest responding TTL (mean) | 6.75 | 9.54 | 8.50 |"
    }
   ],
   "saved": "2026-12-07"
