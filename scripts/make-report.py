@@ -209,6 +209,44 @@ def fig_ttl():
     return d
 
 
+def fig_hashed():
+    """First 8 bytes of UDP, ICMP echo and TCP; bracket over bytes 0-3 (what per-flow balancers hash);
+    fields classic traceroute changes per probe marked."""
+    d = Drawing(W, 182)
+    L, cw, rh = 62, 40, 20
+    rows = [("UDP", [("Source port", 2, "flow"), ("Dest. port", 2, "danger"), ("Length", 2, "other"), ("Checksum", 2, "other")],
+             "classic changes the destination port: inside the hashed bytes"),
+            ("ICMP echo", [("Type", 1, "flow"), ("Code", 1, "flow"), ("Checksum", 2, "danger"), ("Identifier", 2, "other"), ("Sequence", 2, "tag")],
+             "classic changes the sequence number, which changes the checksum"),
+            ("TCP", [("Source port", 2, "flow"), ("Dest. port", 2, "flow"), ("Sequence number", 4, "tag")],
+             "tcptraceroute-style tools change the sequence number: outside")]
+    top = 150
+    d.add(Line(L, top + 14, L + 4 * cw, top + 14, strokeColor=ACCENT, strokeWidth=1.2))
+    d.add(Line(L, top + 10, L, top + 14, strokeColor=ACCENT, strokeWidth=1.2))
+    d.add(Line(L + 4 * cw, top + 10, L + 4 * cw, top + 14, strokeColor=ACCENT, strokeWidth=1.2))
+    text(d, L + 2 * cw, top + 19, "bytes 0-3: what many per-flow balancers hash (with the addresses and protocol)", 7.2, ACCENT, "middle", "Sans-Bold")
+    for b_ in range(9):
+        text(d, L + b_ * cw, top + 3, str(b_), 6, INK3, "middle", "Mono")
+    for i, (name, fields, note) in enumerate(rows):
+        y = top - 4 - (i + 1) * (rh + 22)
+        text(d, 0, y + 6, name, 8, INK, font="Sans-Bold")
+        x = L
+        for fname, nbytes, role in fields:
+            w = nbytes * cw
+            fill, stroke, _ = ROLE[role]
+            d.add(Rect(x, y, w, rh, fillColor=fill, strokeColor=stroke if role != "other" else LINE, strokeWidth=0.8))
+            text(d, x + w / 2, y + 7, fname, 6.8, INK if role != "other" else INK3, "middle", "Sans-Bold" if role != "other" else "Sans")
+            x += w
+        text(d, L, y - 9, note, 7, INK2)
+    x = L + 8 * cw + 12
+    for k, (role, label) in enumerate([("flow", "hashed, constant"), ("danger", "hashed AND changed"),
+                                       ("tag", "changed, not hashed")]):
+        fill, stroke, _ = ROLE[role]
+        d.add(Rect(x, top - 30 - 14 * k, 8, 8, fillColor=fill, strokeColor=stroke, strokeWidth=0.8))
+        text(d, x + 11, top - 29 - 14 * k, label, 6.8)
+    return d
+
+
 def fig_balancer():
     d = Drawing(W, 196)
     P_ = {"src": (16, 120), "lb": (66, 120), "a": (126, 160), "b": (116, 80), "c": (166, 80), "m": (208, 120), "dst": (256, 120)}
@@ -623,7 +661,23 @@ S += [P("2", "part"), H("Background", 0),
         "transport header. What it sees is an <b>interface</b> (one router port with its own address); two "
         "routers that answer at consecutive TTLs of one path are taken to be joined by an <b>edge</b>; a hop "
         "with no answer is a <b>star</b>."),
-      H("2.2 Load balancing and the flow identifier", 1),
+      H("2.2 Three kinds of probe: UDP, ICMP and TCP", 1),
+      P("A probe is an ordinary packet; only its TTL is unusual. Traceroute tools send one of three kinds:"),
+      *B(["<b>UDP</b> (User Datagram Protocol) is the simple delivery protocol programs use for DNS, voice and video, "
+          "games. Its 8-byte header holds a <b>source port</b>, a <b>destination port</b>, a length and a checksum. "
+          "Ports say which program on a computer a packet is for. A UDP probe is sent to a port where nothing "
+          "listens, so the destination itself answers ICMP <i>port unreachable</i>.",
+          "<b>ICMP</b> (Internet Control Message Protocol) is IP's own system of error and diagnostic messages, and it "
+          "has <b>no ports</b>. Every message starts with a type and a code (type 11 is time exceeded, type 3 "
+          "destination unreachable, types 8 and 0 the echo request and reply that <font name='Mono'>ping</font> uses) "
+          "and a checksum; echo messages add an <b>identifier</b> and a <b>sequence number</b>. An ICMP probe is a "
+          "ping with a small TTL, and the destination answers with an echo reply.",
+          "<b>TCP</b> (Transmission Control Protocol) carries web pages and e-mail. It has ports like UDP, plus "
+          "sequence numbers and flags (SYN opens a connection, ACK acknowledges data). TCP probes to port 80 or 443 "
+          "often pass firewalls that drop UDP and ICMP."]),
+      P("Whatever the probe, the replies traceroute reads are always ICMP: time exceeded from routers, and port "
+        "unreachable or echo reply from the destination."),
+      H("2.3 Load balancing and the flow identifier", 1),
       P("Routers with several equal-cost next hops spread traffic over them (equal-cost multipath, ECMP). To keep "
         "the packets of a connection in order, a <b>per-flow</b> balancer chooses the next hop from a hash of "
         "header fields that are constant for a connection: the addresses, the protocol and, for UDP and TCP, "
@@ -646,7 +700,30 @@ S += [P("2", "part"), H("Background", 0),
         "probe tag into a field the balancer does not hash. Their follow-up, the Multipath Detection Algorithm "
         "(MDA), varies the flow identifier deliberately to enumerate every branch, with a statistical rule for "
         "when to stop (Augustin, Friedman and Teixeira, 2007; Veitch et al., 2009)."),
-      H("2.3 NAT", 1),
+      fig(fig_hashed(), "Figure 3. The first eight bytes of each probe type. Per-flow balancers commonly hash bytes "
+          "0-3 together with the addresses and protocol. For UDP and TCP those bytes are the ports; for ICMP they "
+          "are type, code and checksum. Classic traceroute changes a hashed byte in UDP directly, and in ICMP "
+          "indirectly through the checksum."),
+      H("Three questions that often come up", 1),
+      table([["Question", "Answer"],
+             ["Is hashing what makes load balancing a problem?",
+              "Partly. Hashing is how a per-flow balancer keeps one connection on one path, and it is what makes Paris "
+              "possible. The problem is a probe that changes a <b>hashed</b> field, so that each probe looks like a new "
+              "connection. Per-packet balancing uses no hash and cannot be fixed by any choice of fields."],
+             ["Does Paris traceroute fix only UDP?",
+              "Not in its design. The original Paris traceroute (2006) handled all three: UDP with the tag in the "
+              "checksum and fixed ports; TCP with the tag in the sequence number; ICMP by changing the sequence number "
+              "and identifier <i>together</i> so the checksum stays constant. The libparistraceroute build used here "
+              "stores its tag in the ICMP checksum instead, so in practice only its UDP mode is safe "
+              "(Sections 3.2 and 5.5). Its TCP mode keeps the ports fixed but its flagless probes fail behind NAT."],
+             ["Doesn't ICMP's identifier act like a port and keep the flow?",
+              "For the sending computer it plays a port's role: Linux and NAT routers use it to tell pings apart. But it "
+              "sits in bytes 4-5, outside the four bytes most balancers hash, while the checksum in bytes 2-3 changes "
+              "with every new sequence number. Routers differ: Linux's ECMP hash ignores ICMP fields entirely (so ICMP "
+              "looked safe in experiments 01-07), the balancers on our real network did not split ICMP (Section 5.6), "
+              "and many hardware routers hash the checksum (experiment 08)."]],
+            [2.0, 4.5], bold_first=True),
+      H("2.4 NAT", 1),
       P("A network address translator rewrites the private source address of outgoing packets to a public one "
         "and reverses the change for replies, tracking each connection (on Linux, with <b>conntrack</b>). "
         "Rewriting an address changes the transport checksum, which covers a pseudo-header containing the "
@@ -673,7 +750,7 @@ S += [P("3", "part"), H("The three tools: design and implementation", 0),
                    "Sequence number": ("tag", "incremented per probe; quoted back\nto match the reply"),
                    "Identifier": ("flow", "process id, constant")},
                   ["In UDP mode the destination port plays the same part: it is incremented per probe and it is hashed."]),
-          "Figure 3. Classic ICMP traceroute. Its tag (the sequence number) is outside the hashed bytes, but the "
+          "Figure 4. Classic ICMP traceroute. Its tag (the sequence number) is outside the hashed bytes, but the "
           "checksum it changes is inside them."),
       H("3.2 Paris traceroute (libparistraceroute)", 1),
       P("<b>Goal.</b> Keep every probe of a trace in the same flow, so a per-flow balancer sends them all down one "
@@ -701,14 +778,14 @@ S += [P("3", "part"), H("The three tools: design and implementation", 0),
                    "Checksum": ("tag", "IS the probe tag; payload bytes\nadjusted so it stays valid")},
                   ["A NAT rewrites this checksum when it rewrites the source address, so behind a NAT the tag is lost",
                    "(the team laptop's “about one interface per target”)."]),
-          "Figure 4. Paris traceroute UDP probe. The ports, which balancers hash, never change; the tag lives in the "
+          "Figure 5. Paris traceroute UDP probe. The ports, which balancers hash, never change; the tag lives in the "
           "checksum, which they do not hash."),
       fig(anatomy("Paris traceroute, ICMP probe (this build)", "icmp",
                   {"Checksum": ("danger", "IS the probe tag: different for every\nprobe, and hashed by many routers"),
                    "Identifier": ("other", ""), "Sequence number": ("other", "")},
                   ["The 2006 Paris traceroute kept the ICMP checksum constant and varied identifier and sequence to",
                    "compensate; this build does the opposite, which experiment 08 shows matters."]),
-          "Figure 5. Paris traceroute ICMP probe in libparistraceroute. The tag sits in a hashed field."),
+          "Figure 6. Paris traceroute ICMP probe in libparistraceroute. The tag sits in a hashed field."),
       H("3.3 Dublin traceroute 0.4.2", 1),
       P("<b>Goal.</b> Trace several flows at once, each a Paris-style path, and work through NAT."),
       P("<b>Flow identifier.</b> UDP only. Flow <i>i</i> uses destination port 33434 + <i>i</i> "
@@ -733,7 +810,7 @@ S += [P("3", "part"), H("The three tools: design and implementation", 0),
                    "Checksum": ("tag", "varies with TTL (payload =\nNSMNC + port + TTL)"),
                    "Identification (IP ID)": ("tag", "copy of the checksum: used to\nmatch replies, survives NAT")},
                   ["nat_id = quoted checksum − sent checksum: non-zero where a NAT rewrote the packet."]),
-          "Figure 6. Dublin traceroute probe. Matching uses the IP ID, which address translation does not touch."),
+          "Figure 7. Dublin traceroute probe. Matching uses the IP ID, which address translation does not touch."),
       H("3.4 Yarrp v0.8", 1),
       P("<b>Goal.</b> Probe millions of targets fast. Yarrp keeps no table of probes in flight: everything it "
         "needs to interpret a reply is encoded in the probe itself and comes back in the quotation. It walks a "
@@ -765,14 +842,14 @@ S += [P("3", "part"), H("The three tools: design and implementation", 0),
                    "Checksum": ("time", "low 16 bits of send time"),
                    "Length": ("time", "high bits of send time")},
                   ["No per-probe state is kept: target, TTL and time are all read back from the quotation."]),
-          "Figure 7. Yarrp UDP probe. Both ports are constant per target; TTL and time ride in fields balancers ignore."),
+          "Figure 8. Yarrp UDP probe. Both ports are constant per target; TTL and time ride in fields balancers ignore."),
       fig(anatomy("Yarrp, ICMP probe", "icmp",
                   {"Identification (IP ID)": ("ttl", "TTL + instance × 256"),
                    "Checksum": ("flow", "checksum of the target address:\nconstant per target"),
                    "Identifier": ("time", "send time, low 16 bits"),
                    "Sequence number": ("time", "send time, high 16 bits")},
                   ["The payload is crafted so that the checksum is both valid and fixed."]),
-          "Figure 8. Yarrp ICMP probe. Unlike libparistraceroute, Yarrp keeps the hashed ICMP checksum constant."),
+          "Figure 9. Yarrp ICMP probe. Unlike libparistraceroute, Yarrp keeps the hashed ICMP checksum constant."),
       H("3.5 Side by side", 1),
       table([["", "Classic", "Paris (libparistraceroute)", "Dublin 0.4.2", "Yarrp v0.8"],
              ["Protocols", "UDP, ICMP, TCP", "UDP, ICMP, TCP (no flags)", "UDP", "UDP, ICMP, TCP_ACK, TCP_SYN"],
@@ -798,7 +875,7 @@ S += [P("4", "part"), H("Methods", 0),
         "the command run in it exits. Routes are static shortest paths; because netlab built the network it can "
         "export the ground truth, every router, address and real link, and the harness checks every link a tool "
         "reports against it."),
-      fig(fig_netlab(), "Figure 9. netlab. A topology file becomes namespaces, links and nftables rules; the "
+      fig(fig_netlab(), "Figure 10. netlab. A topology file becomes namespaces, links and nftables rules; the "
           "ground truth comes out alongside."),
       P("Load balancers are built four ways. <b>per-flow</b> uses Linux ECMP with "
         "<font name='Mono'>fib_multipath_hash_policy=1</font> (addresses, protocol and ports); "
@@ -905,7 +982,7 @@ S += [P("5", "part"), H("Results", 0),
       P(f"internet-sim, {NR} runs per tool, UDP probes, Paris one target at a time, Dublin two in parallel, Yarrp "
         "in one sweep. Values are means over runs."),
       metric_grid(),
-      P("Figure 10. The twelve metrics. Each panel has its own scale.", "caption"),
+      P("Figure 11. The twelve metrics. Each panel has its own scale.", "caption"),
       table([["#", "Metric", "Paris", "Dublin", "Yarrp"],
              ["1", "Unique interfaces", *[pm(t, "interfaces", 1) for t in TOOLS]],
              ["2", "Unique edges", *[pm(t, "edges", 1) for t in TOOLS]],
@@ -921,7 +998,7 @@ S += [P("5", "part"), H("Results", 0),
              ["12", "Edit distance / identical paths", *[f"{rep(t, 'path_edit_mean'):.2f} / {rep(t, 'path_identical_pct'):.1f}%" for t in TOOLS]],
              ["+", "False edges per run (ground truth)", *[pm(t, "false_edges", 1) for t in TOOLS]]],
             [0.35, 2.55, 1.2, 1.2, 1.2]),
-      fig(curve_chart(), "Figure 11. Unique interfaces discovered over time, run 1. Each line ends when that tool "
+      fig(curve_chart(), "Figure 12. Unique interfaces discovered over time, run 1. Each line ends when that tool "
           "finished. Yarrp has every interface within about two seconds; Paris spends most of its time on dead and "
           "unroutable targets after finding everything."),
       P("All three tools found the same 22 interfaces on 20 of 21 routers; the 21st is built to stay silent. They "
@@ -957,7 +1034,7 @@ S += [H("5.5 Is load balancing only a UDP problem? (experiment 08)", 1),
                        ["diamond (Linux ECMP hash)", "diamond-transport (hashes first 4 transport bytes)"],
                        [[num(fl(r08["diamond"], key)), num(fl(r08["diamond-transport"], key))] for _, key in tools08],
                        [C("#9aa4b1"), BAD]),
-          "Figure 12. Experiment 08. Only the ICMP tools that change the ICMP checksum are affected by the balancer "
+          "Figure 13. Experiment 08. Only the ICMP tools that change the ICMP checksum are affected by the balancer "
           "that hashes it."),
       table([["Tool", "diamond: false-link %", "diamond-transport: false-link %", "diamond-transport: routers (union)"]] +
             [[name, fl(r08["diamond"], key), fl(r08["diamond-transport"], key), row(r08["diamond-transport"], key).get("routers (union)", "–")]
