@@ -355,8 +355,9 @@ Their source code is included unchanged as submodules in `third_party/`.
 
 ## License
 
-No license has been chosen for this repository yet. The tools in `third_party/` keep their own
-licenses (libparistraceroute is LGPL-3.0; Yarrp and Dublin traceroute are BSD-licensed).
+The project's own code and documentation are released under the MIT License; see
+[LICENSE](LICENSE). The tools in `third_party/` are separate projects under their own licenses
+(libparistraceroute is LGPL-3.0; Yarrp and Dublin traceroute are BSD-licensed).
 
 ## Citation
 
