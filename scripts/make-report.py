@@ -545,17 +545,92 @@ EVAL09 = RES / "09-real-network/eval/metrics.json"
 M09 = json.loads(EVAL09.read_text()) if EVAL09.exists() else None
 
 
-def target_names():
-    names = {}
+def target_names() -> list[str]:
+    """Target names in file order; experiment 09 traced them in this order (addresses of CDNs change over time)."""
+    names = []
     for line in (ROOT / "experiments/09-real-network/targets.txt").read_text().splitlines():
         line = line.split("#")[0].strip()
-        if not line:
-            continue
-        try:
-            names[socket.gethostbyname(line)] = "our gateway" if line == "_gateway" else line
-        except OSError:
-            pass
+        if line:
+            names.append("our gateway" if line == "_gateway" else line)
     return names
+
+
+# ---- experiment 09 terminal output (raw files are git-ignored; addresses masked here)
+TERM = RES / "09-real-network/terminal"
+_IP = r"(?<![\d.])(\d{1,3}(?:\.\d{1,3}){3})(?![\d])"
+
+
+def mask_map() -> dict[str, str]:
+    """Local addresses (and the first public hop after them, the provider's edge) -> labels by hop."""
+    m: dict[str, str] = {}
+    first = TERM / "01-traceroute.txt"
+    if first.exists():
+        edge_done = False
+        for line in first.read_text().splitlines():
+            mm = re.match(r"\s*(\d+)\s+(.*)", line)
+            if not mm:
+                continue
+            hop = int(mm.group(1))
+            addrs = list(dict.fromkeys(re.findall(_IP, mm.group(2))))
+            for k, a in enumerate(addrs):
+                if is_local(a):
+                    m[a] = "gateway" if hop == 1 else f"campus-{hop}" + ("abcd"[k] if len(addrs) > 1 else "")
+                elif m and not edge_done:
+                    m[a] = "isp-edge"
+                    edge_done = True
+    n = 0
+    for f_ in sorted(TERM.glob("*.txt")) if TERM.exists() else []:
+        for a in re.findall(_IP, f_.read_text()):
+            if is_local(a) and a not in m:
+                n += 1
+                m[a] = f"campus-x{n}"
+    return m
+
+
+MASK = mask_map()
+
+
+def masked(text_: str) -> str:
+    text_ = re.sub(_IP, lambda mo: MASK.get(mo.group(1), mo.group(1)), text_)
+    # reverse-DNS names reveal the institution and city
+    return re.sub(r"\(((?=[^)]*[a-z])[a-z0-9-]+(?:\.[a-z0-9-]+)+)\)", "(name hidden)", text_)
+
+
+def terminal(text_: str, width=115):
+    lines = []
+    for raw in text_.rstrip().splitlines():
+        while len(raw) > width:
+            cut = raw.rfind(" ", 0, width)
+            cut = cut if cut > 40 else width
+            lines.append(raw[:cut])
+            raw = "      " + raw[cut:].lstrip()
+        lines.append(raw)
+    fs, lh = 6.4, 8.5
+    h = len(lines) * lh + 24
+    d = Drawing(W, h)
+    d.add(Rect(0, 0, W, h, rx=6, ry=6, fillColor=C("#15191f"), strokeColor=None))
+    for i, col in enumerate(("#ff5f57", "#febc2e", "#28c840")):
+        d.add(Circle(12 + i * 11, h - 9, 3.2, fillColor=C(col), strokeColor=None))
+    y = h - 22
+    for l in lines:
+        text(d, 10, y, l, fs, C("#8fd18f") if l.startswith("$") else C("#d9e1e8"), font="Mono")
+        y -= lh
+    return d
+
+
+def term_file(name: str, keep_from: str | None = None, header: str | None = None) -> str | None:
+    f_ = TERM / name
+    if not f_.exists():
+        return None
+    t = f_.read_text()
+    if keep_from and keep_from in t:
+        cmd = t.splitlines()[0]
+        t = cmd + "\n   (progress lines omitted)\n" + t[t.index(keep_from):]
+    if header:
+        lines = t.splitlines()
+        cmds = [l for l in lines if l.startswith("$")]
+        t = "\n".join(cmds + [header] + [l for l in lines if not l.startswith("$")])
+    return masked(t)
 
 
 # ------------------------------------------------------------------ document
@@ -654,7 +729,7 @@ S += [H("The report at a glance", 0),
         "with <font name='Mono'>-M 32</font>; give Yarrp a maximum TTL of 32; measure speed only on large target lists; "
         "never run two Paris processes at once."),
       P("<b>How to read this report.</b> New to networking: Section 2, then the summary at the end of each experiment in "
-        "Section 5. How the tools work inside: Section 3. Running things yourself: Appendices A and B. Unfamiliar word: "
+        "Section 5, and Section 6 for the real network with real terminal output. How the tools work inside: Section 3. Running things yourself: Appendices A and B. Unfamiliar word: "
         "Appendix C."),
       PageBreak()]
 
@@ -681,8 +756,9 @@ S += [P("1", "part"), H("Introduction", 0),
           "<b>RQ4.</b> Is load balancing a problem only for UDP traceroute, or for ICMP traceroute too? "
           "(Experiment 08 in the lab, experiment 09 on the real network.)"]),
       P("Section 2 gives the background a reader new to networking needs. Section 3 describes the tools' "
-        "implementations. Section 4 describes the lab, the harness and the metrics; Section 5 presents the "
-        "results; Section 6 discusses them; Section 7 lists the limitations. Appendix A explains how to "
+        "implementations. Section 4 describes the lab, the harness and the metrics; Section 5 presents the lab "
+        "results and Section 6 the real-network results; Section 7 discusses them; Section 8 lists the limitations. "
+        "Appendix A explains how to "
         "reproduce everything, and Appendix B gives a command to run each tool by hand."),
       PageBreak()]
 
@@ -764,7 +840,7 @@ S += [P("2", "part"), H("Background", 0),
               "For the sending computer it plays a port's role: Linux and NAT routers use it to tell pings apart. But it "
               "sits in bytes 4-5, outside the four bytes most balancers hash, while the checksum in bytes 2-3 changes "
               "with every new sequence number. Routers differ: Linux's ECMP hash ignores ICMP fields entirely (so ICMP "
-              "looked safe in experiments 01-07), the balancers on our real network did not split ICMP (Section 5.6), "
+              "looked safe in experiments 01-07), the balancers on our real network did not split ICMP (Section 6), "
               "and many hardware routers hash the checksum (experiment 08)."]],
             [2.0, 4.5], bold_first=True),
       H("2.4 NAT", 1),
@@ -1001,8 +1077,8 @@ S += [P("4", "part"), H("Methods", 0),
         "sits between it and the Internet. Targets were public infrastructure that expects traffic: the default "
         "gateway, five public DNS resolvers and two large websites (experiment 09). Probes were sent at most "
         "every 20 ms (the team's ethics rule) and the whole experiment sent a few thousand packets. Paris and "
-        "Dublin ran with the raw-socket capability only; Yarrp requires root. Addresses inside the local network "
-        "are masked in this report."),
+        "Dublin ran with the raw-socket capability only; Yarrp requires root. Section 6 gives the details and "
+        "results; addresses inside the local network are masked in this report."),
       PageBreak()]
 
 # ---------------------------------------------------------------- 5 results
@@ -1123,14 +1199,70 @@ S += [H("5.5 Is load balancing only a UDP problem? (experiment 08)", 1),
       PageBreak()]
 
 # ---- 5.6 experiment 09
-S += [H("5.6 The real network (experiment 09)", 1)]
+S += [P("6", "part"), H("Real-network results", 0),
+      P("The lab answers questions about correctness because it knows the true topology. The real Internet does not, "
+        "so this section asks different questions: do real load balancers split traceroutes, does the ICMP result of "
+        "experiment 08 hold outside the lab, and do the three tools still find the same routers? Everything here was "
+        "measured from one computer, the same day, with the commands in Appendix B."),
+      H("6.1 Setup", 1),
+      P("The measuring computer is connected by cable to a campus network and has a public address, so there is no "
+        "NAT between it and the Internet and Paris works in every mode. The first hops are the campus gateway and "
+        "three layers of campus routers, then the provider's edge router and a national backbone. Targets were public "
+        "infrastructure that expects traffic: the default gateway, five public DNS resolvers (1.1.1.1, 8.8.8.8, "
+        "9.9.9.9, 208.67.222.222, 4.2.2.2), en.wikipedia.org and github.com, plus www.google.com for the examples "
+        "below. Probes were at least 20 ms apart; the whole section cost about 4,000 packets. Paris and Dublin ran with "
+        "the raw-socket capability only, Yarrp as root."),
+      P("<b>Privacy.</b> In every listing below, addresses inside the campus network are replaced by labels "
+        "(<font name='Mono'>gateway</font>, <font name='Mono'>campus-2a</font>, … numbered by hop, with a letter when one hop "
+        "has two routers), the provider's edge router by <font name='Mono'>isp-edge</font>, and reverse-DNS names by "
+        "<font name='Mono'>(name hidden)</font>. Public addresses further out are left as measured. The raw files stay in "
+        "<font name='Mono'>results/09-real-network/</font>, which is not committed."),
+      H("6.2 Each tool, run once", 1),
+      P("Each listing is the exact terminal output of one command from Appendix B against www.google.com, whose address "
+        "changes between runs because Google answers from several servers. Read them as single samples: they show "
+        "behaviour, not statistics."),
+      ]
+_TERMS = [
+    ("01-traceroute.txt", None, None,
+     "Classic traceroute, UDP. Hops 2 and 4 each answer from two different routers (campus-2a/2b, campus-4a/4b): the campus "
+     "load balancers sent this trace's three probes per hop down different branches, because classic traceroute changes "
+     "the destination port on every probe."),
+    ("02-traceroute-icmp.txt", None, None,
+     "Classic traceroute, ICMP. One router per hop. Its ICMP checksum changes with every probe, but these campus routers "
+     "do not hash the ICMP checksum, so the probes were not split (compare experiment 08, where a router that does hash "
+     "it split classic ICMP traces)."),
+    ("03-paris.txt", None, None,
+     "Paris traceroute, UDP, default settings. One router per hop: the fixed flow keeps all probes on one branch. Hops 7 "
+     "and 8 never answer; with three silent hops in a row Paris would stop (its -M 3 default)."),
+    ("04-paris-team.txt", None, None,
+     "Paris with the team's settings: one probe per hop, maximum TTL 32, 1 s wait, and -M 32 so silent hops never end "
+     "the trace."),
+    ("05-dublin.txt", None, None,
+     "Dublin traceroute, one flow. Each hop line carries the IP ID Dublin matched on and the NAT ID, which is 0 on every "
+     "hop: no address translation anywhere on this path. Hop 6 also reports an MPLS label from the backbone."),
+    ("07-yarrp.txt", None, "# target  sec  usec  type  code  TTL  hop  RTT(us)  ipid  psize  rsize  rttl  rtos  mpls  count",
+     "Yarrp, UDP, stock build (run as root). Each line is one reply, written as it arrived. The TTL column runs 4, 2, 3, "
+     "6, 1, 5: Yarrp sent its 32 probes in random order and never waited, so the path has to be put back in order "
+     "afterwards. Only 6 of 32 probes were answered; Yarrp still sent all 32 and waited its fixed 60 s."),
+    ("06-paris-mda.txt", "Lattice:", None,
+     "Paris MDA. The final map (the lattice) shows the parallel path explicitly: the gateway leads to both campus-2a and "
+     "campus-2b, which rejoin at campus-3. MDA found the branch classic traceroute stumbled into, on purpose and labelled "
+     "as such."),
+]
+_fig = 14
+for _name, _keep, _header, _cap in _TERMS:
+    _t = term_file(_name, _keep, _header)
+    if _t:
+        S += [fig(terminal(_t), f"Figure {_fig}. {_cap}")]
+        _fig += 1
+S += [H("6.3 Do real load balancers split UDP and ICMP traces?", 1)]
 if B09:
     names = target_names()
     tool_cols = [("traceroute", "Classic UDP"), ("traceroute-icmp", "Classic ICMP"), ("paris-traceroute", "Paris UDP"),
                  ("paris-traceroute-icmp", "Paris ICMP")]
     rows9 = [["Target"] + [c for _, c in tool_cols]]
     tot = {k: [0, 0] for k, _ in tool_cols}
-    for dst, per in B09.items():
+    for i, (dst, per) in enumerate(B09.items()):
         cells = []
         for k, _ in tool_cols:
             r = per.get(k)
@@ -1140,7 +1272,7 @@ if B09:
                 tot[k][1] += r["answered"]
             else:
                 cells.append("–")
-        rows9.append([names.get(dst, dst)] + cells)
+        rows9.append([names[i] if i < len(names) else f"target {i + 1}"] + cells)
     rows9.append(["<b>All targets</b>"] + [f"<b>{tot[k][0]} of {tot[k][1]}</b>" for k, _ in tool_cols])
     S += [P("We traced each target once with classic and Paris traceroute, in UDP and in ICMP mode, with three probes "
             "per hop. A hop that answers from two or more addresses <i>within one trace</i> shows that the trace's "
@@ -1171,7 +1303,7 @@ else:
     S += [P("The real-network runs had not been made when this report was built. Run "
             "<font name='Mono'>experiments/09-real-network/run.sh balance</font> and rebuild.")]
 if M09:
-    S += [H("Real-network evaluation: Paris, Dublin and Yarrp", 1),
+    S += [H("6.4 Paris, Dublin and Yarrp: the twelve metrics on the real network", 1),
           table([["Metric", "Paris", "Dublin", "Yarrp"],
                  ["Unique interfaces", *[pm(t, "interfaces", 1, M09) for t in TOOLS]],
                  ["Unique edges", *[pm(t, "edges", 1, M09) for t in TOOLS]],
@@ -1203,10 +1335,18 @@ else:
     S += [P("<b>Real-network evaluation.</b> The twelve-metric comparison on the real network needs Yarrp, which runs "
             "only as root: <font name='Mono'>sudo experiments/09-real-network/run.sh evaluate</font>. "
             "This section fills in when the report is rebuilt after that run.")]
-S += [PageBreak()]
+S += [H("6.5 What the real network adds", 1),
+      *B(["Real per-flow load balancers exist one hop from the measuring computer, and classic UDP traceroute stumbles "
+          "into them on almost every path; the flow-keeping tools never did.",
+          "These routers do not hash the ICMP checksum, so ICMP traceroute happened to be safe here. Experiment 08 shows "
+          "that this depends on the router, so it cannot be relied on.",
+          "The real Internet has silent hops in the middle of paths. A tool that stops after a few silent hops (Paris by "
+          "default, Ark's scamper in the Yarrp paper) misses routers beyond them; tools that probe every TTL do not.",
+          "Small real runs say little about speed: Yarrp's fixed 60 s wait dominated its runtime."]),
+      PageBreak()]
 
-# ---------------------------------------------------------------- 6 discussion, 7 limitations, 8 conclusion
-S += [P("6", "part"), H("Discussion", 0),
+# ---------------------------------------------------------------- 7 discussion, 8 limitations, 9 conclusion
+S += [P("7", "part"), H("Discussion", 0),
       P("<b>Correctness comes from the flow, not the order.</b> All three tools avoid the classic anomalies for the "
         "same reason: none of them changes a hashed field within a trace. Yarrp shows that sending TTLs in random "
         "order costs nothing in accuracy, which is the property its speed depends on."),
@@ -1224,7 +1364,7 @@ S += [P("6", "part"), H("Discussion", 0),
         "no NAT), use Paris in UDP mode with <font name='Mono'>-M 32</font> so it does not give up after three silent "
         "hops, use maximum TTL 32 (a power of two) for Yarrp, time only large runs, and run Paris one process at a "
         "time."),
-      P("7", "part"), H("Limitations", 0),
+      P("8", "part"), H("Limitations", 0),
       *B(["The lab's balancers are Linux and nftables; real routers vary in which fields they hash and how. "
           "per-flow-transport models one common behaviour, not all of them.",
           "Lab timings are dominated by fixed waits and say little about speed at Internet scale.",
@@ -1236,7 +1376,7 @@ S += [P("6", "part"), H("Discussion", 0),
           "Keeping the probe's flow fixed controls only the forward path. The Yarrp paper (Section 5) notes that the "
           "ICMP replies themselves differ (their quotation contains each probe's timestamp), so a router with parallel "
           "paths back to the source may answer from different interfaces in different traces."]),
-      P("8", "part"), H("Conclusion", 0),
+      P("9", "part"), H("Conclusion", 0),
       P("Paris, Dublin and Yarrp all keep a trace on one path and, in our lab, never reported a false link on a "
         "per-flow balancer; per-packet balancing defeats every tool. Over a simulated Internet they found the same "
         "topology, with Paris the most economical and Yarrp the fastest. The answer to the question that prompted "
