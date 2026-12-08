@@ -252,6 +252,67 @@ def fig_hashed():
     return d
 
 
+def fig_state():
+    """Stateful (keeps a table of probes in flight) vs stateless (everything travels inside the probe)."""
+    d = Drawing(W, 250)
+    half = W / 2 - 8
+    for x0, title, sub in ((0, "Stateful: classic, Paris, Dublin", "the sender keeps notes"),
+                           (half + 16, "Stateless: Yarrp", "the probe carries the notes")):
+        text(d, x0, 238, title, 8.6, INK, font="Sans-Bold")
+        text(d, x0, 227, sub, 7.4, INK2)
+    # --- left: sender with a table of probes in flight
+    d.add(Rect(0, 104, 120, 112, rx=5, ry=5, fillColor=SOFT, strokeColor=INK3, strokeWidth=0.8))
+    text(d, 60, 204, "sender", 7.6, INK, "middle", "Sans-Bold")
+    text(d, 6, 190, "table of probes in flight", 6.8, INK2)
+    rows = [("tag", "target", "TTL", "sent at"), ("1", "8.8.8.8", "1", "0.000"), ("2", "8.8.8.8", "2", "0.020"),
+            ("3", "8.8.8.8", "3", "0.040"), ("…", "", "", "")]
+    for i, r in enumerate(rows):
+        y = 176 - i * 13
+        d.add(Rect(6, y - 3, 108, 12, fillColor=colors.white if i else ACCENT_SOFT, strokeColor=LINE, strokeWidth=0.5))
+        for j, (cell, xx) in enumerate(zip(r, (10, 28, 72, 88))):
+            text(d, xx, y, cell, 6.4, INK if i else ACCENT, font="Mono" if i else "Sans-Bold")
+    box(d, 150, 150, 70, 40, "router", "TTL runs out", fill=colors.white)
+    arrow(d, 120, 178, 148, 178, ACCENT, 1.2)
+    text(d, 122, 190, "probe", 6.3, ACCENT)
+    text(d, 122, 182, "tag 2", 6.3, ACCENT)
+    arrow(d, 150, 158, 120, 158, GOOD, 1.0, [3, 2])
+    text(d, 122, 146, "reply quotes", 6.3, GOOD)
+    text(d, 122, 139, "tag 2", 6.3, GOOD)
+    for i, line in enumerate(["1. look up tag 2 in the table",
+                              "2. the table says: target 8.8.8.8, TTL 2,",
+                              "    sent at 0.020 s, so RTT = now − 0.020",
+                              "3. the table must hold every probe until",
+                              "    it is answered or times out: memory",
+                              "    and bookkeeping grow with the rate"]):
+        text(d, 0, 88 - i * 10, line, 6.9, INK2)
+    # --- right: no table; the header carries target, TTL and time
+    x0 = half + 16
+    d.add(Rect(x0, 160, 86, 56, rx=5, ry=5, fillColor=SOFT, strokeColor=INK3, strokeWidth=0.8))
+    text(d, x0 + 43, 204, "sender", 7.6, INK, "middle", "Sans-Bold")
+    text(d, x0 + 43, 188, "remembers", 6.8, INK2, "middle")
+    text(d, x0 + 43, 179, "nothing", 6.8, INK2, "middle")
+    text(d, x0 + 43, 166, "(never waits)", 6.4, INK3, "middle")
+    box(d, x0 + 140, 160, 70, 40, "router", "TTL runs out", fill=colors.white)
+    arrow(d, x0 + 86, 188, x0 + 138, 188, ACCENT, 1.2)
+    # the probe header strip
+    hx, hy = x0, 118
+    cells = [("IP ID", "= TTL 7", ROLE["ttl"]), ("src port", "= f(target)", ROLE["flow"]), ("checksum/seq", "= send time", ROLE["time"])]
+    cw = (W - x0) / 3
+    text(d, hx, hy + 30, "what the probe's header says:", 6.8, INK2)
+    for i, (a, b, (fill, stroke, _)) in enumerate(cells):
+        d.add(Rect(hx + i * cw, hy, cw - 3, 24, fillColor=fill, strokeColor=stroke, strokeWidth=0.8))
+        text(d, hx + i * cw + (cw - 3) / 2, hy + 14, a, 6.6, INK, "middle", "Sans-Bold")
+        text(d, hx + i * cw + (cw - 3) / 2, hy + 5, b, 6.3, INK2, "middle")
+    arrow(d, x0 + 175, 160, x0 + 175, 146, GOOD, 1.0, [3, 2])
+    for i, line in enumerate(["The router's reply quotes that header back.",
+                              "A separate receive thread reads target, TTL",
+                              "and send time straight from the quote: no",
+                              "table, no lookup, nothing to wait for. Paths",
+                              "are put back in order afterwards, offline."]):
+        text(d, x0, 98 - i * 10, line, 6.9, INK2)
+    return d
+
+
 def fig_balancer():
     d = Drawing(W, 196)
     P_ = {"src": (16, 120), "lb": (66, 120), "a": (126, 160), "b": (116, 80), "c": (166, 80), "m": (208, 120), "dst": (256, 120)}
@@ -850,6 +911,28 @@ S += [P("2", "part"), H("Background", 0),
         "addresses, and a NAT may also change ports or the ICMP identifier. A traceroute whose tag lives in a "
         "field the NAT rewrites cannot match its replies; a probe the NAT refuses to track is never translated "
         "at all. Both effects appear in Section 5.3."),
+      H("2.5 Stateful and stateless probing", 1),
+      P("<b>State</b> is what a program has to remember between two events. For a traceroute the two events are "
+        "sending a probe and receiving the reply it caused. A <b>stateful</b> tool writes a note when it sends each "
+        "probe (which target, which TTL, what time) and keeps it in a table; when an ICMP reply arrives it finds the "
+        "matching note by the probe's tag and only then knows what the reply means. Classic traceroute, Paris and "
+        "Dublin all work this way."),
+      P("A <b>stateless</b> tool writes nothing down. It puts everything it will need to know into the probe itself: "
+        "Yarrp stores the TTL in the IP ID, derives the source port from the target's address, and stores the send time "
+        "in the checksum or sequence number (Section 3.4). Because every ICMP error quotes the start of the probe that "
+        "caused it, the reply brings all of that back, and Yarrp can interpret it without looking anything up. The "
+        "everyday comparison is a parcel service: a stateful sender keeps a ledger of every parcel shipped and checks "
+        "returned receipts against it; a stateless sender writes all the details on the parcel's label, so the returned "
+        "label explains itself."),
+      fig(fig_state(), "Figure 4. Stateful and stateless probing. Left: the sender keeps a table of probes in flight and "
+          "matches each reply to it by tag. Right: Yarrp's sender keeps nothing; the probe's header carries the TTL, "
+          "target and send time, and the reply's quotation brings them back."),
+      P("Statelessness is what makes Yarrp fast. With no table to consult or clean up, the sender never waits for "
+        "replies and can send probes as fast as the network allows, in any order, while a separate thread handles replies "
+        "as they arrive. The price is that Yarrp cannot react to replies while probing: it does not know that a path has "
+        "already reached its destination or gone silent, so it sends every TTL to every target, and it has to sort the "
+        "replies back into paths afterwards (the paper's <font name='Mono'>yrp2warts</font> step). Its optional "
+        "“neighborhood” and “fill” modes keep a little state to save probes."),
       PageBreak()]
 
 # ---------------------------------------------------------------- 3 the tools
@@ -873,7 +956,7 @@ S += [P("3", "part"), H("The three tools: design and implementation", 0),
                    "Sequence number": ("tag", "incremented per probe; quoted back\nto match the reply"),
                    "Identifier": ("flow", "process id, constant")},
                   ["In UDP mode the destination port plays the same part: it is incremented per probe and it is hashed."]),
-          "Figure 4. Classic ICMP traceroute. Its tag (the sequence number) is outside the hashed bytes, but the "
+          "Figure 5. Classic ICMP traceroute. Its tag (the sequence number) is outside the hashed bytes, but the "
           "checksum it changes is inside them."),
       H("3.2 Paris traceroute (libparistraceroute)", 1),
       P("<b>Goal.</b> Keep every probe of a trace in the same flow, so a per-flow balancer sends them all down one "
@@ -905,14 +988,14 @@ S += [P("3", "part"), H("The three tools: design and implementation", 0),
                    "Checksum": ("tag", "IS the probe tag; payload bytes\nadjusted so it stays valid")},
                   ["A NAT rewrites this checksum when it rewrites the source address, so behind a NAT the tag is lost",
                    "(the team laptop's “about one interface per target”)."]),
-          "Figure 5. Paris traceroute UDP probe. The ports, which balancers hash, never change; the tag lives in the "
+          "Figure 6. Paris traceroute UDP probe. The ports, which balancers hash, never change; the tag lives in the "
           "checksum, which they do not hash."),
       fig(anatomy("Paris traceroute, ICMP probe (this build)", "icmp",
                   {"Checksum": ("danger", "IS the probe tag: different for every\nprobe, and hashed by many routers"),
                    "Identifier": ("other", ""), "Sequence number": ("other", "")},
                   ["The 2006 Paris traceroute kept the ICMP checksum constant and varied identifier and sequence to",
                    "compensate; this build does the opposite, which experiment 08 shows matters."]),
-          "Figure 6. Paris traceroute ICMP probe in libparistraceroute. The tag sits in a hashed field."),
+          "Figure 7. Paris traceroute ICMP probe in libparistraceroute. The tag sits in a hashed field."),
       H("3.3 Dublin traceroute 0.4.2", 1),
       P("<b>Goal.</b> Trace several flows at once, each a Paris-style path, and work through NAT."),
       plain("Dublin is Paris with several fixed lanes at once, one per destination port. It numbers its probes in the "
@@ -943,10 +1026,11 @@ S += [P("3", "part"), H("The three tools: design and implementation", 0),
                    "Checksum": ("tag", "varies with TTL (payload =\nNSMNC + port + TTL)"),
                    "Identification (IP ID)": ("tag", "copy of the checksum: used to\nmatch replies, survives NAT")},
                   ["nat_id = quoted checksum − sent checksum: non-zero where a NAT rewrote the packet."]),
-          "Figure 7. Dublin traceroute probe. Matching uses the IP ID, which address translation does not touch."),
+          "Figure 8. Dublin traceroute probe. Matching uses the IP ID, which address translation does not touch."),
       H("3.4 Yarrp v0.8", 1),
       P("<b>Goal.</b> Probe millions of targets fast. Yarrp keeps no table of probes in flight: everything it "
-        "needs to interpret a reply is encoded in the probe itself and comes back in the quotation. It walks a "
+        "needs to interpret a reply is encoded in the probe itself and comes back in the quotation (stateless, "
+        "Section 2.5). It walks a "
         "pseudo-random permutation of all (target, TTL) pairs, produced by encrypting a counter with the RC5 block "
         "cipher, so consecutive probes go to different targets and different depths, no router sees a burst, and "
         "Yarrp never waits before sending the next probe. A separate receive thread decodes replies as they arrive, "
@@ -988,14 +1072,14 @@ S += [P("3", "part"), H("The three tools: design and implementation", 0),
                    "Checksum": ("time", "low 16 bits of send time"),
                    "Length": ("time", "high bits of send time")},
                   ["No per-probe state is kept: target, TTL and time are all read back from the quotation."]),
-          "Figure 8. Yarrp UDP probe. Both ports are constant per target; TTL and time ride in fields balancers ignore."),
+          "Figure 9. Yarrp UDP probe. Both ports are constant per target; TTL and time ride in fields balancers ignore."),
       fig(anatomy("Yarrp, ICMP probe", "icmp",
                   {"Identification (IP ID)": ("ttl", "TTL + instance × 256"),
                    "Checksum": ("flow", "checksum of the target address:\nconstant per target"),
                    "Identifier": ("time", "send time, low 16 bits"),
                    "Sequence number": ("time", "send time, high 16 bits")},
                   ["The payload is crafted so that the checksum is both valid and fixed."]),
-          "Figure 9. Yarrp ICMP probe. Unlike libparistraceroute, Yarrp keeps the hashed ICMP checksum constant."),
+          "Figure 10. Yarrp ICMP probe. Unlike libparistraceroute, Yarrp keeps the hashed ICMP checksum constant."),
       H("3.5 Side by side", 1),
       table([["", "Classic", "Paris (libparistraceroute)", "Dublin 0.4.2", "Yarrp v0.8"],
              ["Protocols", "UDP, ICMP, TCP", "UDP, ICMP, TCP (no flags)", "UDP", "UDP, ICMP, TCP_ACK, TCP_SYN"],
@@ -1021,7 +1105,7 @@ S += [P("4", "part"), H("Methods", 0),
         "the command run in it exits. Routes are static shortest paths; because netlab built the network it can "
         "export the ground truth, every router, address and real link, and the harness checks every link a tool "
         "reports against it."),
-      fig(fig_netlab(), "Figure 10. netlab. A topology file becomes namespaces, links and nftables rules; the "
+      fig(fig_netlab(), "Figure 11. netlab. A topology file becomes namespaces, links and nftables rules; the "
           "ground truth comes out alongside."),
       P("Load balancers are built four ways. <b>per-flow</b> uses Linux ECMP with "
         "<font name='Mono'>fib_multipath_hash_policy=1</font> (addresses, protocol and ports); "
@@ -1128,7 +1212,7 @@ S += [P("5", "part"), H("Results", 0),
       P(f"internet-sim, {NR} runs per tool, UDP probes, Paris one target at a time, Dublin two in parallel, Yarrp "
         "in one sweep. Values are means over runs."),
       metric_grid(),
-      P("Figure 11. The twelve metrics. Each panel has its own scale.", "caption"),
+      P("Figure 12. The twelve metrics. Each panel has its own scale.", "caption"),
       table([["#", "Metric", "Paris", "Dublin", "Yarrp"],
              ["1", "Unique interfaces", *[pm(t, "interfaces", 1) for t in TOOLS]],
              ["2", "Unique edges", *[pm(t, "edges", 1) for t in TOOLS]],
@@ -1144,7 +1228,7 @@ S += [P("5", "part"), H("Results", 0),
              ["12", "Edit distance / identical paths", *[f"{rep(t, 'path_edit_mean'):.2f} / {rep(t, 'path_identical_pct'):.1f}%" for t in TOOLS]],
              ["+", "False edges per run (ground truth)", *[pm(t, "false_edges", 1) for t in TOOLS]]],
             [0.35, 2.55, 1.2, 1.2, 1.2]),
-      fig(curve_chart(), "Figure 12. Unique interfaces discovered over time, run 1. Each line ends when that tool "
+      fig(curve_chart(), "Figure 13. Unique interfaces discovered over time, run 1. Each line ends when that tool "
           "finished. Yarrp has every interface within about two seconds; Paris spends most of its time on dead and "
           "unroutable targets after finding everything."),
       P("All three tools found the same 22 interfaces on 20 of 21 routers; the 21st is built to stay silent. They "
@@ -1180,7 +1264,7 @@ S += [H("5.5 Is load balancing only a UDP problem? (experiment 08)", 1),
                        ["diamond (Linux ECMP hash)", "diamond-transport (hashes first 4 transport bytes)"],
                        [[num(fl(r08["diamond"], key)), num(fl(r08["diamond-transport"], key))] for _, key in tools08],
                        [C("#9aa4b1"), BAD]),
-          "Figure 13. Experiment 08. Only the ICMP tools that change the ICMP checksum are affected by the balancer "
+          "Figure 14. Experiment 08. Only the ICMP tools that change the ICMP checksum are affected by the balancer "
           "that hashes it."),
       table([["Tool", "diamond: false-link %", "diamond-transport: false-link %", "diamond-transport: routers (union)"]] +
             [[name, fl(r08["diamond"], key), fl(r08["diamond-transport"], key), row(r08["diamond-transport"], key).get("routers (union)", "–")]
@@ -1249,7 +1333,7 @@ _TERMS = [
      "campus-2b, which rejoin at campus-3. MDA found the branch classic traceroute stumbled into, on purpose and labelled "
      "as such."),
 ]
-_fig = 14
+_fig = 15
 for _name, _keep, _header, _cap in _TERMS:
     _t = term_file(_name, _keep, _header)
     if _t:
@@ -1504,7 +1588,20 @@ bin/netlab list                                                     # every lab 
              ["Loop, cycle, diamond, false link", "artefacts of probes in one trace taking different paths"],
              ["MDA", "Multipath Detection Algorithm: varies the flow to find every branch, with a stopping rule"],
              ["NAT / conntrack", "address translation / Linux's connection tracking, which decides what to translate"],
+             ["Stateful / stateless", "a prober that remembers each probe until its reply arrives / one that writes "
+              "everything it needs into the probe and remembers nothing (Section 2.5)"],
+             ["Probe tag", "a number that tells one probe from another so a reply can be matched to its probe"],
+             ["RTT", "round-trip time: from sending a probe to receiving its reply"],
+             ["Permutation (RC5)", "Yarrp's shuffled order of (target, TTL) pairs, made by encrypting a counter"],
+             ["Gap limit / -M", "stop tracing after this many silent hops in a row (Paris default 3, Ark's scamper 5)"],
+             ["Fill mode, neighborhood mode", "Yarrp options that keep a little state: probe past TTL 16 when replies "
+              "continue / skip nearby hops that stopped yielding new routers"],
+             ["NAT ID", "Dublin's per-hop check: quoted checksum minus sent checksum; non-zero means a NAT rewrote the probe"],
+             ["MPLS", "a label-switching technique in backbone networks; some routers report the label in their reply"],
+             ["Vantage point", "the computer the probes are sent from"],
              ["Namespace, veth", "Linux's isolated network stacks and virtual cables, the material of netlab"],
+             ["nftables, netem", "Linux's packet-filtering rules (used for NAT, balancers and silent routers) / its tool "
+              "for adding delay and loss to a link"],
              ["Jaccard, edit distance", "set overlap (shared ÷ all) / fewest single changes between two paths"]],
             [1.8, 4.7], bold_first=True),
       P("D", "part"), H("Appendix D: references", 0),
