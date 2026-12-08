@@ -247,6 +247,7 @@ const NOTICE = {
   "anonymous": "Router a never answers: it shows up as “*”. Paris MDA wrongly attaches the next router to the wrong predecessor here.",
   "nat": "The source sits behind a NAT router gw, like a home network. Compare “paris TCP” (sees only gw) with “yarrp TCP_ACK” or “dublin”.",
   "nat-control": "The same network as “nat” without address translation: every tool works. Use it as the before picture for “nat”.",
+  "diamond-transport": "Like diamond, but lb hashes the first 4 transport bytes as many hardware routers do: for ICMP that includes the checksum. Compare “traceroute -I”, “paris ICMP” and “yarrp ICMP”.",
 };
 
 // ==================================================================== Lab page
@@ -351,7 +352,7 @@ App.register("experiments", main => {
     ${COLUMNS}
     <div class="stack" id="exps"></div></div>`;
   const lim = id => S.health?.experiments?.[id] || { min: 3, max: 20, default: 10 };
-  const minutes = { "01-loops": 0.06, "02-false-links": 0.06, "03-mda-coverage": 0.1, "04-per-packet": 0.05, "05-three-tools": 0.4, "06-nat": 0.2, "07-evaluation": 1.7 };
+  const minutes = { "01-loops": 0.06, "02-false-links": 0.06, "03-mda-coverage": 0.1, "04-per-packet": 0.05, "05-three-tools": 0.4, "06-nat": 0.2, "07-evaluation": 1.7, "08-icmp-balancing": 0.16 };
   $("#exps").innerHTML = S.data.experiments.map(e => {
     const l = lim(e.id), is07 = e.id === "07-evaluation";
     return `<section class="panel" id="exp-${e.id}">

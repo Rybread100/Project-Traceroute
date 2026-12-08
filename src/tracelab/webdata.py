@@ -43,11 +43,16 @@ EXPERIMENTS = [
     {"id": "07-evaluation", "title": "The 12-metric evaluation", "topologies": ["internet-sim"],
      "question": "Over 43 targets, how do Paris, Dublin and Yarrp compare on discovery, cost, coverage and repeatability?",
      "expect": "Same topology found by all three; Paris uses about 3.7× fewer probes; Yarrp is fastest in the lab."},
+    {"id": "08-icmp-balancing", "title": "Is load balancing only a UDP problem?", "topologies": ["diamond", "diamond-transport"],
+     "question": "Do routers that hash the ICMP checksum split ICMP traceroutes the way per-flow balancers split UDP ones?",
+     "expect": "Yes. On diamond-transport classic ICMP made false links in 40% of traces and Paris ICMP (tag stored in the "
+               "ICMP checksum) in 100%; Yarrp ICMP (constant checksum) and every UDP Paris-style tool in 0%."},
 ]
 
 # example traces: the tools worth seeing on each network
 EXAMPLE_TOOLS = ("traceroute", "paris-traceroute", "paris-traceroute-mda", "dublin", "dublin-multi", "yarrp-udp")
 EXTRA_EXAMPLES = {"nat": ("paris-traceroute-tcp", "paris-traceroute-icmp", "yarrp-tcp"),
+                  "diamond-transport": ("traceroute-icmp", "paris-traceroute-icmp", "yarrp-icmp"),
                   "nat-control": ("paris-traceroute-tcp",), "anonymous": ("yarrp-icmp",)}
 
 

@@ -150,5 +150,26 @@
   "expect": "Same topology found by all three; Paris uses about 3.7\u00d7 fewer probes; Yarrp is fastest in the lab.",
   "tables": [],
   "saved": "2026-11-29"
+ },
+ {
+  "id": "08-icmp-balancing",
+  "title": "Is load balancing only a UDP problem?",
+  "topologies": [
+   "diamond",
+   "diamond-transport"
+  ],
+  "question": "Do routers that hash the ICMP checksum split ICMP traceroutes the way per-flow balancers split UDP ones?",
+  "expect": "Yes. On diamond-transport classic ICMP made false links in 40% of traces and Paris ICMP (tag stored in the ICMP checksum) in 100%; Yarrp ICMP (constant checksum) and every UDP Paris-style tool in 0%.",
+  "tables": [
+   {
+    "name": "diamond",
+    "markdown": "| tool | traces | probes/trace | loops % | cycles % | diamonds % | false-link % | false links (union) | routers/trace | routers (union) | router links (union) | s/trace |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n| traceroute/classic | 30 | 5.0 | 0.0 | 0.0 | 0.0 | 53.3 | 2 | 4.0 | 6/6 | 6/6 | 0.0 |\n| traceroute-icmp/classic | 30 | 5.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0 | 4.0 | 4/6 | 3/6 | 0.0 |\n| paris-traceroute/paris | 30 | 5.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0 | 4.0 | 6/6 | 6/6 | 0.0 |\n| paris-traceroute-icmp/paris | 30 | 7.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0 | 4.0 | 4/6 | 3/6 | 3.0 |\n| dublin-traceroute/paris | 30 | 32.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0 | 4.0 | 6/6 | 6/6 | 2.04 |\n| yarrp/udp | 30 | 32.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0 | 4.0 | 6/6 | 6/6 | 2.22 |\n| yarrp/icmp | 30 | 32.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0 | 4.0 | 4/6 | 3/6 | 2.22 |\n"
+   },
+   {
+    "name": "diamond-transport",
+    "markdown": "| tool | traces | probes/trace | loops % | cycles % | diamonds % | false-link % | false links (union) | routers/trace | routers (union) | router links (union) | s/trace |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n| traceroute/classic | 30 | 5.0 | 0.0 | 0.0 | 0.0 | 43.3 | 2 | 4.0 | 6/6 | 6/6 | 0.0 |\n| traceroute-icmp/classic | 30 | 5.0 | 0.0 | 0.0 | 0.0 | 40.0 | 2 | 4.0 | 6/6 | 6/6 | 0.0 |\n| paris-traceroute/paris | 30 | 5.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0 | 4.0 | 6/6 | 6/6 | 0.0 |\n| paris-traceroute-icmp/paris | 30 | 7.0 | 0.0 | 0.0 | 0.0 | 100.0 | 1 | 4.0 | 4/6 | 2/6 | 3.0 |\n| dublin-traceroute/paris | 30 | 32.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0 | 4.0 | 6/6 | 6/6 | 2.04 |\n| yarrp/udp | 30 | 32.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0 | 4.0 | 6/6 | 6/6 | 2.22 |\n| yarrp/icmp | 30 | 32.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0 | 4.0 | 4/6 | 3/6 | 2.22 |\n"
+   }
+  ],
+  "saved": "2026-12-07"
  }
 ]

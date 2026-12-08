@@ -17,3 +17,7 @@ __pycache__/
 !/data/processed/.gitkeep
 *.pcap
 *.pcapng
+
+# experiment 09 measures the real network: its tables contain this network's addresses
+/results/09-real-network/
+/data/server*.log

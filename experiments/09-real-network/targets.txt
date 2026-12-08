@@ -1,0 +1,10 @@
+# Experiment 09: real-network targets. Public infrastructure that expects traffic, plus our
+# own default gateway ("_gateway" is resolved locally by systemd, so no address is stored here).
+_gateway          # this computer's default gateway
+1.1.1.1           # Cloudflare DNS
+8.8.8.8           # Google DNS
+9.9.9.9           # Quad9 DNS
+208.67.222.222    # OpenDNS
+4.2.2.2           # Lumen (Level 3) DNS
+en.wikipedia.org  # Wikimedia
+github.com        # GitHub

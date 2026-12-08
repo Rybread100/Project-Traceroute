@@ -48,6 +48,16 @@ class Validate(unittest.TestCase):
         self.assertEqual(r["hops"][1], {"ttl": 2, "nodes": ["a"], "stars": 0})
 
 
+def drain(r, timeout=5.0):
+    """Wait until the runner's worker has finished every job (before its folder is deleted)."""
+    end = time.time() + timeout
+    while time.time() < end:
+        with r.lock:
+            if not r.queue and r.current is None:
+                return
+        time.sleep(0.01)
+
+
 def fake_runner(folder, **kw):
     """A Runner whose jobs finish instantly (or wait for a release, to test the queue)."""
     r = server.Runner(Path(folder), **kw)
@@ -81,6 +91,7 @@ class Queue(unittest.TestCase):
             with self.assertRaises(server.BadRequest):
                 r.submit(spec, "d")  # queue full
             r.gate.set()
+            drain(r)
 
     def test_old_jobs_are_deleted(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -90,7 +101,7 @@ class Queue(unittest.TestCase):
             for _ in range(5):
                 time.sleep(0.05)
                 r.submit(spec, f"x{_}")
-            time.sleep(0.2)
+            drain(r)
             self.assertNotIn(first.id, r.jobs)
             self.assertLessEqual(len(r.jobs), 4)
 
@@ -108,6 +119,7 @@ class Http(unittest.TestCase):
         self.base = f"http://127.0.0.1:{self.srv.server_address[1]}"
 
     def tearDown(self):
+        drain(self.runner)
         self.srv.shutdown()
         self.srv.server_close()
         self.tmp.cleanup()

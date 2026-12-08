@@ -50,6 +50,14 @@ class Planning(unittest.TestCase):
         self.assertTrue(any("numgen random mod 2 offset 100" in c for c in cmds))
         self.assertTrue(any("rule add fwmark 101 lookup 101" in c for c in cmds))
 
+    def test_per_flow_transport_hashes_first_4_transport_bytes(self):
+        # like hardware routers: for ICMP the hashed bytes are type, code and checksum
+        cmds = [" ".join(c) for c in netlab.commands(netlab.load_plan("diamond-transport"))]
+        rule = next(c for c in cmds if "jhash" in c)
+        self.assertIn("jhash ip saddr . ip daddr . ip protocol . @th,0,32 mod 2 seed 0x", rule)
+        self.assertTrue(rule.endswith("offset 100"))
+        self.assertFalse(any("numgen" in c for c in cmds))
+
     def test_bad_specs_are_rejected(self):
         for spec in (
             {"name": "x", "nodes": {}},

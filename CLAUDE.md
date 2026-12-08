@@ -136,9 +136,19 @@ no sudo: `make setup`. README.md explains it; results are in docs/findings.md (e
   limits, optional --token. Saved data in web/data/ from `bin/tracelab webdata [--examples]`.
   Local: `bin/tracelab serve --site web` -> http://localhost:8080. Guide: docs/website.md.
   The GitHub repo is private (API 404 unauthenticated): Pages needs a public repo or a paid plan.
+- ICMP + load balancing (exp. 08, added 2026-12-07): netlab balance mode `per-flow-transport` hashes the
+  first 4 transport bytes like hardware routers (ICMP: type, code, CHECKSUM); topology diamond-transport.
+  libparistraceroute stores its probe tag IN the transport checksum -> Paris ICMP splits (100% false links
+  there); Yarrp ICMP keeps the checksum constant per target (0%). Use Paris in UDP mode.
+- Real network (exp. 09): this Ubuntu machine has a public IP, no NAT. Paris/Dublin need cap_net_raw
+  (scripts/grant-raw-sockets.sh); Yarrp needs root (checkRoot()): `sudo experiments/09-real-network/run.sh evaluate`.
+  Paris gives up after 3 silent hops (-M default 3): found 14.7 interfaces vs ~22 for Dublin/Yarrp. Use -M 32.
+  results/09-real-network is gitignored (contains this network's addresses).
+- Lab report PDF: docs/Project-Guide.pdf from scripts/make-report.py (needs reportlab in build/pdfenv;
+  setup steps in the script's docstring). Rebuild after rerunning experiments.
 - IMPORTANT: never run paris-traceroute in parallel on one host: concurrent processes take
   each other's replies, even with different -s ports (verified). Dublin with unique --sport is fine.
 - Paris does not stop on "network unreachable": unroutable targets cost it ~15 s each.
 
 ## Last updated
-2026-11-20 (lab comparison section added; update this line and the checklist at the end of every work session)
+2026-12-07 (ICMP balancing exp. 08, real-network exp. 09, lab report PDF; update this line and the checklist at the end of every work session)

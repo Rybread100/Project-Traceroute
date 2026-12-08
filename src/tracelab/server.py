@@ -51,7 +51,7 @@ NETLAB = str(ROOT / "bin" / "netlab")
 
 # Networks a visitor can trace through (internet-sim has no single "dst": it is for evaluate)
 LAB_TOPOLOGIES = ("line", "unequal-diamond", "diamond", "wide-diamond", "diamond-per-packet",
-                  "anonymous", "nat", "nat-control")
+                  "anonymous", "nat", "nat-control", "diamond-transport")
 LAB_TOOLS = ("traceroute", "traceroute-icmp", "paris-traceroute", "paris-traceroute-mda",
              "paris-traceroute-tcp", "paris-traceroute-icmp", "dublin", "dublin-multi",
              "yarrp-udp", "yarrp-tcp", "yarrp-icmp", "tracelab-classic", "tracelab-paris", "tracelab-mda")
@@ -64,6 +64,7 @@ EXPERIMENTS = {
     "05-three-tools": ("RUNS", 3, 20, 5, 1800),
     "06-nat": ("RUNS", 3, 20, 5, 1200),
     "07-evaluation": ("EVAL_RUNS", 2, 3, 3, 1500),
+    "08-icmp-balancing": ("RUNS", 5, 30, 10, 1500),
 }
 SERVABLE = {".md", ".json", ".html", ".dot", ".svg", ".txt"}
 LOG_LIMIT = 200_000

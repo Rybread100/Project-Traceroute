@@ -89,8 +89,9 @@ for TCP. The mechanism is the missing flags, not the checksum being rewritten.
 
 Not reproduced: Ryan also saw Paris **ICMP** fail on his laptop. Through the lab's Linux NAT,
 Paris ICMP finds every router. So that failure is probably his home router's or WSL2's NAT,
-not Paris alone. Dublin flagged no NAT in 0/20 traces here: Linux NAT leaves the IP ID alone,
-and Dublin's detection relies on the NAT changing it.
+not Paris alone. Dublin flagged no NAT in 0/20 traces here: its `nat_id` is the quoted UDP
+checksum minus the sent one (`hop.cc`), and Linux conntrack translates the packet quoted inside
+ICMP errors back to its original form, checksum included, so the difference is zero.
 
 Even without NAT, Paris TCP and ICMP never record the destination (0/20 each): the
 destination ignores flagless TCP, and Paris does not match its ICMP echo replies. Do not
@@ -183,6 +184,39 @@ The evaluator does this; that is part of why Paris is slower here.
   builds with `-Wno-error`.
 - **Upstream MDA progress lines can omit a sibling link** that the final `Lattice:` section contains;
   `parsers.parse_mda` takes links from the lattice.
+
+## 08 ICMP and load balancing (diamond vs diamond-transport)
+
+Question: is load balancing only a problem for UDP traceroute? No. Many routers hash the first
+4 bytes of the transport header; for ICMP those are type, code and checksum. netlab's new balance
+mode `per-flow-transport` does that (nftables `jhash ... . @th,0,32`); Linux's own ECMP hash
+ignores the ICMP checksum, which made ICMP look safe in experiments 01-06. 30 traces per tool:
+
+| Tool | false links, diamond (Linux hash) | false links, diamond-transport |
+|---|---|---|
+| classic UDP / classic ICMP | 53% / 0% | 43% / 40% |
+| Paris UDP / Paris ICMP | 0% / 0% | 0% / **100%** |
+| Dublin, Yarrp UDP, Yarrp ICMP | 0% | 0% |
+
+- libparistraceroute stores its probe tag IN the transport checksum (`network_tag_probe`,
+  network.c) for every protocol. Fine for UDP/TCP (ports are hashed, not the checksum); for ICMP
+  every probe is a new flow. Its tags count 1, 2, 3..., so the same false link appears in every trace.
+  The original 2006 Paris traceroute kept the ICMP checksum constant instead.
+- Yarrp sets the ICMP checksum to cksum(target address) and crafts the payload (trace4.cpp), so ICMP
+  Yarrp stays on one path. Use Paris in UDP mode.
+
+## 09 Real network (this computer: public address, no NAT)
+
+Targets: gateway, 5 public DNS resolvers, 2 websites; 20 ms between probes.
+- UDP vs ICMP (one trace each, 3 probes per hop): classic UDP traceroute had hops answering from
+  2+ addresses inside one trace on 7 of 8 targets (17 hops; 12 of them inside the local network, at
+  hops 2 and 4: the campus routers balance per flow). Classic ICMP, Paris UDP and Paris ICMP: 0.
+  So these routers hash UDP ports but not the ICMP checksum; ICMP being safe here is luck, not design.
+- 12-metric evaluation (3 runs): Dublin 22.7 and Yarrp 22.0 interfaces, Paris 14.7. Paris gives up
+  after 3 consecutive silent hops (`-M`, default 3, traceroute.c) and hops 7-9 here ignore UDP probes;
+  Dublin and Yarrp send every TTL and get past them. Run Paris with `-M 32` for a fair comparison.
+  Yarrp needs root (checkRoot() in util.cpp), not just cap_net_raw; its runtime (65 s) is its 60 s wait.
+- Results are in results/09-real-network/ (not committed: they contain this network's addresses).
 
 ## Open questions / next steps
 

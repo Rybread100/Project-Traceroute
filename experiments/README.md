@@ -22,6 +22,8 @@ make experiments RUNS=200
 | 06-nat | Which tools and protocols work from behind a NAT? | nat, nat-control |
 
 | 07-evaluation | The team's evaluation framework: 12 metrics in 4 categories, plus accuracy, with graphs | internet-sim (43 targets) |
+| 08-icmp-balancing | Is load balancing only a UDP problem? ICMP through a balancer that hashes the ICMP checksum | diamond, diamond-transport |
+| 09-real-network | The real network from this computer: UDP vs ICMP splits, and the 12 metrics (needs raw sockets / sudo) | real targets (targets.txt) |
 
 05 and 06 default to 30 and 20 runs per tool (Dublin and Yarrp take about 2 s per trace).
 07 ignores `RUNS` and does `EVAL_RUNS` runs (default 3, the team's rule) over the whole target

@@ -1,0 +1,30 @@
+name = "diamond-transport"
+description = """
+Like diamond, but lb hashes the first 4 bytes of the transport header, as many hardware
+routers do: the ports for UDP/TCP, and type, code and CHECKSUM for ICMP. ICMP probes
+whose checksum changes are split over both paths; constant-checksum ICMP is not.
+
+                .- a1 - a2 -.
+  src - lb -<                 >- m - dst
+                '- b1 - b2 -'
+"""
+links = [
+  ["src", "lb"],
+  ["lb", "a1"],
+  ["lb", "b1"],
+  ["a1", "a2"],
+  ["b1", "b2"],
+  ["a2", "m"],
+  ["b2", "m"],
+  ["m", "dst"],
+]
+
+[nodes]
+src = { kind = "host" }
+lb = { balance = "per-flow-transport" }
+a1 = {}
+a2 = {}
+b1 = {}
+b2 = {}
+m = {}
+dst = { kind = "host" }

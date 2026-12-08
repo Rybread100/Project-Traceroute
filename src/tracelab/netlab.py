@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import random
 import os
 import shlex
 import shutil
@@ -28,7 +29,11 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 TOPO_DIR = REPO / "lab" / "topologies"
 RUN_DIR = Path("/run/netlab")
-BALANCE_MODES = ("per-flow", "per-destination", "per-packet")
+BALANCE_MODES = ("per-flow", "per-destination", "per-packet", "per-flow-transport")
+# per-flow-transport: hash on addresses, protocol and the first 4 bytes of the transport
+# header, as many hardware routers do. For UDP/TCP those bytes are the two ports (same as
+# per-flow); for ICMP they are type, code and CHECKSUM, so an ICMP probe whose checksum
+# changes takes a new path (Linux's own ECMP hash ignores the ICMP checksum).
 MARK_BASE = 100
 
 
@@ -315,7 +320,8 @@ def commands(plan: Plan) -> list[list[str]]:
                              "root", "netem", *netem])
 
     for n in plan.nodes.values():
-        per_packet = [r for r in n.routes if len(r.nexthops) > 1] if n.balance == "per-packet" else []
+        marked = n.balance in ("per-packet", "per-flow-transport")
+        per_packet = [r for r in n.routes if len(r.nexthops) > 1] if marked else []
         for r in n.routes:
             argv = ["ip", "-n", n.name, "route", "add", r.dst]
             if len(r.nexthops) == 1:
@@ -343,11 +349,15 @@ def commands(plan: Plan) -> list[list[str]]:
                 contiguous = [marks[nh] for nh in ordered] == list(range(first, first + len(ordered)))
                 if not contiguous:
                     raise TopologyError(
-                        f"{n.name}: per-packet routes must share one next-hop set"
+                        f"{n.name}: {n.balance} routes must share one next-hop set"
                     )
+                if n.balance == "per-packet":
+                    choose = ["numgen", "random", "mod", str(len(ordered))]
+                else:  # a new hash seed per lab instance, like Linux's ECMP seed
+                    choose = ["jhash", "ip", "saddr", ".", "ip", "daddr", ".", "ip", "protocol",
+                              ".", "@th,0,32", "mod", str(len(ordered)), "seed", hex(random.getrandbits(32))]
                 cmds.append(ns(n.name, "nft", "add", "rule", "ip", "netlab", "pre",
-                               "ip", "daddr", r.dst, "meta", "mark", "set",
-                               "numgen", "random", "mod", str(len(ordered)),
+                               "ip", "daddr", r.dst, "meta", "mark", "set", *choose,
                                "offset", str(first)))
                 for nh in ordered:
                     cmds.append(["ip", "-n", n.name, "route", "add", r.dst, "via", nh,

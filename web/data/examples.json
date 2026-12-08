@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-01",
+ "generated": "2026-12-07",
  "traces": {
   "line/traceroute": {
-   "text": "traceroute/classic to 10.0.4.2\n 1  r1 (10.0.1.2)  0.372 ms\n 2  r2 (10.0.2.2)  0.309 ms\n 3  r3 (10.0.3.2)  0.277 ms\n 4  dst (10.0.4.2)  0.248 ms",
+   "text": "traceroute/classic to 10.0.4.2\n 1  r1 (10.0.1.2)  0.194 ms\n 2  r2 (10.0.2.2)  0.153 ms\n 3  r3 (10.0.3.2)  0.137 ms\n 4  dst (10.0.4.2)  0.123 ms",
    "hops": [
     {
      "ttl": 1,
@@ -62,7 +62,7 @@
    "algorithm": "classic"
   },
   "line/paris-traceroute": {
-   "text": "paris-traceroute/paris to 10.0.4.2\n 1  r1 (10.0.1.2)  0.008 ms\n 2  r2 (10.0.2.2)  0.003 ms\n 3  r3 (10.0.3.2)  0.002 ms\n 4  dst (10.0.4.2)  0.002 ms",
+   "text": "paris-traceroute/paris to 10.0.4.2\n 1  r1 (10.0.1.2)  0.007 ms\n 2  r2 (10.0.2.2)  0.003 ms\n 3  r3 (10.0.3.2)  0.002 ms\n 4  dst (10.0.4.2)  0.002 ms",
    "hops": [
     {
      "ttl": 1,
@@ -182,7 +182,7 @@
    "algorithm": "mda"
   },
   "line/dublin": {
-   "text": "dublin-traceroute/paris to 10.0.4.2\n 1  r1 (10.0.1.2)  0.746 ms\n 2  r2 (10.0.2.2)  4.792 ms\n 3  r3 (10.0.3.2)  8.818 ms\n 4  dst (10.0.4.2)  12.698 ms",
+   "text": "dublin-traceroute/paris to 10.0.4.2\n 1  r1 (10.0.1.2)  4.982 ms\n 2  r2 (10.0.2.2)  8.878 ms\n 3  r3 (10.0.3.2)  12.800 ms\n 4  dst (10.0.4.2)  16.385 ms",
    "hops": [
     {
      "ttl": 1,
@@ -237,40 +237,40 @@
    "loops": 0,
    "diamonds": 0,
    "probes": 32,
-   "seconds": 2.05,
+   "seconds": 2.04,
    "tool": "dublin-traceroute",
    "algorithm": "paris"
   },
   "line/dublin-multi": {
-   "text": "dublin-traceroute/multipath to 10.0.4.2\n 1  r1 (10.0.1.2)  0.461 ms  124.562 ms  244.293 ms  364.756 ms  484.698 ms  603.411 ms  724.757 ms  846.406 ms  970.717 ms  1091.681 ms  *  *  *  1155.287 ms  *  *  *  *  *  *\n 2  r2 (10.0.2.2)  4.535 ms  128.543 ms  247.900 ms  368.540 ms  488.366 ms  607.134 ms  728.543 ms  850.230 ms  974.703 ms  1095.307 ms  1156.247 ms  *  *  *  *  *  1155.147 ms  1155.451 ms\n 3  r3 (10.0.3.2)  8.643 ms  132.565 ms  251.549 ms  372.180 ms  492.170 ms  611.011 ms  732.391 ms  854.147 ms  978.449 ms  1099.193 ms  *  1155.295 ms  1154.999 ms  1155.331 ms  1155.506 ms  *  *\n 4  dst (10.0.4.2)  12.388 ms  136.450 ms  255.210 ms  376.069 ms  495.774 ms  614.878 ms  736.131 ms  857.844 ms  982.348 ms  1102.965 ms  *  *  *  *\n    link r1 -> r2\n    link r2 -> r3\n    link r3 -> dst",
+   "text": "dublin-traceroute/multipath to 10.0.4.2\n 1  r1 (10.0.1.2)  0.657 ms  124.681 ms  248.440 ms  372.691 ms  500.002 ms  626.955 ms  753.169 ms  879.476 ms  1002.932 ms  1125.908 ms  *  1142.136 ms  *  *  1140.099 ms  *  *  *  *  *\n 2  r2 (10.0.2.2)  4.486 ms  128.481 ms  252.233 ms  376.641 ms  503.876 ms  630.944 ms  757.045 ms  883.504 ms  1006.708 ms  1129.649 ms  1143.198 ms  *  1140.197 ms  *  1140.093 ms  1139.268 ms  1138.843 ms  *\n 3  r3 (10.0.3.2)  8.277 ms  132.422 ms  256.148 ms  380.684 ms  507.644 ms  634.950 ms  760.970 ms  887.553 ms  1010.515 ms  1133.320 ms  *  *  *  *  *  1138.226 ms\n 4  dst (10.0.4.2)  12.057 ms  136.336 ms  259.841 ms  384.732 ms  511.368 ms  639.018 ms  764.863 ms  891.489 ms  1014.377 ms  1137.157 ms  *\n    link r1 -> r2\n    link r2 -> r3\n    link r3 -> dst",
    "hops": [
     {
      "ttl": 1,
      "nodes": [
       "r1"
      ],
-     "stars": 9
+     "stars": 8
     },
     {
      "ttl": 2,
      "nodes": [
       "r2"
      ],
-     "stars": 5
+     "stars": 3
     },
     {
      "ttl": 3,
      "nodes": [
       "r3"
      ],
-     "stars": 3
+     "stars": 5
     },
     {
      "ttl": 4,
      "nodes": [
       "dst"
      ],
-     "stars": 4
+     "stars": 1
     }
    ],
    "true_links": [
@@ -297,12 +297,12 @@
    "loops": 0,
    "diamonds": 0,
    "probes": 640,
-   "seconds": 2.66,
+   "seconds": 2.65,
    "tool": "dublin-traceroute",
    "algorithm": "multipath"
   },
   "line/yarrp-udp": {
-   "text": "yarrp/udp to 10.0.4.2\n 1  r1 (10.0.1.2)  0.007 ms\n 2  r2 (10.0.2.2)  0.113 ms\n 3  r3 (10.0.3.2)  0.076 ms\n 4  dst (10.0.4.2)  0.098 ms",
+   "text": "yarrp/udp to 10.0.4.2\n 1  r1 (10.0.1.2)  0.090 ms\n 2  r2 (10.0.2.2)  0.105 ms\n 3  r3 (10.0.3.2)  0.015 ms\n 4  dst (10.0.4.2)  0.105 ms",
    "hops": [
     {
      "ttl": 1,
@@ -357,12 +357,12 @@
    "loops": 0,
    "diamonds": 0,
    "probes": 32.0,
-   "seconds": 2.22,
+   "seconds": 2.23,
    "tool": "yarrp",
    "algorithm": "udp"
   },
   "unequal-diamond/traceroute": {
-   "text": "traceroute/classic to 10.0.7.2\n 1  lb (10.0.1.2)  0.059 ms\n 2  b (10.0.3.2)  0.021 ms\n 3  c (10.0.5.2)  0.020 ms\n 4  m (10.0.4.2)  0.037 ms\n 5  dst (10.0.7.2)  0.020 ms",
+   "text": "traceroute/classic to 10.0.7.2\n 1  lb (10.0.1.2)  0.257 ms\n 2  b (10.0.3.2)  0.203 ms\n 3  m (10.0.4.2)  0.186 ms\n 4  m (10.0.4.2)  0.163 ms\n 5  dst (10.0.7.2)  0.147 ms\n  ! loop: m at hops 3 and 4\n  ! FALSE LINK (not in topology): b -> m\n  ! FALSE LINK (not in topology): m -> m",
    "hops": [
     {
      "ttl": 1,
@@ -381,7 +381,7 @@
     {
      "ttl": 3,
      "nodes": [
-      "c"
+      "m"
      ],
      "stars": 0
     },
@@ -402,14 +402,6 @@
    ],
    "true_links": [
     [
-     "b",
-     "c"
-    ],
-    [
-     "c",
-     "m"
-    ],
-    [
      "lb",
      "b"
     ],
@@ -418,15 +410,23 @@
      "dst"
     ]
    ],
-   "false_links": [],
+   "false_links": [
+    [
+     "b",
+     "m"
+    ],
+    [
+     "m",
+     "m"
+    ]
+   ],
    "nodes_seen": [
     "b",
-    "c",
     "dst",
     "lb",
     "m"
    ],
-   "loops": 0,
+   "loops": 1,
    "diamonds": 0,
    "probes": 5,
    "seconds": 0.0,
@@ -434,7 +434,7 @@
    "algorithm": "classic"
   },
   "unequal-diamond/paris-traceroute": {
-   "text": "paris-traceroute/paris to 10.0.7.2\n 1  lb (10.0.1.2)  0.007 ms\n 2  b (10.0.3.2)  0.002 ms\n 3  c (10.0.5.2)  0.002 ms\n 4  m (10.0.4.2)  0.002 ms\n 5  dst (10.0.7.2)  0.002 ms",
+   "text": "paris-traceroute/paris to 10.0.7.2\n 1  lb (10.0.1.2)  0.017 ms\n 2  b (10.0.3.2)  0.008 ms\n 3  c (10.0.5.2)  0.007 ms\n 4  m (10.0.4.2)  0.007 ms\n 5  dst (10.0.7.2)  0.007 ms",
    "hops": [
     {
      "ttl": 1,
@@ -506,7 +506,7 @@
    "algorithm": "paris"
   },
   "unequal-diamond/paris-traceroute-mda": {
-   "text": "paris-traceroute/mda to 10.0.7.2\n 1  lb (10.0.1.2)\n 2  b (10.0.3.2)  a (10.0.2.2)\n 3  c (10.0.5.2)  m (10.0.4.2)\n 4  dst (10.0.7.2)\n    link lb -> b\n    link lb -> a\n    link b -> c\n    link c -> m\n    link m -> dst\n    link a -> m\n  ! diamond: 2 interfaces at hop 2: b, a\n  ! diamond: 2 interfaces at hop 3: c, m",
+   "text": "paris-traceroute/mda to 10.0.7.2\n 1  lb (10.0.1.2)\n 2  a (10.0.2.2)  b (10.0.3.2)\n 3  c (10.0.5.2)\n 4  m (10.0.4.2)\n 5  dst (10.0.7.2)\n    link lb -> b\n    link lb -> a\n    link b -> c\n    link c -> m\n    link m -> dst\n    link a -> m\n  ! diamond: 2 interfaces at hop 2: a, b",
    "hops": [
     {
      "ttl": 1,
@@ -518,21 +518,27 @@
     {
      "ttl": 2,
      "nodes": [
-      "b",
-      "a"
+      "a",
+      "b"
      ],
      "stars": 0
     },
     {
      "ttl": 3,
      "nodes": [
-      "c",
-      "m"
+      "c"
      ],
      "stars": 0
     },
     {
      "ttl": 4,
+     "nodes": [
+      "m"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 5,
      "nodes": [
       "dst"
      ],
@@ -575,14 +581,14 @@
     "m"
    ],
    "loops": 0,
-   "diamonds": 2,
-   "probes": 68,
+   "diamonds": 1,
+   "probes": 58,
    "seconds": 0.01,
    "tool": "paris-traceroute",
    "algorithm": "mda"
   },
   "unequal-diamond/dublin": {
-   "text": "dublin-traceroute/paris to 10.0.7.2\n 1  lb (10.0.1.2)  5.030 ms\n 2  a (10.0.2.2)  8.973 ms\n 3  m (10.0.4.2)  13.005 ms\n 4  dst (10.0.7.2)  16.911 ms",
+   "text": "dublin-traceroute/paris to 10.0.7.2\n 1  lb (10.0.1.2)  0.641 ms\n 2  a (10.0.2.2)  4.658 ms\n 3  m (10.0.4.2)  8.698 ms\n 4  dst (10.0.7.2)  12.598 ms",
    "hops": [
     {
      "ttl": 1,
@@ -642,14 +648,14 @@
    "algorithm": "paris"
   },
   "unequal-diamond/dublin-multi": {
-   "text": "dublin-traceroute/multipath to 10.0.7.2\n 1  lb (10.0.1.2)  0.494 ms  130.355 ms  258.963 ms  387.616 ms  516.760 ms  646.418 ms  776.064 ms  905.356 ms  1033.916 ms  *  *  *  *  *  *  *  *  *  *  *\n 2  a (10.0.2.2)  4.412 ms  b (10.0.3.2)  134.363 ms  a (10.0.2.2)  263.010 ms  391.602 ms  b (10.0.3.2)  520.832 ms  650.640 ms  a (10.0.2.2)  779.971 ms  b (10.0.3.2)  909.426 ms  a (10.0.2.2)  1037.841 ms  *  b (10.0.3.2)  1157.769 ms  a (10.0.2.2)  1157.934 ms  *  *  1157.592 ms\n 3  m (10.0.4.2)  8.440 ms  c (10.0.5.2)  138.382 ms  m (10.0.4.2)  267.028 ms  395.610 ms  c (10.0.5.2)  524.843 ms  654.698 ms  m (10.0.4.2)  783.983 ms  c (10.0.5.2)  913.549 ms  m (10.0.4.2)  1041.800 ms  c (10.0.5.2)  1157.711 ms  *  *  m (10.0.4.2)  1157.346 ms  c (10.0.5.2)  1157.488 ms  *\n 4  dst (10.0.7.2)  12.465 ms  m (10.0.4.2)  142.393 ms  dst (10.0.7.2)  271.041 ms  399.628 ms  m (10.0.4.2)  528.861 ms  658.755 ms  dst (10.0.7.2)  788.006 ms  m (10.0.4.2)  917.629 ms  dst (10.0.7.2)  1045.720 ms  *  *  *\n 5  dst (10.0.7.2)  146.395 ms  532.867 ms  662.809 ms  921.733 ms\n    link lb -> a\n    link a -> m\n    link m -> dst\n    link lb -> b\n    link b -> c\n    link c -> m\n  ! diamond: 2 interfaces at hop 2: a, b\n  ! diamond: 2 interfaces at hop 3: m, c\n  ! diamond: 2 interfaces at hop 4: dst, m",
+   "text": "dublin-traceroute/multipath to 10.0.7.2\n 1  lb (10.0.1.2)  0.389 ms  120.830 ms  247.719 ms  374.642 ms  501.005 ms  627.644 ms  755.418 ms  885.297 ms  1015.549 ms  1145.403 ms  1155.414 ms  *  *  *  *  *  *  1152.072 ms  *  *\n 2  a (10.0.2.2)  4.164 ms  124.773 ms  251.626 ms  b (10.0.3.2)  378.569 ms  a (10.0.2.2)  505.011 ms  631.686 ms  b (10.0.3.2)  759.457 ms  a (10.0.2.2)  889.340 ms  b (10.0.3.2)  1019.635 ms  1149.456 ms  *  a (10.0.2.2)  1155.420 ms  1155.733 ms  *  *  b (10.0.3.2)  1154.286 ms  *  *  *\n 3  m (10.0.4.2)  8.015 ms  128.778 ms  255.538 ms  c (10.0.5.2)  382.571 ms  m (10.0.4.2)  508.951 ms  635.760 ms  c (10.0.5.2)  763.519 ms  m (10.0.4.2)  893.410 ms  c (10.0.5.2)  1023.659 ms  1153.506 ms  *  *  *  *  *  *  *\n 4  dst (10.0.7.2)  11.713 ms  132.765 ms  259.526 ms  m (10.0.4.2)  386.538 ms  dst (10.0.7.2)  512.854 ms  639.792 ms  m (10.0.4.2)  767.606 ms  dst (10.0.7.2)  897.475 ms  m (10.0.4.2)  1027.698 ms  *  1155.287 ms  1155.735 ms  1153.511 ms  1150.218 ms\n 5  dst (10.0.7.2)  390.559 ms  771.628 ms  1031.763 ms  *  *  *  *\n    link lb -> a\n    link a -> m\n    link m -> dst\n    link lb -> b\n    link b -> c\n    link c -> m\n  ! diamond: 2 interfaces at hop 2: a, b\n  ! diamond: 2 interfaces at hop 3: m, c\n  ! diamond: 2 interfaces at hop 4: dst, m",
    "hops": [
     {
      "ttl": 1,
      "nodes": [
       "lb"
      ],
-     "stars": 11
+     "stars": 8
     },
     {
      "ttl": 2,
@@ -657,7 +663,7 @@
       "a",
       "b"
      ],
-     "stars": 3
+     "stars": 6
     },
     {
      "ttl": 3,
@@ -665,7 +671,7 @@
       "m",
       "c"
      ],
-     "stars": 3
+     "stars": 7
     },
     {
      "ttl": 4,
@@ -673,14 +679,14 @@
       "dst",
       "m"
      ],
-     "stars": 3
+     "stars": 1
     },
     {
      "ttl": 5,
      "nodes": [
       "dst"
      ],
-     "stars": 0
+     "stars": 4
     }
    ],
    "true_links": [
@@ -721,12 +727,12 @@
    "loops": 0,
    "diamonds": 3,
    "probes": 640,
-   "seconds": 2.66,
+   "seconds": 2.65,
    "tool": "dublin-traceroute",
    "algorithm": "multipath"
   },
   "unequal-diamond/yarrp-udp": {
-   "text": "yarrp/udp to 10.0.7.2\n 1  lb (10.0.1.2)  0.135 ms\n 2  a (10.0.2.2)  0.101 ms\n 3  m (10.0.4.2)  0.060 ms\n 4  dst (10.0.7.2)  0.101 ms",
+   "text": "yarrp/udp to 10.0.7.2\n 1  lb (10.0.1.2)  0.032 ms\n 2  a (10.0.2.2)  0.013 ms\n 3  m (10.0.4.2)  0.014 ms\n 4  dst (10.0.7.2)  0.017 ms",
    "hops": [
     {
      "ttl": 1,
@@ -781,85 +787,12 @@
    "loops": 0,
    "diamonds": 0,
    "probes": 32.0,
-   "seconds": 2.22,
+   "seconds": 2.21,
    "tool": "yarrp",
    "algorithm": "udp"
   },
   "diamond/traceroute": {
-   "text": "traceroute/classic to 10.0.8.2\n 1  lb (10.0.1.2)  0.228 ms\n 2  b1 (10.0.3.2)  0.195 ms\n 3  a2 (10.0.4.2)  0.179 ms\n 4  m (10.0.6.2)  0.158 ms\n 5  dst (10.0.8.2)  0.131 ms\n  ! FALSE LINK (not in topology): b1 -> a2",
-   "hops": [
-    {
-     "ttl": 1,
-     "nodes": [
-      "lb"
-     ],
-     "stars": 0
-    },
-    {
-     "ttl": 2,
-     "nodes": [
-      "b1"
-     ],
-     "stars": 0
-    },
-    {
-     "ttl": 3,
-     "nodes": [
-      "a2"
-     ],
-     "stars": 0
-    },
-    {
-     "ttl": 4,
-     "nodes": [
-      "m"
-     ],
-     "stars": 0
-    },
-    {
-     "ttl": 5,
-     "nodes": [
-      "dst"
-     ],
-     "stars": 0
-    }
-   ],
-   "true_links": [
-    [
-     "a2",
-     "m"
-    ],
-    [
-     "lb",
-     "b1"
-    ],
-    [
-     "m",
-     "dst"
-    ]
-   ],
-   "false_links": [
-    [
-     "b1",
-     "a2"
-    ]
-   ],
-   "nodes_seen": [
-    "a2",
-    "b1",
-    "dst",
-    "lb",
-    "m"
-   ],
-   "loops": 0,
-   "diamonds": 0,
-   "probes": 5,
-   "seconds": 0.0,
-   "tool": "traceroute",
-   "algorithm": "classic"
-  },
-  "diamond/paris-traceroute": {
-   "text": "paris-traceroute/paris to 10.0.8.2\n 1  lb (10.0.1.2)  0.008 ms\n 2  a1 (10.0.2.2)  0.002 ms\n 3  a2 (10.0.4.2)  0.002 ms\n 4  m (10.0.6.2)  0.003 ms\n 5  dst (10.0.8.2)  0.001 ms",
+   "text": "traceroute/classic to 10.0.8.2\n 1  lb (10.0.1.2)  0.042 ms\n 2  a1 (10.0.2.2)  0.025 ms\n 3  b2 (10.0.5.2)  0.019 ms\n 4  m (10.0.6.2)  0.019 ms\n 5  dst (10.0.8.2)  0.016 ms\n  ! FALSE LINK (not in topology): a1 -> b2",
    "hops": [
     {
      "ttl": 1,
@@ -878,7 +811,7 @@
     {
      "ttl": 3,
      "nodes": [
-      "a2"
+      "b2"
      ],
      "stars": 0
     },
@@ -899,11 +832,7 @@
    ],
    "true_links": [
     [
-     "a1",
-     "a2"
-    ],
-    [
-     "a2",
+     "b2",
      "m"
     ],
     [
@@ -915,10 +844,87 @@
      "dst"
     ]
    ],
-   "false_links": [],
+   "false_links": [
+    [
+     "a1",
+     "b2"
+    ]
+   ],
    "nodes_seen": [
     "a1",
-    "a2",
+    "b2",
+    "dst",
+    "lb",
+    "m"
+   ],
+   "loops": 0,
+   "diamonds": 0,
+   "probes": 5,
+   "seconds": 0.0,
+   "tool": "traceroute",
+   "algorithm": "classic"
+  },
+  "diamond/paris-traceroute": {
+   "text": "paris-traceroute/paris to 10.0.8.2\n 1  lb (10.0.1.2)  0.007 ms\n 2  b1 (10.0.3.2)  0.003 ms\n 3  b2 (10.0.5.2)  0.002 ms\n 4  m (10.0.6.2)  0.002 ms\n 5  dst (10.0.8.2)  0.002 ms",
+   "hops": [
+    {
+     "ttl": 1,
+     "nodes": [
+      "lb"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 2,
+     "nodes": [
+      "b1"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 3,
+     "nodes": [
+      "b2"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 4,
+     "nodes": [
+      "m"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 5,
+     "nodes": [
+      "dst"
+     ],
+     "stars": 0
+    }
+   ],
+   "true_links": [
+    [
+     "b1",
+     "b2"
+    ],
+    [
+     "b2",
+     "m"
+    ],
+    [
+     "lb",
+     "b1"
+    ],
+    [
+     "m",
+     "dst"
+    ]
+   ],
+   "false_links": [],
+   "nodes_seen": [
+    "b1",
+    "b2",
     "dst",
     "lb",
     "m"
@@ -931,7 +937,7 @@
    "algorithm": "paris"
   },
   "diamond/paris-traceroute-mda": {
-   "text": "paris-traceroute/mda to 10.0.8.2\n 1  lb (10.0.1.2)\n 2  a1 (10.0.2.2)  b1 (10.0.3.2)\n 3  a2 (10.0.4.2)  b2 (10.0.5.2)\n 4  m (10.0.6.2)\n 5  dst (10.0.8.2)\n    link lb -> a1\n    link lb -> b1\n    link a1 -> a2\n    link a2 -> m\n    link m -> dst\n    link b1 -> b2\n    link b2 -> m\n  ! diamond: 2 interfaces at hop 2: a1, b1\n  ! diamond: 2 interfaces at hop 3: a2, b2",
+   "text": "paris-traceroute/mda to 10.0.8.2\n 1  lb (10.0.1.2)\n 2  b1 (10.0.3.2)  a1 (10.0.2.2)\n 3  a2 (10.0.4.2)  b2 (10.0.5.2)\n 4  m (10.0.6.2)\n 5  dst (10.0.8.2)\n    link lb -> b1\n    link lb -> a1\n    link b1 -> b2\n    link b2 -> m\n    link m -> dst\n    link a1 -> a2\n    link a2 -> m\n  ! diamond: 2 interfaces at hop 2: b1, a1\n  ! diamond: 2 interfaces at hop 3: a2, b2",
    "hops": [
     {
      "ttl": 1,
@@ -943,8 +949,8 @@
     {
      "ttl": 2,
      "nodes": [
-      "a1",
-      "b1"
+      "b1",
+      "a1"
      ],
      "stars": 0
     },
@@ -1013,13 +1019,13 @@
    ],
    "loops": 0,
    "diamonds": 2,
-   "probes": 72,
-   "seconds": 0.01,
+   "probes": 73,
+   "seconds": 0.02,
    "tool": "paris-traceroute",
    "algorithm": "mda"
   },
   "diamond/dublin": {
-   "text": "dublin-traceroute/paris to 10.0.8.2\n 1  lb (10.0.1.2)  5.164 ms\n 2  b1 (10.0.3.2)  9.046 ms\n 3  b2 (10.0.5.2)  12.961 ms\n 4  m (10.0.6.2)  16.909 ms\n 5  dst (10.0.8.2)  20.754 ms",
+   "text": "dublin-traceroute/paris to 10.0.8.2\n 1  lb (10.0.1.2)  0.604 ms\n 2  b1 (10.0.3.2)  4.473 ms\n 3  b2 (10.0.5.2)  8.253 ms\n 4  m (10.0.6.2)  12.236 ms\n 5  dst (10.0.8.2)  16.274 ms",
    "hops": [
     {
      "ttl": 1,
@@ -1091,14 +1097,14 @@
    "algorithm": "paris"
   },
   "diamond/dublin-multi": {
-   "text": "dublin-traceroute/multipath to 10.0.8.2\n 1  lb (10.0.1.2)  0.603 ms  123.685 ms  243.027 ms  365.253 ms  486.202 ms  606.216 ms  727.480 ms  850.152 ms  974.373 ms  1097.119 ms  1167.467 ms  1168.302 ms  1168.825 ms  1169.646 ms  *  *  *  1169.875 ms  1171.034 ms  *\n 2  b1 (10.0.3.2)  4.451 ms  a1 (10.0.2.2)  127.265 ms  b1 (10.0.3.2)  246.892 ms  a1 (10.0.2.2)  369.183 ms  b1 (10.0.3.2)  489.925 ms  a1 (10.0.2.2)  610.008 ms  731.302 ms  854.071 ms  978.326 ms  1100.922 ms  *  *  *  *  b1 (10.0.3.2)  1170.090 ms  1170.312 ms  *  *  *  a1 (10.0.2.2)  1171.500 ms\n 3  b2 (10.0.5.2)  8.253 ms  a2 (10.0.4.2)  130.973 ms  b2 (10.0.5.2)  250.664 ms  a2 (10.0.4.2)  373.056 ms  b2 (10.0.5.2)  493.715 ms  a2 (10.0.4.2)  613.675 ms  734.968 ms  857.792 ms  982.324 ms  1104.913 ms  *  *  *  *  *  *  *  *\n 4  m (10.0.6.2)  12.350 ms  134.754 ms  254.557 ms  377.003 ms  497.454 ms  617.464 ms  738.914 ms  861.727 ms  986.150 ms  1108.757 ms  1168.389 ms  1169.223 ms  1169.701 ms  1170.226 ms  1170.784 ms\n 5  dst (10.0.8.2)  16.341 ms  138.446 ms  258.240 ms  380.907 ms  501.236 ms  621.099 ms  742.688 ms  865.555 ms  990.105 ms  1112.476 ms  *  *  *  *  *\n    link lb -> b1\n    link b1 -> b2\n    link b2 -> m\n    link m -> dst\n    link lb -> a1\n    link a1 -> a2\n    link a2 -> m\n  ! diamond: 2 interfaces at hop 2: b1, a1\n  ! diamond: 2 interfaces at hop 3: b2, a2",
+   "text": "dublin-traceroute/multipath to 10.0.8.2\n 1  lb (10.0.1.2)  0.335 ms  122.203 ms  251.762 ms  380.469 ms  510.176 ms  639.845 ms  768.745 ms  895.149 ms  1020.660 ms  1145.635 ms  *  *  *  *  *  *  1155.364 ms  1154.782 ms  *  *\n 2  b1 (10.0.3.2)  4.189 ms  a1 (10.0.2.2)  126.267 ms  b1 (10.0.3.2)  255.804 ms  a1 (10.0.2.2)  384.521 ms  514.286 ms  643.879 ms  772.828 ms  899.167 ms  1024.602 ms  1149.457 ms  *  *  *  *  b1 (10.0.3.2)  1154.989 ms  *  *  *  *\n 3  b2 (10.0.5.2)  8.049 ms  a2 (10.0.4.2)  130.292 ms  b2 (10.0.5.2)  259.837 ms  a2 (10.0.4.2)  388.587 ms  518.358 ms  647.772 ms  776.909 ms  903.097 ms  1028.447 ms  1153.223 ms  *  *  1155.769 ms  1154.846 ms  *  *  *\n 4  m (10.0.6.2)  11.749 ms  134.344 ms  263.855 ms  392.635 ms  522.388 ms  651.809 ms  780.918 ms  907.071 ms  1032.389 ms  *  1155.714 ms  1155.396 ms  *  *  1155.961 ms  1155.601 ms\n 5  dst (10.0.8.2)  15.611 ms  138.404 ms  267.934 ms  396.656 ms  526.430 ms  655.846 ms  784.906 ms  911.122 ms  1036.321 ms  *  *  *  *\n    link lb -> b1\n    link b1 -> b2\n    link b2 -> m\n    link m -> dst\n    link lb -> a1\n    link a1 -> a2\n    link a2 -> m\n  ! diamond: 2 interfaces at hop 2: b1, a1\n  ! diamond: 2 interfaces at hop 3: b2, a2",
    "hops": [
     {
      "ttl": 1,
      "nodes": [
       "lb"
      ],
-     "stars": 4
+     "stars": 8
     },
     {
      "ttl": 2,
@@ -1106,7 +1112,7 @@
       "b1",
       "a1"
      ],
-     "stars": 7
+     "stars": 8
     },
     {
      "ttl": 3,
@@ -1114,21 +1120,21 @@
       "b2",
       "a2"
      ],
-     "stars": 8
+     "stars": 5
     },
     {
      "ttl": 4,
      "nodes": [
       "m"
      ],
-     "stars": 0
+     "stars": 3
     },
     {
      "ttl": 5,
      "nodes": [
       "dst"
      ],
-     "stars": 5
+     "stars": 4
     }
    ],
    "true_links": [
@@ -1174,12 +1180,12 @@
    "loops": 0,
    "diamonds": 2,
    "probes": 640,
-   "seconds": 2.65,
+   "seconds": 2.66,
    "tool": "dublin-traceroute",
    "algorithm": "multipath"
   },
   "diamond/yarrp-udp": {
-   "text": "yarrp/udp to 10.0.8.2\n 1  lb (10.0.1.2)  0.007 ms\n 2  a1 (10.0.2.2)  0.007 ms\n 3  a2 (10.0.4.2)  0.015 ms\n 4  m (10.0.6.2)  0.021 ms\n 5  dst (10.0.8.2)  0.027 ms",
+   "text": "yarrp/udp to 10.0.8.2\n 1  lb (10.0.1.2)  0.092 ms\n 2  a1 (10.0.2.2)  0.012 ms\n 3  a2 (10.0.4.2)  0.106 ms\n 4  m (10.0.6.2)  0.090 ms\n 5  dst (10.0.8.2)  0.016 ms",
    "hops": [
     {
      "ttl": 1,
@@ -1251,7 +1257,7 @@
    "algorithm": "udp"
   },
   "wide-diamond/traceroute": {
-   "text": "traceroute/classic to 10.0.10.2\n 1  lb (10.0.1.2)  0.044 ms\n 2  w1 (10.0.2.2)  0.025 ms\n 3  m (10.0.6.2)  0.029 ms\n 4  dst (10.0.10.2)  0.027 ms",
+   "text": "traceroute/classic to 10.0.10.2\n 1  lb (10.0.1.2)  0.458 ms\n 2  w2 (10.0.3.2)  0.399 ms\n 3  m (10.0.6.2)  0.365 ms\n 4  dst (10.0.10.2)  0.301 ms",
    "hops": [
     {
      "ttl": 1,
@@ -1263,7 +1269,7 @@
     {
      "ttl": 2,
      "nodes": [
-      "w1"
+      "w2"
      ],
      "stars": 0
     },
@@ -1285,14 +1291,14 @@
    "true_links": [
     [
      "lb",
-     "w1"
+     "w2"
     ],
     [
      "m",
      "dst"
     ],
     [
-     "w1",
+     "w2",
      "m"
     ]
    ],
@@ -1301,7 +1307,7 @@
     "dst",
     "lb",
     "m",
-    "w1"
+    "w2"
    ],
    "loops": 0,
    "diamonds": 0,
@@ -1311,7 +1317,7 @@
    "algorithm": "classic"
   },
   "wide-diamond/paris-traceroute": {
-   "text": "paris-traceroute/paris to 10.0.10.2\n 1  lb (10.0.1.2)  0.009 ms\n 2  w3 (10.0.4.2)  0.003 ms\n 3  m (10.0.6.2)  0.002 ms\n 4  dst (10.0.10.2)  0.002 ms",
+   "text": "paris-traceroute/paris to 10.0.10.2\n 1  lb (10.0.1.2)  0.017 ms\n 2  w3 (10.0.4.2)  0.007 ms\n 3  m (10.0.6.2)  0.006 ms\n 4  dst (10.0.10.2)  0.005 ms",
    "hops": [
     {
      "ttl": 1,
@@ -1371,7 +1377,7 @@
    "algorithm": "paris"
   },
   "wide-diamond/paris-traceroute-mda": {
-   "text": "paris-traceroute/mda to 10.0.10.2\n 1  lb (10.0.1.2)\n 2  w4 (10.0.5.2)  w3 (10.0.4.2)  w2 (10.0.3.2)  w1 (10.0.2.2)\n 3  m (10.0.6.2)\n 4  dst (10.0.10.2)\n    link lb -> w4\n    link lb -> w2\n    link lb -> w3\n    link lb -> w1\n    link w4 -> m\n    link m -> dst\n    link w2 -> m\n    link w3 -> m\n    link w1 -> m\n  ! diamond: 4 interfaces at hop 2: w4, w3, w2, w1",
+   "text": "paris-traceroute/mda to 10.0.10.2\n 1  lb (10.0.1.2)\n 2  w2 (10.0.3.2)  w4 (10.0.5.2)  w3 (10.0.4.2)  w1 (10.0.2.2)\n 3  m (10.0.6.2)\n 4  dst (10.0.10.2)\n    link lb -> w2\n    link lb -> w4\n    link lb -> w3\n    link lb -> w1\n    link w2 -> m\n    link m -> dst\n    link w4 -> m\n    link w3 -> m\n    link w1 -> m\n  ! diamond: 4 interfaces at hop 2: w2, w4, w3, w1",
    "hops": [
     {
      "ttl": 1,
@@ -1383,9 +1389,9 @@
     {
      "ttl": 2,
      "nodes": [
+      "w2",
       "w4",
       "w3",
-      "w2",
       "w1"
      ],
      "stars": 0
@@ -1455,13 +1461,13 @@
    ],
    "loops": 0,
    "diamonds": 1,
-   "probes": 107,
+   "probes": 104,
    "seconds": 0.01,
    "tool": "paris-traceroute",
    "algorithm": "mda"
   },
   "wide-diamond/dublin": {
-   "text": "dublin-traceroute/paris to 10.0.10.2\n 1  lb (10.0.1.2)  0.444 ms\n 2  w3 (10.0.4.2)  4.394 ms\n 3  m (10.0.6.2)  8.151 ms\n 4  dst (10.0.10.2)  12.154 ms",
+   "text": "dublin-traceroute/paris to 10.0.10.2\n 1  lb (10.0.1.2)  5.178 ms\n 2  w3 (10.0.4.2)  9.177 ms\n 3  m (10.0.6.2)  13.102 ms\n 4  dst (10.0.10.2)  17.127 ms",
    "hops": [
     {
      "ttl": 1,
@@ -1521,22 +1527,21 @@
    "algorithm": "paris"
   },
   "wide-diamond/dublin-multi": {
-   "text": "dublin-traceroute/multipath to 10.0.10.2\n 1  lb (10.0.1.2)  0.338 ms  128.896 ms  258.078 ms  386.883 ms  515.419 ms  644.227 ms  775.343 ms  905.430 ms  1036.095 ms  *  1164.079 ms  *  *  *  1164.640 ms  *  *  1165.058 ms  *  *\n 2  w3 (10.0.4.2)  3.915 ms  132.936 ms  w1 (10.0.2.2)  262.147 ms  390.880 ms  w2 (10.0.3.2)  519.418 ms  w4 (10.0.5.2)  648.266 ms  w1 (10.0.2.2)  779.412 ms  w3 (10.0.4.2)  909.471 ms  w2 (10.0.3.2)  1040.068 ms  1164.289 ms  *  *  1164.547 ms  *  *  w4 (10.0.5.2)  1165.450 ms  *  w1 (10.0.2.2)  1166.694 ms\n 3  m (10.0.6.2)  7.800 ms  136.953 ms  266.173 ms  394.882 ms  523.390 ms  652.326 ms  783.472 ms  913.571 ms  1044.123 ms  *  1164.606 ms  *  1165.816 ms  *  *\n 4  dst (10.0.10.2)  11.769 ms  140.988 ms  270.197 ms  398.845 ms  527.438 ms  656.286 ms  787.624 ms  917.725 ms  1048.050 ms  *  *\n    link lb -> w3\n    link w3 -> m\n    link m -> dst\n    link lb -> w1\n    link w1 -> m\n    link lb -> w2\n    link w2 -> m\n    link lb -> w4\n    link w4 -> m\n  ! diamond: 4 interfaces at hop 2: w3, w1, w2, w4",
+   "text": "dublin-traceroute/multipath to 10.0.10.2\n 1  lb (10.0.1.2)  0.521 ms  129.222 ms  252.831 ms  376.042 ms  501.318 ms  627.846 ms  754.619 ms  881.746 ms  1011.023 ms  *  *  *  1139.628 ms  *  *  *  1143.157 ms  *  *  *\n 2  w3 (10.0.4.2)  4.539 ms  w2 (10.0.3.2)  133.241 ms  256.738 ms  w1 (10.0.2.2)  379.899 ms  505.247 ms  w3 (10.0.4.2)  631.821 ms  w2 (10.0.3.2)  758.685 ms  w1 (10.0.2.2)  885.823 ms  w2 (10.0.3.2)  1015.092 ms  *  w1 (10.0.2.2)  1138.686 ms  *  *  1142.456 ms  *  *\n 3  m (10.0.6.2)  8.343 ms  137.248 ms  260.677 ms  383.839 ms  509.146 ms  635.758 ms  762.700 ms  889.899 ms  1019.171 ms  1137.831 ms  *  1141.693 ms  *  1144.448 ms\n 4  dst (10.0.10.2)  12.119 ms  141.256 ms  264.464 ms  387.730 ms  513.107 ms  639.796 ms  766.581 ms  893.986 ms  1023.301 ms  *  *  *\n    link lb -> w3\n    link w3 -> m\n    link m -> dst\n    link lb -> w2\n    link w2 -> m\n    link lb -> w1\n    link w1 -> m\n  ! diamond: 3 interfaces at hop 2: w3, w2, w1",
    "hops": [
     {
      "ttl": 1,
      "nodes": [
       "lb"
      ],
-     "stars": 8
+     "stars": 9
     },
     {
      "ttl": 2,
      "nodes": [
       "w3",
-      "w1",
       "w2",
-      "w4"
+      "w1"
      ],
      "stars": 5
     },
@@ -1545,14 +1550,14 @@
      "nodes": [
       "m"
      ],
-     "stars": 4
+     "stars": 2
     },
     {
      "ttl": 4,
      "nodes": [
       "dst"
      ],
-     "stars": 2
+     "stars": 3
     }
    ],
    "true_links": [
@@ -1569,10 +1574,6 @@
      "w3"
     ],
     [
-     "lb",
-     "w4"
-    ],
-    [
      "m",
      "dst"
     ],
@@ -1587,10 +1588,6 @@
     [
      "w3",
      "m"
-    ],
-    [
-     "w4",
-     "m"
     ]
    ],
    "false_links": [],
@@ -1600,18 +1597,17 @@
     "m",
     "w1",
     "w2",
-    "w3",
-    "w4"
+    "w3"
    ],
    "loops": 0,
    "diamonds": 1,
    "probes": 640,
-   "seconds": 2.65,
+   "seconds": 2.66,
    "tool": "dublin-traceroute",
    "algorithm": "multipath"
   },
   "wide-diamond/yarrp-udp": {
-   "text": "yarrp/udp to 10.0.10.2\n 1  lb (10.0.1.2)  0.057 ms\n 2  w4 (10.0.5.2)  0.093 ms\n 3  m (10.0.6.2)  0.063 ms\n 4  dst (10.0.10.2)  0.007 ms",
+   "text": "yarrp/udp to 10.0.10.2\n 1  lb (10.0.1.2)  0.008 ms\n 2  w2 (10.0.3.2)  0.058 ms\n 3  m (10.0.6.2)  0.054 ms\n 4  dst (10.0.10.2)  0.008 ms",
    "hops": [
     {
      "ttl": 1,
@@ -1623,7 +1619,7 @@
     {
      "ttl": 2,
      "nodes": [
-      "w4"
+      "w2"
      ],
      "stars": 0
     },
@@ -1645,14 +1641,14 @@
    "true_links": [
     [
      "lb",
-     "w4"
+     "w2"
     ],
     [
      "m",
      "dst"
     ],
     [
-     "w4",
+     "w2",
      "m"
     ]
    ],
@@ -1661,17 +1657,17 @@
     "dst",
     "lb",
     "m",
-    "w4"
+    "w2"
    ],
    "loops": 0,
    "diamonds": 0,
    "probes": 32.0,
-   "seconds": 2.22,
+   "seconds": 2.21,
    "tool": "yarrp",
    "algorithm": "udp"
   },
   "diamond-per-packet/traceroute": {
-   "text": "traceroute/classic to 10.0.8.2\n 1  lb (10.0.1.2)  0.237 ms\n 2  a1 (10.0.2.2)  0.199 ms\n 3  a2 (10.0.4.2)  0.182 ms\n 4  m (10.0.6.2)  0.165 ms\n 5  dst (10.0.8.2)  0.148 ms",
+   "text": "traceroute/classic to 10.0.8.2\n 1  lb (10.0.1.2)  0.453 ms\n 2  b1 (10.0.3.2)  0.395 ms\n 3  a2 (10.0.4.2)  0.362 ms\n 4  m (10.0.6.2)  0.321 ms\n 5  dst (10.0.8.2)  0.290 ms\n  ! FALSE LINK (not in topology): b1 -> a2",
    "hops": [
     {
      "ttl": 1,
@@ -1683,7 +1679,7 @@
     {
      "ttl": 2,
      "nodes": [
-      "a1"
+      "b1"
      ],
      "stars": 0
     },
@@ -1711,26 +1707,27 @@
    ],
    "true_links": [
     [
-     "a1",
-     "a2"
-    ],
-    [
      "a2",
      "m"
     ],
     [
      "lb",
-     "a1"
+     "b1"
     ],
     [
      "m",
      "dst"
     ]
    ],
-   "false_links": [],
+   "false_links": [
+    [
+     "b1",
+     "a2"
+    ]
+   ],
    "nodes_seen": [
-    "a1",
     "a2",
+    "b1",
     "dst",
     "lb",
     "m"
@@ -1743,7 +1740,7 @@
    "algorithm": "classic"
   },
   "diamond-per-packet/paris-traceroute": {
-   "text": "paris-traceroute/paris to 10.0.8.2\n 1  lb (10.0.1.2)  0.009 ms\n 2  b1 (10.0.3.2)  0.003 ms\n 3  a2 (10.0.4.2)  0.002 ms\n 4  m (10.0.6.2)  0.002 ms\n 5  dst (10.0.8.2)  0.002 ms\n  ! FALSE LINK (not in topology): b1 -> a2",
+   "text": "paris-traceroute/paris to 10.0.8.2\n 1  lb (10.0.1.2)  0.016 ms\n 2  b1 (10.0.3.2)  0.007 ms\n 3  a2 (10.0.4.2)  0.006 ms\n 4  m (10.0.6.2)  0.006 ms\n 5  dst (10.0.8.2)  0.005 ms\n  ! FALSE LINK (not in topology): b1 -> a2",
    "hops": [
     {
      "ttl": 1,
@@ -1816,7 +1813,7 @@
    "algorithm": "paris"
   },
   "diamond-per-packet/paris-traceroute-mda": {
-   "text": "paris-traceroute/mda to 10.0.8.2\n 1  lb (10.0.1.2)\n 2  a1 (10.0.2.2)  b1 (10.0.3.2)\n 3  b2 (10.0.5.2)  a2 (10.0.4.2)\n 4  m (10.0.6.2)\n 5  dst (10.0.8.2)\n    link lb -> b1\n    link lb -> a1\n    link b1 -> b2\n    link b1 -> a2\n    link b2 -> m\n    link m -> dst\n    link a2 -> m\n    link a1 -> a2\n    link a1 -> b2\n  ! diamond: 2 interfaces at hop 2: a1, b1\n  ! diamond: 2 interfaces at hop 3: b2, a2\n  ! FALSE LINK (not in topology): a1 -> b2\n  ! FALSE LINK (not in topology): b1 -> a2",
+   "text": "paris-traceroute/mda to 10.0.8.2\n 1  lb (10.0.1.2)\n 2  b1 (10.0.3.2)  a1 (10.0.2.2)\n 3  a2 (10.0.4.2)  b2 (10.0.5.2)\n 4  m (10.0.6.2)\n 5  dst (10.0.8.2)\n    link lb -> b1\n    link lb -> a1\n    link b1 -> a2\n    link b1 -> b2\n    link a2 -> m\n    link m -> dst\n    link b2 -> m\n    link a1 -> b2\n    link a1 -> a2\n  ! diamond: 2 interfaces at hop 2: b1, a1\n  ! diamond: 2 interfaces at hop 3: a2, b2\n  ! FALSE LINK (not in topology): a1 -> b2\n  ! FALSE LINK (not in topology): b1 -> a2",
    "hops": [
     {
      "ttl": 1,
@@ -1828,16 +1825,16 @@
     {
      "ttl": 2,
      "nodes": [
-      "a1",
-      "b1"
+      "b1",
+      "a1"
      ],
      "stars": 0
     },
     {
      "ttl": 3,
      "nodes": [
-      "b2",
-      "a2"
+      "a2",
+      "b2"
      ],
      "stars": 0
     },
@@ -1907,13 +1904,13 @@
    ],
    "loops": 0,
    "diamonds": 2,
-   "probes": 103,
-   "seconds": 0.02,
+   "probes": 106,
+   "seconds": 0.01,
    "tool": "paris-traceroute",
    "algorithm": "mda"
   },
   "diamond-per-packet/dublin": {
-   "text": "dublin-traceroute/paris to 10.0.8.2\n 1  lb (10.0.1.2)  5.088 ms\n 2  b1 (10.0.3.2)  9.154 ms\n 3  b2 (10.0.5.2)  12.972 ms\n 4  m (10.0.6.2)  16.946 ms\n 5  dst (10.0.8.2)  20.971 ms",
+   "text": "dublin-traceroute/paris to 10.0.8.2\n 1  lb (10.0.1.2)  0.631 ms\n 2  b1 (10.0.3.2)  4.544 ms\n 3  b2 (10.0.5.2)  8.500 ms\n 4  m (10.0.6.2)  12.520 ms\n 5  dst (10.0.8.2)  16.472 ms",
    "hops": [
     {
      "ttl": 1,
@@ -1985,44 +1982,44 @@
    "algorithm": "paris"
   },
   "diamond-per-packet/dublin-multi": {
-   "text": "dublin-traceroute/multipath to 10.0.8.2\n 1  lb (10.0.1.2)  0.455 ms  124.183 ms  251.986 ms  377.525 ms  497.318 ms  617.897 ms  738.054 ms  860.701 ms  979.270 ms  1094.104 ms  *  *  *  *  *  *  *  *  *  *\n 2  a1 (10.0.2.2)  4.273 ms  b1 (10.0.3.2)  127.992 ms  256.029 ms  381.292 ms  a1 (10.0.2.2)  501.366 ms  b1 (10.0.3.2)  621.661 ms  741.727 ms  a1 (10.0.2.2)  864.594 ms  982.844 ms  b1 (10.0.3.2)  1097.809 ms  1144.933 ms  *  *  *  *  *  *  *  *\n 3  a2 (10.0.4.2)  8.243 ms  132.006 ms  260.067 ms  b2 (10.0.5.2)  385.102 ms  a2 (10.0.4.2)  505.420 ms  625.508 ms  b2 (10.0.5.2)  745.300 ms  868.457 ms  a2 (10.0.4.2)  986.526 ms  1101.545 ms  *  b2 (10.0.5.2)  1142.278 ms  1143.263 ms  a2 (10.0.4.2)  1142.080 ms  b2 (10.0.5.2)  1141.214 ms  a2 (10.0.4.2)  1140.497 ms  b2 (10.0.5.2)  1139.567 ms  a2 (10.0.4.2)  1139.351 ms  1138.624 ms\n 4  m (10.0.6.2)  12.281 ms  135.811 ms  264.192 ms  388.727 ms  509.025 ms  629.280 ms  749.041 ms  872.310 ms  990.026 ms  1105.306 ms  *  *  *  *  *  *  *  *\n 5  dst (10.0.8.2)  16.274 ms  139.795 ms  268.165 ms  392.405 ms  512.809 ms  633.134 ms  752.917 ms  876.200 ms  993.697 ms  1109.043 ms\n    link lb -> a1\n    link a1 -> a2\n    link a2 -> m\n    link m -> dst\n    link lb -> b1\n    link b1 -> a2\n    link b1 -> b2\n    link b2 -> m\n    link a1 -> b2\n  ! diamond: 2 interfaces at hop 2: a1, b1\n  ! diamond: 2 interfaces at hop 3: a2, b2\n  ! FALSE LINK (not in topology): a1 -> b2\n  ! FALSE LINK (not in topology): b1 -> a2",
+   "text": "dublin-traceroute/multipath to 10.0.8.2\n 1  lb (10.0.1.2)  0.625 ms  126.692 ms  252.530 ms  380.526 ms  504.889 ms  627.460 ms  751.115 ms  876.235 ms  1004.044 ms  1130.615 ms  1139.597 ms  1138.790 ms  1138.016 ms  *  *  *  *  *  *  *\n 2  b1 (10.0.3.2)  4.527 ms  a1 (10.0.2.2)  130.601 ms  256.512 ms  b1 (10.0.3.2)  384.423 ms  a1 (10.0.2.2)  508.632 ms  631.380 ms  b1 (10.0.3.2)  755.108 ms  a1 (10.0.2.2)  880.138 ms  b1 (10.0.3.2)  1007.983 ms  a1 (10.0.2.2)  1134.677 ms  *  *  *  *  *  *  1137.160 ms  *  *\n 3  b2 (10.0.5.2)  8.450 ms  134.589 ms  260.417 ms  388.313 ms  a2 (10.0.4.2)  512.487 ms  635.314 ms  b2 (10.0.5.2)  759.016 ms  a2 (10.0.4.2)  884.025 ms  b2 (10.0.5.2)  1012.012 ms  1138.754 ms  *  *  a2 (10.0.4.2)  1137.684 ms  *  *  1138.643 ms\n 4  m (10.0.6.2)  12.357 ms  138.485 ms  264.441 ms  392.299 ms  516.364 ms  639.511 ms  763.027 ms  887.926 ms  1015.935 ms  *  1138.294 ms  1138.014 ms  *  1138.019 ms  *\n 5  dst (10.0.8.2)  16.376 ms  142.383 ms  268.461 ms  396.230 ms  520.176 ms  643.545 ms  767.007 ms  891.915 ms  1019.921 ms  *  *  *\n    link lb -> b1\n    link b1 -> b2\n    link b2 -> m\n    link m -> dst\n    link lb -> a1\n    link a1 -> b2\n    link a1 -> a2\n    link a2 -> m\n  ! diamond: 2 interfaces at hop 2: b1, a1\n  ! diamond: 2 interfaces at hop 3: b2, a2\n  ! FALSE LINK (not in topology): a1 -> b2",
    "hops": [
     {
      "ttl": 1,
      "nodes": [
       "lb"
      ],
-     "stars": 10
+     "stars": 7
     },
     {
      "ttl": 2,
      "nodes": [
-      "a1",
-      "b1"
+      "b1",
+      "a1"
      ],
      "stars": 8
     },
     {
      "ttl": 3,
      "nodes": [
-      "a2",
-      "b2"
+      "b2",
+      "a2"
      ],
-     "stars": 1
+     "stars": 4
     },
     {
      "ttl": 4,
      "nodes": [
       "m"
      ],
-     "stars": 8
+     "stars": 3
     },
     {
      "ttl": 5,
      "nodes": [
       "dst"
      ],
-     "stars": 0
+     "stars": 3
     }
    ],
    "true_links": [
@@ -2059,10 +2056,6 @@
     [
      "a1",
      "b2"
-    ],
-    [
-     "b1",
-     "a2"
     ]
    ],
    "nodes_seen": [
@@ -2077,12 +2070,12 @@
    "loops": 0,
    "diamonds": 2,
    "probes": 640,
-   "seconds": 2.66,
+   "seconds": 2.65,
    "tool": "dublin-traceroute",
    "algorithm": "multipath"
   },
   "diamond-per-packet/yarrp-udp": {
-   "text": "yarrp/udp to 10.0.8.2\n 1  lb (10.0.1.2)  0.016 ms\n 2  a1 (10.0.2.2)  0.018 ms\n 3  a2 (10.0.4.2)  0.207 ms\n 4  m (10.0.6.2)  0.104 ms\n 5  dst (10.0.8.2)  0.090 ms",
+   "text": "yarrp/udp to 10.0.8.2\n 1  lb (10.0.1.2)  0.010 ms\n 2  b1 (10.0.3.2)  0.011 ms\n 3  a2 (10.0.4.2)  0.011 ms\n 4  m (10.0.6.2)  0.012 ms\n 5  dst (10.0.8.2)  0.010 ms\n  ! FALSE LINK (not in topology): b1 -> a2",
    "hops": [
     {
      "ttl": 1,
@@ -2094,7 +2087,7 @@
     {
      "ttl": 2,
      "nodes": [
-      "a1"
+      "b1"
      ],
      "stars": 0
     },
@@ -2122,26 +2115,27 @@
    ],
    "true_links": [
     [
-     "a1",
-     "a2"
-    ],
-    [
      "a2",
      "m"
     ],
     [
      "lb",
-     "a1"
+     "b1"
     ],
     [
      "m",
      "dst"
     ]
    ],
-   "false_links": [],
+   "false_links": [
+    [
+     "b1",
+     "a2"
+    ]
+   ],
    "nodes_seen": [
-    "a1",
     "a2",
+    "b1",
     "dst",
     "lb",
     "m"
@@ -2149,12 +2143,12 @@
    "loops": 0,
    "diamonds": 0,
    "probes": 32.0,
-   "seconds": 2.22,
+   "seconds": 2.21,
    "tool": "yarrp",
    "algorithm": "udp"
   },
   "anonymous/traceroute": {
-   "text": "traceroute/classic to 10.0.7.2\n 1  lb (10.0.1.2)  0.410 ms\n 2  *\n 3  m (10.0.4.2)  0.322 ms\n 4  m (10.0.4.2)  0.292 ms\n 5  dst (10.0.7.2)  0.247 ms\n  ! loop: m at hops 3 and 4\n  ! FALSE LINK (not in topology): m -> m",
+   "text": "traceroute/classic to 10.0.7.2\n 1  lb (10.0.1.2)  0.040 ms\n 2  b (10.0.3.2)  0.015 ms\n 3  c (10.0.5.2)  0.014 ms\n 4  dst (10.0.7.2)  0.042 ms\n  ! FALSE LINK (not in topology): c -> dst",
    "hops": [
     {
      "ttl": 1,
@@ -2165,25 +2159,20 @@
     },
     {
      "ttl": 2,
-     "nodes": [],
-     "stars": 1
+     "nodes": [
+      "b"
+     ],
+     "stars": 0
     },
     {
      "ttl": 3,
      "nodes": [
-      "m"
+      "c"
      ],
      "stars": 0
     },
     {
      "ttl": 4,
-     "nodes": [
-      "m"
-     ],
-     "stars": 0
-    },
-    {
-     "ttl": 5,
      "nodes": [
       "dst"
      ],
@@ -2192,30 +2181,35 @@
    ],
    "true_links": [
     [
-     "m",
-     "dst"
+     "b",
+     "c"
+    ],
+    [
+     "lb",
+     "b"
     ]
    ],
    "false_links": [
     [
-     "m",
-     "m"
+     "c",
+     "dst"
     ]
    ],
    "nodes_seen": [
+    "b",
+    "c",
     "dst",
-    "lb",
-    "m"
+    "lb"
    ],
-   "loops": 1,
+   "loops": 0,
    "diamonds": 0,
-   "probes": 5,
-   "seconds": 1.0,
+   "probes": 4,
+   "seconds": 0.0,
    "tool": "traceroute",
    "algorithm": "classic"
   },
   "anonymous/paris-traceroute": {
-   "text": "paris-traceroute/paris to 10.0.7.2\n 1  lb (10.0.1.2)  0.018 ms\n 2  b (10.0.3.2)  0.006 ms\n 3  c (10.0.5.2)  0.007 ms\n 4  m (10.0.4.2)  0.007 ms\n 5  dst (10.0.7.2)  0.006 ms",
+   "text": "paris-traceroute/paris to 10.0.7.2\n 1  lb (10.0.1.2)  0.016 ms\n 2  b (10.0.3.2)  0.007 ms\n 3  c (10.0.5.2)  0.007 ms\n 4  m (10.0.4.2)  0.006 ms\n 5  dst (10.0.7.2)  0.006 ms",
    "hops": [
     {
      "ttl": 1,
@@ -2287,7 +2281,7 @@
    "algorithm": "paris"
   },
   "anonymous/paris-traceroute-mda": {
-   "text": "paris-traceroute/mda to 10.0.7.2\n 1  lb (10.0.1.2)\n 2  b (10.0.3.2)\n 3  m (10.0.4.2)  c (10.0.5.2)\n 4  dst (10.0.7.2)\n    link lb -> b\n    link b -> c\n    link b -> m\n    link c -> m\n    link m -> dst\n  ! diamond: 2 interfaces at hop 3: m, c\n  ! FALSE LINK (not in topology): b -> m",
+   "text": "paris-traceroute/mda to 10.0.7.2\n 1  lb (10.0.1.2)\n 2  b (10.0.3.2)\n 3  c (10.0.5.2)\n 4  m (10.0.4.2)\n 5  dst (10.0.7.2)\n    link lb -> b\n    link b -> c\n    link b -> m\n    link c -> m\n    link m -> dst\n  ! FALSE LINK (not in topology): b -> m",
    "hops": [
     {
      "ttl": 1,
@@ -2306,13 +2300,19 @@
     {
      "ttl": 3,
      "nodes": [
-      "m",
       "c"
      ],
      "stars": 0
     },
     {
      "ttl": 4,
+     "nodes": [
+      "m"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 5,
      "nodes": [
       "dst"
      ],
@@ -2351,14 +2351,14 @@
     "m"
    ],
    "loops": 0,
-   "diamonds": 1,
+   "diamonds": 0,
    "probes": 51,
    "seconds": 1.01,
    "tool": "paris-traceroute",
    "algorithm": "mda"
   },
   "anonymous/dublin": {
-   "text": "dublin-traceroute/paris to 10.0.7.2\n 1  lb (10.0.1.2)  5.221 ms\n 2  *\n 3  m (10.0.4.2)  7.717 ms\n 4  dst (10.0.7.2)  11.587 ms",
+   "text": "dublin-traceroute/paris to 10.0.7.2\n 1  lb (10.0.1.2)  5.103 ms\n 2  *\n 3  m (10.0.4.2)  7.943 ms\n 4  dst (10.0.7.2)  11.869 ms",
    "hops": [
     {
      "ttl": 1,
@@ -2407,21 +2407,21 @@
    "algorithm": "paris"
   },
   "anonymous/dublin-multi": {
-   "text": "dublin-traceroute/multipath to 10.0.7.2\n 1  lb (10.0.1.2)  0.433 ms  114.998 ms  242.326 ms  357.943 ms  474.096 ms  596.039 ms  716.997 ms  834.618 ms  955.017 ms  1069.353 ms  *  *  *  1158.875 ms  1157.981 ms  *  *  *  *  *\n 2  *  b (10.0.3.2)  118.779 ms  *  *  477.928 ms  599.792 ms  *  838.530 ms  *  *  *  *  *  *  *  *  *  *  *  *\n 3  m (10.0.4.2)  2.869 ms  c (10.0.5.2)  122.506 ms  m (10.0.4.2)  244.595 ms  360.258 ms  c (10.0.5.2)  481.807 ms  603.621 ms  m (10.0.4.2)  719.436 ms  c (10.0.5.2)  842.230 ms  m (10.0.4.2)  957.286 ms  1071.793 ms  c (10.0.5.2)  1160.119 ms  1160.311 ms  *  m (10.0.4.2)  1156.441 ms  1156.531 ms  c (10.0.5.2)  1157.715 ms  m (10.0.4.2)  1156.936 ms  1157.359 ms\n 4  dst (10.0.7.2)  6.570 ms  m (10.0.4.2)  126.279 ms  dst (10.0.7.2)  248.228 ms  364.068 ms  m (10.0.4.2)  485.765 ms  607.327 ms  dst (10.0.7.2)  723.415 ms  m (10.0.4.2)  846.140 ms  dst (10.0.7.2)  961.134 ms  1075.575 ms  *  *  m (10.0.4.2)  1160.521 ms  *  *  *  *  *\n 5  dst (10.0.7.2)  130.118 ms  489.651 ms  611.184 ms  849.930 ms  *\n    link m -> dst\n    link lb -> b\n    link b -> c\n    link c -> m\n  ! diamond: 2 interfaces at hop 3: m, c\n  ! diamond: 2 interfaces at hop 4: dst, m",
+   "text": "dublin-traceroute/multipath to 10.0.7.2\n 1  lb (10.0.1.2)  0.479 ms  120.596 ms  243.135 ms  366.484 ms  491.880 ms  611.303 ms  729.711 ms  855.162 ms  974.921 ms  1099.730 ms  *  *  *  *  *  *  1154.676 ms  *  *  *\n 2  *  *  *  b (10.0.3.2)  370.333 ms  *  *  733.748 ms  *  978.878 ms  1103.612 ms  1154.565 ms  *  *  *  1154.948 ms  1154.626 ms  *  *  *\n 3  m (10.0.4.2)  3.192 ms  123.138 ms  246.102 ms  c (10.0.5.2)  374.303 ms  m (10.0.4.2)  494.489 ms  613.840 ms  c (10.0.5.2)  737.772 ms  m (10.0.4.2)  857.709 ms  c (10.0.5.2)  982.781 ms  1107.638 ms  *  m (10.0.4.2)  1153.057 ms  1154.952 ms  c (10.0.5.2)  1154.254 ms  *  *  *  *\n 4  dst (10.0.7.2)  6.973 ms  126.985 ms  250.165 ms  m (10.0.4.2)  378.256 ms  dst (10.0.7.2)  498.370 ms  617.711 ms  m (10.0.4.2)  741.849 ms  dst (10.0.7.2)  861.443 ms  m (10.0.4.2)  986.557 ms  1111.623 ms  *  *  *  1155.036 ms  1154.326 ms\n 5  dst (10.0.7.2)  382.151 ms  745.829 ms  990.500 ms  1115.500 ms  *  *\n    link m -> dst\n    link lb -> b\n    link b -> c\n    link c -> m\n  ! diamond: 2 interfaces at hop 3: m, c\n  ! diamond: 2 interfaces at hop 4: dst, m",
    "hops": [
     {
      "ttl": 1,
      "nodes": [
       "lb"
      ],
-     "stars": 8
+     "stars": 9
     },
     {
      "ttl": 2,
      "nodes": [
       "b"
      ],
-     "stars": 16
+     "stars": 12
     },
     {
      "ttl": 3,
@@ -2429,7 +2429,7 @@
       "m",
       "c"
      ],
-     "stars": 1
+     "stars": 5
     },
     {
      "ttl": 4,
@@ -2437,14 +2437,14 @@
       "dst",
       "m"
      ],
-     "stars": 7
+     "stars": 3
     },
     {
      "ttl": 5,
      "nodes": [
       "dst"
      ],
-     "stars": 1
+     "stars": 2
     }
    ],
    "true_links": [
@@ -2476,12 +2476,12 @@
    "loops": 0,
    "diamonds": 2,
    "probes": 640,
-   "seconds": 2.66,
+   "seconds": 2.65,
    "tool": "dublin-traceroute",
    "algorithm": "multipath"
   },
   "anonymous/yarrp-udp": {
-   "text": "yarrp/udp to 10.0.7.2\n 1  lb (10.0.1.2)  0.011 ms\n 2  *\n 3  m (10.0.4.2)  0.277 ms\n 4  dst (10.0.7.2)  0.016 ms",
+   "text": "yarrp/udp to 10.0.7.2\n 1  lb (10.0.1.2)  0.088 ms\n 2  *\n 3  m (10.0.4.2)  0.055 ms\n 4  dst (10.0.7.2)  0.015 ms",
    "hops": [
     {
      "ttl": 1,
@@ -2525,12 +2525,12 @@
    "loops": 0,
    "diamonds": 0,
    "probes": 32.0,
-   "seconds": 2.22,
+   "seconds": 2.21,
    "tool": "yarrp",
    "algorithm": "udp"
   },
   "anonymous/yarrp-icmp": {
-   "text": "yarrp/icmp to 10.0.7.2\n 1  lb (10.0.1.2)  0.007 ms\n 2  b (10.0.3.2)  0.068 ms\n 3  c (10.0.5.2)  0.267 ms\n 4  m (10.0.4.2)  0.112 ms",
+   "text": "yarrp/icmp to 10.0.7.2\n 1  lb (10.0.1.2)  0.058 ms\n 2  *\n 3  m (10.0.4.2)  0.133 ms",
    "hops": [
     {
      "ttl": 1,
@@ -2541,56 +2541,32 @@
     },
     {
      "ttl": 2,
-     "nodes": [
-      "b"
-     ],
-     "stars": 0
+     "nodes": [],
+     "stars": 1
     },
     {
      "ttl": 3,
-     "nodes": [
-      "c"
-     ],
-     "stars": 0
-    },
-    {
-     "ttl": 4,
      "nodes": [
       "m"
      ],
      "stars": 0
     }
    ],
-   "true_links": [
-    [
-     "b",
-     "c"
-    ],
-    [
-     "c",
-     "m"
-    ],
-    [
-     "lb",
-     "b"
-    ]
-   ],
+   "true_links": [],
    "false_links": [],
    "nodes_seen": [
-    "b",
-    "c",
     "lb",
     "m"
    ],
    "loops": 0,
    "diamonds": 0,
    "probes": 32.0,
-   "seconds": 2.22,
+   "seconds": 2.23,
    "tool": "yarrp",
    "algorithm": "icmp"
   },
   "nat/traceroute": {
-   "text": "traceroute/classic to 10.0.7.2\n 1  gw (10.0.1.2)  0.063 ms\n 2  lb (10.0.2.2)  0.040 ms\n 3  a (10.0.3.2)  0.028 ms\n 4  m (10.0.5.2)  0.025 ms\n 5  dst (10.0.7.2)  0.024 ms",
+   "text": "traceroute/classic to 10.0.7.2\n 1  gw (10.0.1.2)  0.085 ms\n 2  lb (10.0.2.2)  0.038 ms\n 3  b (10.0.4.2)  0.034 ms\n 4  m (10.0.5.2)  0.047 ms\n 5  dst (10.0.7.2)  0.027 ms",
    "hops": [
     {
      "ttl": 1,
@@ -2609,7 +2585,7 @@
     {
      "ttl": 3,
      "nodes": [
-      "a"
+      "b"
      ],
      "stars": 0
     },
@@ -2630,7 +2606,7 @@
    ],
    "true_links": [
     [
-     "a",
+     "b",
      "m"
     ],
     [
@@ -2639,7 +2615,7 @@
     ],
     [
      "lb",
-     "a"
+     "b"
     ],
     [
      "m",
@@ -2648,7 +2624,7 @@
    ],
    "false_links": [],
    "nodes_seen": [
-    "a",
+    "b",
     "dst",
     "gw",
     "lb",
@@ -2662,7 +2638,7 @@
    "algorithm": "classic"
   },
   "nat/paris-traceroute": {
-   "text": "paris-traceroute/paris to 10.0.7.2\n 1  gw (10.0.1.2)  0.008 ms\n 2  lb (10.0.2.2)  0.002 ms\n 3  a (10.0.3.2)  0.002 ms\n 4  m (10.0.5.2)  0.002 ms\n 5  dst (10.0.7.2)  0.002 ms",
+   "text": "paris-traceroute/paris to 10.0.7.2\n 1  gw (10.0.1.2)  0.008 ms\n 2  lb (10.0.2.2)  0.003 ms\n 3  a (10.0.3.2)  0.002 ms\n 4  m (10.0.5.2)  0.002 ms\n 5  dst (10.0.7.2)  0.002 ms",
    "hops": [
     {
      "ttl": 1,
@@ -2734,6 +2710,631 @@
    "algorithm": "paris"
   },
   "nat/paris-traceroute-mda": {
+   "text": "paris-traceroute/mda to 10.0.7.2\n 1  gw (10.0.1.2)\n 2  lb (10.0.2.2)\n 3  b (10.0.4.2)  a (10.0.3.2)\n 4  m (10.0.5.2)\n 5  dst (10.0.7.2)\n    link gw -> lb\n    link lb -> a\n    link lb -> b\n    link a -> m\n    link m -> dst\n    link b -> m\n  ! diamond: 2 interfaces at hop 3: b, a",
+   "hops": [
+    {
+     "ttl": 1,
+     "nodes": [
+      "gw"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 2,
+     "nodes": [
+      "lb"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 3,
+     "nodes": [
+      "b",
+      "a"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 4,
+     "nodes": [
+      "m"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 5,
+     "nodes": [
+      "dst"
+     ],
+     "stars": 0
+    }
+   ],
+   "true_links": [
+    [
+     "a",
+     "m"
+    ],
+    [
+     "b",
+     "m"
+    ],
+    [
+     "gw",
+     "lb"
+    ],
+    [
+     "lb",
+     "a"
+    ],
+    [
+     "lb",
+     "b"
+    ],
+    [
+     "m",
+     "dst"
+    ]
+   ],
+   "false_links": [],
+   "nodes_seen": [
+    "a",
+    "b",
+    "dst",
+    "gw",
+    "lb",
+    "m"
+   ],
+   "loops": 0,
+   "diamonds": 1,
+   "probes": 65,
+   "seconds": 0.02,
+   "tool": "paris-traceroute",
+   "algorithm": "mda"
+  },
+  "nat/dublin": {
+   "text": "dublin-traceroute/paris to 10.0.7.2\n 1  gw (10.0.1.2)  5.083 ms\n 2  lb (10.0.2.2)  9.118 ms\n 3  a (10.0.3.2)  13.055 ms\n 4  m (10.0.5.2)  16.906 ms\n 5  dst (10.0.7.2)  20.891 ms",
+   "hops": [
+    {
+     "ttl": 1,
+     "nodes": [
+      "gw"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 2,
+     "nodes": [
+      "lb"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 3,
+     "nodes": [
+      "a"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 4,
+     "nodes": [
+      "m"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 5,
+     "nodes": [
+      "dst"
+     ],
+     "stars": 0
+    }
+   ],
+   "true_links": [
+    [
+     "a",
+     "m"
+    ],
+    [
+     "gw",
+     "lb"
+    ],
+    [
+     "lb",
+     "a"
+    ],
+    [
+     "m",
+     "dst"
+    ]
+   ],
+   "false_links": [],
+   "nodes_seen": [
+    "a",
+    "dst",
+    "gw",
+    "lb",
+    "m"
+   ],
+   "loops": 0,
+   "diamonds": 0,
+   "probes": 32,
+   "seconds": 2.04,
+   "tool": "dublin-traceroute",
+   "algorithm": "paris"
+  },
+  "nat/dublin-multi": {
+   "text": "dublin-traceroute/multipath to 10.0.7.2\n 1  gw (10.0.1.2)  0.689 ms  125.574 ms  250.365 ms  374.997 ms  499.752 ms  624.088 ms  751.425 ms  881.448 ms  1011.230 ms  1140.968 ms  1153.999 ms  1154.009 ms  *  *  *  *  *  *  *  *\n 2  lb (10.0.2.2)  4.653 ms  129.546 ms  254.330 ms  378.946 ms  503.701 ms  628.041 ms  755.590 ms  885.469 ms  1015.286 ms  1145.020 ms  *  *  *  *  *  *  *  *  1149.853 ms  1148.563 ms\n 3  a (10.0.3.2)  8.674 ms  133.361 ms  258.188 ms  b (10.0.4.2)  382.765 ms  507.621 ms  a (10.0.3.2)  631.877 ms  b (10.0.4.2)  759.618 ms  a (10.0.3.2)  889.529 ms  1019.315 ms  b (10.0.4.2)  1149.044 ms  *  a (10.0.3.2)  1152.958 ms  *  *  b (10.0.4.2)  1150.697 ms  1149.599 ms  *  *\n 4  m (10.0.5.2)  12.679 ms  137.280 ms  262.099 ms  386.637 ms  511.436 ms  635.698 ms  763.638 ms  893.624 ms  1023.418 ms  1153.079 ms  1153.168 ms  *  1151.585 ms  1151.137 ms  *  *\n 5  dst (10.0.7.2)  16.566 ms  141.206 ms  266.085 ms  390.645 ms  515.363 ms  639.640 ms  767.704 ms  897.690 ms  1027.503 ms  *  *  *  *\n    link gw -> lb\n    link lb -> a\n    link a -> m\n    link m -> dst\n    link lb -> b\n    link b -> m\n  ! diamond: 2 interfaces at hop 3: a, b",
+   "hops": [
+    {
+     "ttl": 1,
+     "nodes": [
+      "gw"
+     ],
+     "stars": 8
+    },
+    {
+     "ttl": 2,
+     "nodes": [
+      "lb"
+     ],
+     "stars": 8
+    },
+    {
+     "ttl": 3,
+     "nodes": [
+      "a",
+      "b"
+     ],
+     "stars": 5
+    },
+    {
+     "ttl": 4,
+     "nodes": [
+      "m"
+     ],
+     "stars": 3
+    },
+    {
+     "ttl": 5,
+     "nodes": [
+      "dst"
+     ],
+     "stars": 4
+    }
+   ],
+   "true_links": [
+    [
+     "a",
+     "m"
+    ],
+    [
+     "b",
+     "m"
+    ],
+    [
+     "gw",
+     "lb"
+    ],
+    [
+     "lb",
+     "a"
+    ],
+    [
+     "lb",
+     "b"
+    ],
+    [
+     "m",
+     "dst"
+    ]
+   ],
+   "false_links": [],
+   "nodes_seen": [
+    "a",
+    "b",
+    "dst",
+    "gw",
+    "lb",
+    "m"
+   ],
+   "loops": 0,
+   "diamonds": 1,
+   "probes": 640,
+   "seconds": 2.65,
+   "tool": "dublin-traceroute",
+   "algorithm": "multipath"
+  },
+  "nat/yarrp-udp": {
+   "text": "yarrp/udp to 10.0.7.2\n 1  gw (10.0.1.2)  0.012 ms\n 2  lb (10.0.2.2)  0.013 ms\n 3  b (10.0.4.2)  0.012 ms\n 4  m (10.0.5.2)  0.013 ms\n 5  dst (10.0.7.2)  0.011 ms",
+   "hops": [
+    {
+     "ttl": 1,
+     "nodes": [
+      "gw"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 2,
+     "nodes": [
+      "lb"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 3,
+     "nodes": [
+      "b"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 4,
+     "nodes": [
+      "m"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 5,
+     "nodes": [
+      "dst"
+     ],
+     "stars": 0
+    }
+   ],
+   "true_links": [
+    [
+     "b",
+     "m"
+    ],
+    [
+     "gw",
+     "lb"
+    ],
+    [
+     "lb",
+     "b"
+    ],
+    [
+     "m",
+     "dst"
+    ]
+   ],
+   "false_links": [],
+   "nodes_seen": [
+    "b",
+    "dst",
+    "gw",
+    "lb",
+    "m"
+   ],
+   "loops": 0,
+   "diamonds": 0,
+   "probes": 32.0,
+   "seconds": 2.21,
+   "tool": "yarrp",
+   "algorithm": "udp"
+  },
+  "nat/paris-traceroute-tcp": {
+   "text": "paris-traceroute-tcp/paris to 10.0.7.2\n 1  gw (10.0.1.2)  0.018 ms\n 2  *\n 3  *\n 4  *",
+   "hops": [
+    {
+     "ttl": 1,
+     "nodes": [
+      "gw"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 2,
+     "nodes": [],
+     "stars": 1
+    },
+    {
+     "ttl": 3,
+     "nodes": [],
+     "stars": 1
+    },
+    {
+     "ttl": 4,
+     "nodes": [],
+     "stars": 1
+    }
+   ],
+   "true_links": [],
+   "false_links": [],
+   "nodes_seen": [
+    "gw"
+   ],
+   "loops": 0,
+   "diamonds": 0,
+   "probes": 4,
+   "seconds": 3.0,
+   "tool": "paris-traceroute-tcp",
+   "algorithm": "paris"
+  },
+  "nat/paris-traceroute-icmp": {
+   "text": "paris-traceroute-icmp/paris to 10.0.7.2\n 1  gw (10.0.1.2)  0.018 ms\n 2  lb (10.0.2.2)  0.007 ms\n 3  a (10.0.3.2)  0.007 ms\n 4  m (10.0.5.2)  0.006 ms\n 5  *\n 6  *\n 7  *",
+   "hops": [
+    {
+     "ttl": 1,
+     "nodes": [
+      "gw"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 2,
+     "nodes": [
+      "lb"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 3,
+     "nodes": [
+      "a"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 4,
+     "nodes": [
+      "m"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 5,
+     "nodes": [],
+     "stars": 1
+    },
+    {
+     "ttl": 6,
+     "nodes": [],
+     "stars": 1
+    },
+    {
+     "ttl": 7,
+     "nodes": [],
+     "stars": 1
+    }
+   ],
+   "true_links": [
+    [
+     "a",
+     "m"
+    ],
+    [
+     "gw",
+     "lb"
+    ],
+    [
+     "lb",
+     "a"
+    ]
+   ],
+   "false_links": [],
+   "nodes_seen": [
+    "a",
+    "gw",
+    "lb",
+    "m"
+   ],
+   "loops": 0,
+   "diamonds": 0,
+   "probes": 7,
+   "seconds": 3.0,
+   "tool": "paris-traceroute-icmp",
+   "algorithm": "paris"
+  },
+  "nat/yarrp-tcp": {
+   "text": "yarrp/tcp_ack to 10.0.7.2\n 1  gw (10.0.1.2)  0.106 ms\n 2  lb (10.0.2.2)  0.095 ms\n 3  b (10.0.4.2)  0.139 ms\n 4  m (10.0.5.2)  0.057 ms",
+   "hops": [
+    {
+     "ttl": 1,
+     "nodes": [
+      "gw"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 2,
+     "nodes": [
+      "lb"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 3,
+     "nodes": [
+      "b"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 4,
+     "nodes": [
+      "m"
+     ],
+     "stars": 0
+    }
+   ],
+   "true_links": [
+    [
+     "b",
+     "m"
+    ],
+    [
+     "gw",
+     "lb"
+    ],
+    [
+     "lb",
+     "b"
+    ]
+   ],
+   "false_links": [],
+   "nodes_seen": [
+    "b",
+    "gw",
+    "lb",
+    "m"
+   ],
+   "loops": 0,
+   "diamonds": 0,
+   "probes": 32.0,
+   "seconds": 2.22,
+   "tool": "yarrp",
+   "algorithm": "tcp_ack"
+  },
+  "nat-control/traceroute": {
+   "text": "traceroute/classic to 10.0.7.2\n 1  gw (10.0.1.2)  0.057 ms\n 2  lb (10.0.2.2)  0.031 ms\n 3  a (10.0.3.2)  0.022 ms\n 4  m (10.0.5.2)  0.026 ms\n 5  dst (10.0.7.2)  0.032 ms",
+   "hops": [
+    {
+     "ttl": 1,
+     "nodes": [
+      "gw"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 2,
+     "nodes": [
+      "lb"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 3,
+     "nodes": [
+      "a"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 4,
+     "nodes": [
+      "m"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 5,
+     "nodes": [
+      "dst"
+     ],
+     "stars": 0
+    }
+   ],
+   "true_links": [
+    [
+     "a",
+     "m"
+    ],
+    [
+     "gw",
+     "lb"
+    ],
+    [
+     "lb",
+     "a"
+    ],
+    [
+     "m",
+     "dst"
+    ]
+   ],
+   "false_links": [],
+   "nodes_seen": [
+    "a",
+    "dst",
+    "gw",
+    "lb",
+    "m"
+   ],
+   "loops": 0,
+   "diamonds": 0,
+   "probes": 5,
+   "seconds": 0.0,
+   "tool": "traceroute",
+   "algorithm": "classic"
+  },
+  "nat-control/paris-traceroute": {
+   "text": "paris-traceroute/paris to 10.0.7.2\n 1  gw (10.0.1.2)  0.008 ms\n 2  lb (10.0.2.2)  0.002 ms\n 3  b (10.0.4.2)  0.002 ms\n 4  m (10.0.5.2)  0.002 ms\n 5  dst (10.0.7.2)  0.002 ms",
+   "hops": [
+    {
+     "ttl": 1,
+     "nodes": [
+      "gw"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 2,
+     "nodes": [
+      "lb"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 3,
+     "nodes": [
+      "b"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 4,
+     "nodes": [
+      "m"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 5,
+     "nodes": [
+      "dst"
+     ],
+     "stars": 0
+    }
+   ],
+   "true_links": [
+    [
+     "b",
+     "m"
+    ],
+    [
+     "gw",
+     "lb"
+    ],
+    [
+     "lb",
+     "b"
+    ],
+    [
+     "m",
+     "dst"
+    ]
+   ],
+   "false_links": [],
+   "nodes_seen": [
+    "b",
+    "dst",
+    "gw",
+    "lb",
+    "m"
+   ],
+   "loops": 0,
+   "diamonds": 0,
+   "probes": 5,
+   "seconds": 0.0,
+   "tool": "paris-traceroute",
+   "algorithm": "paris"
+  },
+  "nat-control/paris-traceroute-mda": {
    "text": "paris-traceroute/mda to 10.0.7.2\n 1  gw (10.0.1.2)\n 2  lb (10.0.2.2)\n 3  a (10.0.3.2)  b (10.0.4.2)\n 4  m (10.0.5.2)\n 5  dst (10.0.7.2)\n    link gw -> lb\n    link lb -> b\n    link lb -> a\n    link b -> m\n    link m -> dst\n    link a -> m\n  ! diamond: 2 interfaces at hop 3: a, b",
    "hops": [
     {
@@ -2810,638 +3411,13 @@
    ],
    "loops": 0,
    "diamonds": 1,
-   "probes": 64,
-   "seconds": 0.02,
-   "tool": "paris-traceroute",
-   "algorithm": "mda"
-  },
-  "nat/dublin": {
-   "text": "dublin-traceroute/paris to 10.0.7.2\n 1  gw (10.0.1.2)  0.492 ms\n 2  lb (10.0.2.2)  4.503 ms\n 3  a (10.0.3.2)  8.506 ms\n 4  m (10.0.5.2)  12.411 ms\n 5  dst (10.0.7.2)  16.178 ms",
-   "hops": [
-    {
-     "ttl": 1,
-     "nodes": [
-      "gw"
-     ],
-     "stars": 0
-    },
-    {
-     "ttl": 2,
-     "nodes": [
-      "lb"
-     ],
-     "stars": 0
-    },
-    {
-     "ttl": 3,
-     "nodes": [
-      "a"
-     ],
-     "stars": 0
-    },
-    {
-     "ttl": 4,
-     "nodes": [
-      "m"
-     ],
-     "stars": 0
-    },
-    {
-     "ttl": 5,
-     "nodes": [
-      "dst"
-     ],
-     "stars": 0
-    }
-   ],
-   "true_links": [
-    [
-     "a",
-     "m"
-    ],
-    [
-     "gw",
-     "lb"
-    ],
-    [
-     "lb",
-     "a"
-    ],
-    [
-     "m",
-     "dst"
-    ]
-   ],
-   "false_links": [],
-   "nodes_seen": [
-    "a",
-    "dst",
-    "gw",
-    "lb",
-    "m"
-   ],
-   "loops": 0,
-   "diamonds": 0,
-   "probes": 32,
-   "seconds": 2.04,
-   "tool": "dublin-traceroute",
-   "algorithm": "paris"
-  },
-  "nat/dublin-multi": {
-   "text": "dublin-traceroute/multipath to 10.0.7.2\n 1  gw (10.0.1.2)  0.437 ms  124.227 ms  241.774 ms  359.676 ms  478.030 ms  596.586 ms  714.919 ms  835.574 ms  963.592 ms  1092.757 ms  *  1151.094 ms  1150.789 ms  1151.935 ms  1152.508 ms  1151.790 ms  *  1152.151 ms  1152.058 ms  *\n 2  lb (10.0.2.2)  4.312 ms  127.986 ms  245.440 ms  363.360 ms  481.718 ms  600.347 ms  718.798 ms  839.485 ms  967.557 ms  1096.720 ms  *  *  *  *  *  *  1151.743 ms  *  *  *\n 3  a (10.0.3.2)  8.338 ms  b (10.0.4.2)  131.603 ms  a (10.0.3.2)  248.976 ms  b (10.0.4.2)  367.101 ms  a (10.0.3.2)  485.267 ms  604.052 ms  722.490 ms  b (10.0.4.2)  843.352 ms  971.553 ms  a (10.0.3.2)  1100.616 ms  *  *  *  *  *  *\n 4  m (10.0.5.2)  12.356 ms  135.106 ms  252.664 ms  370.718 ms  488.884 ms  607.798 ms  726.330 ms  847.225 ms  975.449 ms  1104.548 ms  1149.882 ms  1151.547 ms  1152.655 ms  1152.869 ms  1152.754 ms\n 5  dst (10.0.7.2)  16.184 ms  138.855 ms  256.165 ms  374.470 ms  492.512 ms  611.567 ms  729.869 ms  851.107 ms  979.520 ms  1108.590 ms  *  *  *  *  *\n    link gw -> lb\n    link lb -> a\n    link a -> m\n    link m -> dst\n    link lb -> b\n    link b -> m\n  ! diamond: 2 interfaces at hop 3: a, b",
-   "hops": [
-    {
-     "ttl": 1,
-     "nodes": [
-      "gw"
-     ],
-     "stars": 3
-    },
-    {
-     "ttl": 2,
-     "nodes": [
-      "lb"
-     ],
-     "stars": 9
-    },
-    {
-     "ttl": 3,
-     "nodes": [
-      "a",
-      "b"
-     ],
-     "stars": 6
-    },
-    {
-     "ttl": 4,
-     "nodes": [
-      "m"
-     ],
-     "stars": 0
-    },
-    {
-     "ttl": 5,
-     "nodes": [
-      "dst"
-     ],
-     "stars": 5
-    }
-   ],
-   "true_links": [
-    [
-     "a",
-     "m"
-    ],
-    [
-     "b",
-     "m"
-    ],
-    [
-     "gw",
-     "lb"
-    ],
-    [
-     "lb",
-     "a"
-    ],
-    [
-     "lb",
-     "b"
-    ],
-    [
-     "m",
-     "dst"
-    ]
-   ],
-   "false_links": [],
-   "nodes_seen": [
-    "a",
-    "b",
-    "dst",
-    "gw",
-    "lb",
-    "m"
-   ],
-   "loops": 0,
-   "diamonds": 1,
-   "probes": 640,
-   "seconds": 2.65,
-   "tool": "dublin-traceroute",
-   "algorithm": "multipath"
-  },
-  "nat/yarrp-udp": {
-   "text": "yarrp/udp to 10.0.7.2\n 1  gw (10.0.1.2)  0.104 ms\n 2  lb (10.0.2.2)  0.009 ms\n 3  b (10.0.4.2)  0.008 ms\n 4  m (10.0.5.2)  0.009 ms\n 5  dst (10.0.7.2)  0.008 ms",
-   "hops": [
-    {
-     "ttl": 1,
-     "nodes": [
-      "gw"
-     ],
-     "stars": 0
-    },
-    {
-     "ttl": 2,
-     "nodes": [
-      "lb"
-     ],
-     "stars": 0
-    },
-    {
-     "ttl": 3,
-     "nodes": [
-      "b"
-     ],
-     "stars": 0
-    },
-    {
-     "ttl": 4,
-     "nodes": [
-      "m"
-     ],
-     "stars": 0
-    },
-    {
-     "ttl": 5,
-     "nodes": [
-      "dst"
-     ],
-     "stars": 0
-    }
-   ],
-   "true_links": [
-    [
-     "b",
-     "m"
-    ],
-    [
-     "gw",
-     "lb"
-    ],
-    [
-     "lb",
-     "b"
-    ],
-    [
-     "m",
-     "dst"
-    ]
-   ],
-   "false_links": [],
-   "nodes_seen": [
-    "b",
-    "dst",
-    "gw",
-    "lb",
-    "m"
-   ],
-   "loops": 0,
-   "diamonds": 0,
-   "probes": 32.0,
-   "seconds": 2.22,
-   "tool": "yarrp",
-   "algorithm": "udp"
-  },
-  "nat/paris-traceroute-tcp": {
-   "text": "paris-traceroute-tcp/paris to 10.0.7.2\n 1  gw (10.0.1.2)  0.018 ms\n 2  *\n 3  *\n 4  *",
-   "hops": [
-    {
-     "ttl": 1,
-     "nodes": [
-      "gw"
-     ],
-     "stars": 0
-    },
-    {
-     "ttl": 2,
-     "nodes": [],
-     "stars": 1
-    },
-    {
-     "ttl": 3,
-     "nodes": [],
-     "stars": 1
-    },
-    {
-     "ttl": 4,
-     "nodes": [],
-     "stars": 1
-    }
-   ],
-   "true_links": [],
-   "false_links": [],
-   "nodes_seen": [
-    "gw"
-   ],
-   "loops": 0,
-   "diamonds": 0,
-   "probes": 4,
-   "seconds": 3.0,
-   "tool": "paris-traceroute-tcp",
-   "algorithm": "paris"
-  },
-  "nat/paris-traceroute-icmp": {
-   "text": "paris-traceroute-icmp/paris to 10.0.7.2\n 1  gw (10.0.1.2)  0.019 ms\n 2  lb (10.0.2.2)  0.008 ms\n 3  a (10.0.3.2)  0.007 ms\n 4  m (10.0.5.2)  0.007 ms\n 5  *\n 6  *\n 7  *",
-   "hops": [
-    {
-     "ttl": 1,
-     "nodes": [
-      "gw"
-     ],
-     "stars": 0
-    },
-    {
-     "ttl": 2,
-     "nodes": [
-      "lb"
-     ],
-     "stars": 0
-    },
-    {
-     "ttl": 3,
-     "nodes": [
-      "a"
-     ],
-     "stars": 0
-    },
-    {
-     "ttl": 4,
-     "nodes": [
-      "m"
-     ],
-     "stars": 0
-    },
-    {
-     "ttl": 5,
-     "nodes": [],
-     "stars": 1
-    },
-    {
-     "ttl": 6,
-     "nodes": [],
-     "stars": 1
-    },
-    {
-     "ttl": 7,
-     "nodes": [],
-     "stars": 1
-    }
-   ],
-   "true_links": [
-    [
-     "a",
-     "m"
-    ],
-    [
-     "gw",
-     "lb"
-    ],
-    [
-     "lb",
-     "a"
-    ]
-   ],
-   "false_links": [],
-   "nodes_seen": [
-    "a",
-    "gw",
-    "lb",
-    "m"
-   ],
-   "loops": 0,
-   "diamonds": 0,
-   "probes": 7,
-   "seconds": 3.0,
-   "tool": "paris-traceroute-icmp",
-   "algorithm": "paris"
-  },
-  "nat/yarrp-tcp": {
-   "text": "yarrp/tcp_ack to 10.0.7.2\n 1  gw (10.0.1.2)  0.052 ms\n 2  lb (10.0.2.2)  0.098 ms\n 3  a (10.0.3.2)  0.100 ms\n 4  m (10.0.5.2)  0.157 ms",
-   "hops": [
-    {
-     "ttl": 1,
-     "nodes": [
-      "gw"
-     ],
-     "stars": 0
-    },
-    {
-     "ttl": 2,
-     "nodes": [
-      "lb"
-     ],
-     "stars": 0
-    },
-    {
-     "ttl": 3,
-     "nodes": [
-      "a"
-     ],
-     "stars": 0
-    },
-    {
-     "ttl": 4,
-     "nodes": [
-      "m"
-     ],
-     "stars": 0
-    }
-   ],
-   "true_links": [
-    [
-     "a",
-     "m"
-    ],
-    [
-     "gw",
-     "lb"
-    ],
-    [
-     "lb",
-     "a"
-    ]
-   ],
-   "false_links": [],
-   "nodes_seen": [
-    "a",
-    "gw",
-    "lb",
-    "m"
-   ],
-   "loops": 0,
-   "diamonds": 0,
-   "probes": 32.0,
-   "seconds": 2.22,
-   "tool": "yarrp",
-   "algorithm": "tcp_ack"
-  },
-  "nat-control/traceroute": {
-   "text": "traceroute/classic to 10.0.7.2\n 1  gw (10.0.1.2)  0.216 ms\n 2  lb (10.0.2.2)  0.183 ms\n 3  a (10.0.3.2)  0.168 ms\n 4  m (10.0.5.2)  0.152 ms\n 5  dst (10.0.7.2)  0.135 ms",
-   "hops": [
-    {
-     "ttl": 1,
-     "nodes": [
-      "gw"
-     ],
-     "stars": 0
-    },
-    {
-     "ttl": 2,
-     "nodes": [
-      "lb"
-     ],
-     "stars": 0
-    },
-    {
-     "ttl": 3,
-     "nodes": [
-      "a"
-     ],
-     "stars": 0
-    },
-    {
-     "ttl": 4,
-     "nodes": [
-      "m"
-     ],
-     "stars": 0
-    },
-    {
-     "ttl": 5,
-     "nodes": [
-      "dst"
-     ],
-     "stars": 0
-    }
-   ],
-   "true_links": [
-    [
-     "a",
-     "m"
-    ],
-    [
-     "gw",
-     "lb"
-    ],
-    [
-     "lb",
-     "a"
-    ],
-    [
-     "m",
-     "dst"
-    ]
-   ],
-   "false_links": [],
-   "nodes_seen": [
-    "a",
-    "dst",
-    "gw",
-    "lb",
-    "m"
-   ],
-   "loops": 0,
-   "diamonds": 0,
-   "probes": 5,
-   "seconds": 0.0,
-   "tool": "traceroute",
-   "algorithm": "classic"
-  },
-  "nat-control/paris-traceroute": {
-   "text": "paris-traceroute/paris to 10.0.7.2\n 1  gw (10.0.1.2)  0.008 ms\n 2  lb (10.0.2.2)  0.003 ms\n 3  b (10.0.4.2)  0.002 ms\n 4  m (10.0.5.2)  0.002 ms\n 5  dst (10.0.7.2)  0.002 ms",
-   "hops": [
-    {
-     "ttl": 1,
-     "nodes": [
-      "gw"
-     ],
-     "stars": 0
-    },
-    {
-     "ttl": 2,
-     "nodes": [
-      "lb"
-     ],
-     "stars": 0
-    },
-    {
-     "ttl": 3,
-     "nodes": [
-      "b"
-     ],
-     "stars": 0
-    },
-    {
-     "ttl": 4,
-     "nodes": [
-      "m"
-     ],
-     "stars": 0
-    },
-    {
-     "ttl": 5,
-     "nodes": [
-      "dst"
-     ],
-     "stars": 0
-    }
-   ],
-   "true_links": [
-    [
-     "b",
-     "m"
-    ],
-    [
-     "gw",
-     "lb"
-    ],
-    [
-     "lb",
-     "b"
-    ],
-    [
-     "m",
-     "dst"
-    ]
-   ],
-   "false_links": [],
-   "nodes_seen": [
-    "b",
-    "dst",
-    "gw",
-    "lb",
-    "m"
-   ],
-   "loops": 0,
-   "diamonds": 0,
-   "probes": 5,
-   "seconds": 0.0,
-   "tool": "paris-traceroute",
-   "algorithm": "paris"
-  },
-  "nat-control/paris-traceroute-mda": {
-   "text": "paris-traceroute/mda to 10.0.7.2\n 1  gw (10.0.1.2)\n 2  lb (10.0.2.2)\n 3  b (10.0.4.2)  a (10.0.3.2)\n 4  m (10.0.5.2)\n 5  dst (10.0.7.2)\n    link gw -> lb\n    link lb -> b\n    link lb -> a\n    link b -> m\n    link m -> dst\n    link a -> m\n  ! diamond: 2 interfaces at hop 3: b, a",
-   "hops": [
-    {
-     "ttl": 1,
-     "nodes": [
-      "gw"
-     ],
-     "stars": 0
-    },
-    {
-     "ttl": 2,
-     "nodes": [
-      "lb"
-     ],
-     "stars": 0
-    },
-    {
-     "ttl": 3,
-     "nodes": [
-      "b",
-      "a"
-     ],
-     "stars": 0
-    },
-    {
-     "ttl": 4,
-     "nodes": [
-      "m"
-     ],
-     "stars": 0
-    },
-    {
-     "ttl": 5,
-     "nodes": [
-      "dst"
-     ],
-     "stars": 0
-    }
-   ],
-   "true_links": [
-    [
-     "a",
-     "m"
-    ],
-    [
-     "b",
-     "m"
-    ],
-    [
-     "gw",
-     "lb"
-    ],
-    [
-     "lb",
-     "a"
-    ],
-    [
-     "lb",
-     "b"
-    ],
-    [
-     "m",
-     "dst"
-    ]
-   ],
-   "false_links": [],
-   "nodes_seen": [
-    "a",
-    "b",
-    "dst",
-    "gw",
-    "lb",
-    "m"
-   ],
-   "loops": 0,
-   "diamonds": 1,
-   "probes": 68,
+   "probes": 66,
    "seconds": 0.01,
    "tool": "paris-traceroute",
    "algorithm": "mda"
   },
   "nat-control/dublin": {
-   "text": "dublin-traceroute/paris to 10.0.7.2\n 1  gw (10.0.1.2)  0.499 ms\n 2  lb (10.0.2.2)  4.297 ms\n 3  a (10.0.3.2)  8.108 ms\n 4  m (10.0.5.2)  12.083 ms\n 5  dst (10.0.7.2)  16.030 ms",
+   "text": "dublin-traceroute/paris to 10.0.7.2\n 1  gw (10.0.1.2)  0.666 ms\n 2  lb (10.0.2.2)  4.521 ms\n 3  a (10.0.3.2)  8.452 ms\n 4  m (10.0.5.2)  12.456 ms\n 5  dst (10.0.7.2)  16.463 ms",
    "hops": [
     {
      "ttl": 1,
@@ -3513,14 +3489,14 @@
    "algorithm": "paris"
   },
   "nat-control/dublin-multi": {
-   "text": "dublin-traceroute/multipath to 10.0.7.2\n 1  gw (10.0.1.2)  0.358 ms  121.952 ms  241.304 ms  362.482 ms  482.883 ms  603.338 ms  733.186 ms  864.112 ms  992.332 ms  1120.800 ms  1160.365 ms  *  1160.135 ms  1160.032 ms  *  *  *  *  1157.931 ms  *\n 2  lb (10.0.2.2)  4.079 ms  125.755 ms  245.043 ms  366.187 ms  486.572 ms  607.332 ms  737.312 ms  868.042 ms  996.433 ms  1124.832 ms  *  *  *  *  1160.822 ms  *  *  *  *  1158.059 ms\n 3  a (10.0.3.2)  7.983 ms  b (10.0.4.2)  129.321 ms  a (10.0.3.2)  248.853 ms  369.999 ms  b (10.0.4.2)  490.425 ms  611.191 ms  a (10.0.3.2)  741.466 ms  b (10.0.4.2)  871.941 ms  a (10.0.3.2)  1000.478 ms  1128.879 ms  *  *  *  *  1158.828 ms  1159.756 ms  *  *  *\n 4  m (10.0.5.2)  11.864 ms  133.081 ms  252.640 ms  373.738 ms  494.056 ms  615.193 ms  745.552 ms  876.014 ms  1004.553 ms  1132.794 ms  1159.739 ms  1160.830 ms  1160.824 ms  *  *  1158.848 ms  1158.942 ms\n 5  dst (10.0.7.2)  15.518 ms  136.737 ms  256.509 ms  377.585 ms  497.955 ms  619.313 ms  749.494 ms  879.999 ms  1008.466 ms  1136.813 ms  *  *  *  *  *\n    link gw -> lb\n    link lb -> a\n    link a -> m\n    link m -> dst\n    link lb -> b\n    link b -> m\n  ! diamond: 2 interfaces at hop 3: a, b",
+   "text": "dublin-traceroute/multipath to 10.0.7.2\n 1  gw (10.0.1.2)  5.021 ms  124.928 ms  250.924 ms  380.199 ms  510.202 ms  639.984 ms  769.523 ms  899.390 ms  1029.475 ms  1152.669 ms  *  *  *  *  *  *  1145.805 ms  *  *  *\n 2  lb (10.0.2.2)  8.774 ms  128.828 ms  254.801 ms  384.295 ms  514.245 ms  644.044 ms  773.603 ms  903.460 ms  1033.522 ms  *  *  *  *  *  *  *  *  1144.462 ms  1143.877 ms  1143.087 ms\n 3  a (10.0.3.2)  12.475 ms  132.846 ms  258.679 ms  b (10.0.4.2)  388.302 ms  a (10.0.3.2)  518.271 ms  648.081 ms  b (10.0.4.2)  777.650 ms  a (10.0.3.2)  907.530 ms  b (10.0.4.2)  1037.621 ms  *  *  *  *  1147.564 ms  *  *  *  *\n 4  m (10.0.5.2)  16.103 ms  136.724 ms  262.736 ms  392.386 ms  522.354 ms  652.003 ms  781.722 ms  911.563 ms  1041.727 ms  1152.286 ms  1150.703 ms  1149.834 ms  1148.847 ms  *  1147.033 ms\n 5  dst (10.0.7.2)  19.854 ms  140.585 ms  266.771 ms  396.510 ms  526.415 ms  655.962 ms  785.781 ms  915.654 ms  1045.825 ms  *  *  *  *  *\n    link gw -> lb\n    link lb -> a\n    link a -> m\n    link m -> dst\n    link lb -> b\n    link b -> m\n  ! diamond: 2 interfaces at hop 3: a, b",
    "hops": [
     {
      "ttl": 1,
      "nodes": [
       "gw"
      ],
-     "stars": 6
+     "stars": 9
     },
     {
      "ttl": 2,
@@ -3535,14 +3511,14 @@
       "a",
       "b"
      ],
-     "stars": 7
+     "stars": 8
     },
     {
      "ttl": 4,
      "nodes": [
       "m"
      ],
-     "stars": 2
+     "stars": 1
     },
     {
      "ttl": 5,
@@ -3595,7 +3571,7 @@
    "algorithm": "multipath"
   },
   "nat-control/yarrp-udp": {
-   "text": "yarrp/udp to 10.0.7.2\n 1  gw (10.0.1.2)  0.098 ms\n 2  lb (10.0.2.2)  0.017 ms\n 3  a (10.0.3.2)  0.208 ms\n 4  m (10.0.5.2)  0.116 ms\n 5  dst (10.0.7.2)  0.114 ms",
+   "text": "yarrp/udp to 10.0.7.2\n 1  gw (10.0.1.2)  0.014 ms\n 2  lb (10.0.2.2)  0.067 ms\n 3  a (10.0.3.2)  0.029 ms\n 4  m (10.0.5.2)  0.080 ms\n 5  dst (10.0.7.2)  0.080 ms",
    "hops": [
     {
      "ttl": 1,
@@ -3667,7 +3643,7 @@
    "algorithm": "udp"
   },
   "nat-control/paris-traceroute-tcp": {
-   "text": "paris-traceroute-tcp/paris to 10.0.7.2\n 1  gw (10.0.1.2)  0.008 ms\n 2  lb (10.0.2.2)  0.003 ms\n 3  a (10.0.3.2)  0.002 ms\n 4  m (10.0.5.2)  0.002 ms\n 5  *\n 6  *\n 7  *",
+   "text": "paris-traceroute-tcp/paris to 10.0.7.2\n 1  gw (10.0.1.2)  0.011 ms\n 2  lb (10.0.2.2)  0.003 ms\n 3  b (10.0.4.2)  0.002 ms\n 4  m (10.0.5.2)  0.002 ms\n 5  *\n 6  *\n 7  *",
    "hops": [
     {
      "ttl": 1,
@@ -3686,7 +3662,7 @@
     {
      "ttl": 3,
      "nodes": [
-      "a"
+      "b"
      ],
      "stars": 0
     },
@@ -3715,7 +3691,7 @@
    ],
    "true_links": [
     [
-     "a",
+     "b",
      "m"
     ],
     [
@@ -3724,12 +3700,12 @@
     ],
     [
      "lb",
-     "a"
+     "b"
     ]
    ],
    "false_links": [],
    "nodes_seen": [
-    "a",
+    "b",
     "gw",
     "lb",
     "m"
@@ -3740,6 +3716,677 @@
    "seconds": 3.0,
    "tool": "paris-traceroute-tcp",
    "algorithm": "paris"
+  },
+  "diamond-transport/traceroute": {
+   "text": "traceroute/classic to 10.0.8.2\n 1  lb (10.0.1.2)  0.051 ms\n 2  a1 (10.0.2.2)  0.017 ms\n 3  a2 (10.0.4.2)  0.017 ms\n 4  m (10.0.6.2)  0.042 ms\n 5  dst (10.0.8.2)  0.013 ms",
+   "hops": [
+    {
+     "ttl": 1,
+     "nodes": [
+      "lb"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 2,
+     "nodes": [
+      "a1"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 3,
+     "nodes": [
+      "a2"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 4,
+     "nodes": [
+      "m"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 5,
+     "nodes": [
+      "dst"
+     ],
+     "stars": 0
+    }
+   ],
+   "true_links": [
+    [
+     "a1",
+     "a2"
+    ],
+    [
+     "a2",
+     "m"
+    ],
+    [
+     "lb",
+     "a1"
+    ],
+    [
+     "m",
+     "dst"
+    ]
+   ],
+   "false_links": [],
+   "nodes_seen": [
+    "a1",
+    "a2",
+    "dst",
+    "lb",
+    "m"
+   ],
+   "loops": 0,
+   "diamonds": 0,
+   "probes": 5,
+   "seconds": 0.0,
+   "tool": "traceroute",
+   "algorithm": "classic"
+  },
+  "diamond-transport/paris-traceroute": {
+   "text": "paris-traceroute/paris to 10.0.8.2\n 1  lb (10.0.1.2)  0.020 ms\n 2  a1 (10.0.2.2)  0.007 ms\n 3  a2 (10.0.4.2)  0.006 ms\n 4  m (10.0.6.2)  0.006 ms\n 5  dst (10.0.8.2)  0.006 ms",
+   "hops": [
+    {
+     "ttl": 1,
+     "nodes": [
+      "lb"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 2,
+     "nodes": [
+      "a1"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 3,
+     "nodes": [
+      "a2"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 4,
+     "nodes": [
+      "m"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 5,
+     "nodes": [
+      "dst"
+     ],
+     "stars": 0
+    }
+   ],
+   "true_links": [
+    [
+     "a1",
+     "a2"
+    ],
+    [
+     "a2",
+     "m"
+    ],
+    [
+     "lb",
+     "a1"
+    ],
+    [
+     "m",
+     "dst"
+    ]
+   ],
+   "false_links": [],
+   "nodes_seen": [
+    "a1",
+    "a2",
+    "dst",
+    "lb",
+    "m"
+   ],
+   "loops": 0,
+   "diamonds": 0,
+   "probes": 5,
+   "seconds": 0.0,
+   "tool": "paris-traceroute",
+   "algorithm": "paris"
+  },
+  "diamond-transport/paris-traceroute-mda": {
+   "text": "paris-traceroute/mda to 10.0.8.2\n 1  lb (10.0.1.2)\n 2  b1 (10.0.3.2)  a1 (10.0.2.2)\n 3  b2 (10.0.5.2)  a2 (10.0.4.2)\n 4  m (10.0.6.2)\n 5  dst (10.0.8.2)\n    link lb -> b1\n    link lb -> a1\n    link b1 -> b2\n    link b2 -> m\n    link m -> dst\n    link a1 -> a2\n    link a2 -> m\n  ! diamond: 2 interfaces at hop 2: b1, a1\n  ! diamond: 2 interfaces at hop 3: b2, a2",
+   "hops": [
+    {
+     "ttl": 1,
+     "nodes": [
+      "lb"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 2,
+     "nodes": [
+      "b1",
+      "a1"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 3,
+     "nodes": [
+      "b2",
+      "a2"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 4,
+     "nodes": [
+      "m"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 5,
+     "nodes": [
+      "dst"
+     ],
+     "stars": 0
+    }
+   ],
+   "true_links": [
+    [
+     "a1",
+     "a2"
+    ],
+    [
+     "a2",
+     "m"
+    ],
+    [
+     "b1",
+     "b2"
+    ],
+    [
+     "b2",
+     "m"
+    ],
+    [
+     "lb",
+     "a1"
+    ],
+    [
+     "lb",
+     "b1"
+    ],
+    [
+     "m",
+     "dst"
+    ]
+   ],
+   "false_links": [],
+   "nodes_seen": [
+    "a1",
+    "a2",
+    "b1",
+    "b2",
+    "dst",
+    "lb",
+    "m"
+   ],
+   "loops": 0,
+   "diamonds": 2,
+   "probes": 73,
+   "seconds": 0.01,
+   "tool": "paris-traceroute",
+   "algorithm": "mda"
+  },
+  "diamond-transport/dublin": {
+   "text": "dublin-traceroute/paris to 10.0.8.2\n 1  lb (10.0.1.2)  0.480 ms\n 2  b1 (10.0.3.2)  4.264 ms\n 3  b2 (10.0.5.2)  8.052 ms\n 4  m (10.0.6.2)  11.798 ms\n 5  dst (10.0.8.2)  15.532 ms",
+   "hops": [
+    {
+     "ttl": 1,
+     "nodes": [
+      "lb"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 2,
+     "nodes": [
+      "b1"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 3,
+     "nodes": [
+      "b2"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 4,
+     "nodes": [
+      "m"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 5,
+     "nodes": [
+      "dst"
+     ],
+     "stars": 0
+    }
+   ],
+   "true_links": [
+    [
+     "b1",
+     "b2"
+    ],
+    [
+     "b2",
+     "m"
+    ],
+    [
+     "lb",
+     "b1"
+    ],
+    [
+     "m",
+     "dst"
+    ]
+   ],
+   "false_links": [],
+   "nodes_seen": [
+    "b1",
+    "b2",
+    "dst",
+    "lb",
+    "m"
+   ],
+   "loops": 0,
+   "diamonds": 0,
+   "probes": 32,
+   "seconds": 2.04,
+   "tool": "dublin-traceroute",
+   "algorithm": "paris"
+  },
+  "diamond-transport/dublin-multi": {
+   "text": "dublin-traceroute/multipath to 10.0.8.2\n 1  lb (10.0.1.2)  5.141 ms  131.173 ms  254.876 ms  376.348 ms  499.376 ms  620.440 ms  743.836 ms  867.460 ms  989.513 ms  1112.391 ms  *  1144.184 ms  *  *  *  *  *  *  1141.579 ms  *\n 2  a1 (10.0.2.2)  9.053 ms  135.115 ms  258.725 ms  b1 (10.0.3.2)  380.038 ms  a1 (10.0.2.2)  503.136 ms  624.270 ms  747.891 ms  b1 (10.0.3.2)  871.331 ms  a1 (10.0.2.2)  993.515 ms  1116.365 ms  b1 (10.0.3.2)  1144.474 ms  *  *  a1 (10.0.2.2)  1145.201 ms  1143.126 ms  *  *  *\n 3  a2 (10.0.4.2)  13.031 ms  139.019 ms  262.522 ms  b2 (10.0.5.2)  383.864 ms  a2 (10.0.4.2)  507.002 ms  627.957 ms  751.739 ms  b2 (10.0.5.2)  875.097 ms  a2 (10.0.4.2)  997.493 ms  1120.345 ms  *  *  *  *  *  *\n 4  m (10.0.6.2)  17.062 ms  142.931 ms  266.272 ms  387.577 ms  510.821 ms  631.743 ms  755.579 ms  878.987 ms  1001.363 ms  1124.303 ms  1144.844 ms  1142.662 ms  1141.494 ms\n 5  dst (10.0.8.2)  21.001 ms  146.865 ms  270.158 ms  391.307 ms  514.586 ms  635.505 ms  759.462 ms  882.757 ms  1005.162 ms  1128.269 ms  *  *  *\n    link lb -> a1\n    link a1 -> a2\n    link a2 -> m\n    link m -> dst\n    link lb -> b1\n    link b1 -> b2\n    link b2 -> m\n  ! diamond: 2 interfaces at hop 2: a1, b1\n  ! diamond: 2 interfaces at hop 3: a2, b2",
+   "hops": [
+    {
+     "ttl": 1,
+     "nodes": [
+      "lb"
+     ],
+     "stars": 8
+    },
+    {
+     "ttl": 2,
+     "nodes": [
+      "a1",
+      "b1"
+     ],
+     "stars": 5
+    },
+    {
+     "ttl": 3,
+     "nodes": [
+      "a2",
+      "b2"
+     ],
+     "stars": 6
+    },
+    {
+     "ttl": 4,
+     "nodes": [
+      "m"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 5,
+     "nodes": [
+      "dst"
+     ],
+     "stars": 3
+    }
+   ],
+   "true_links": [
+    [
+     "a1",
+     "a2"
+    ],
+    [
+     "a2",
+     "m"
+    ],
+    [
+     "b1",
+     "b2"
+    ],
+    [
+     "b2",
+     "m"
+    ],
+    [
+     "lb",
+     "a1"
+    ],
+    [
+     "lb",
+     "b1"
+    ],
+    [
+     "m",
+     "dst"
+    ]
+   ],
+   "false_links": [],
+   "nodes_seen": [
+    "a1",
+    "a2",
+    "b1",
+    "b2",
+    "dst",
+    "lb",
+    "m"
+   ],
+   "loops": 0,
+   "diamonds": 2,
+   "probes": 640,
+   "seconds": 2.65,
+   "tool": "dublin-traceroute",
+   "algorithm": "multipath"
+  },
+  "diamond-transport/yarrp-udp": {
+   "text": "yarrp/udp to 10.0.8.2\n 1  lb (10.0.1.2)  0.112 ms\n 2  b1 (10.0.3.2)  0.104 ms\n 3  b2 (10.0.5.2)  0.104 ms\n 4  m (10.0.6.2)  0.097 ms\n 5  dst (10.0.8.2)  0.125 ms",
+   "hops": [
+    {
+     "ttl": 1,
+     "nodes": [
+      "lb"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 2,
+     "nodes": [
+      "b1"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 3,
+     "nodes": [
+      "b2"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 4,
+     "nodes": [
+      "m"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 5,
+     "nodes": [
+      "dst"
+     ],
+     "stars": 0
+    }
+   ],
+   "true_links": [
+    [
+     "b1",
+     "b2"
+    ],
+    [
+     "b2",
+     "m"
+    ],
+    [
+     "lb",
+     "b1"
+    ],
+    [
+     "m",
+     "dst"
+    ]
+   ],
+   "false_links": [],
+   "nodes_seen": [
+    "b1",
+    "b2",
+    "dst",
+    "lb",
+    "m"
+   ],
+   "loops": 0,
+   "diamonds": 0,
+   "probes": 32.0,
+   "seconds": 2.22,
+   "tool": "yarrp",
+   "algorithm": "udp"
+  },
+  "diamond-transport/traceroute-icmp": {
+   "text": "traceroute-icmp/classic to 10.0.8.2\n 1  lb (10.0.1.2)  0.291 ms\n 2  a1 (10.0.2.2)  0.251 ms\n 3  a2 (10.0.4.2)  0.241 ms\n 4  m (10.0.6.2)  0.230 ms\n 5  dst (10.0.8.2)  0.193 ms",
+   "hops": [
+    {
+     "ttl": 1,
+     "nodes": [
+      "lb"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 2,
+     "nodes": [
+      "a1"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 3,
+     "nodes": [
+      "a2"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 4,
+     "nodes": [
+      "m"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 5,
+     "nodes": [
+      "dst"
+     ],
+     "stars": 0
+    }
+   ],
+   "true_links": [
+    [
+     "a1",
+     "a2"
+    ],
+    [
+     "a2",
+     "m"
+    ],
+    [
+     "lb",
+     "a1"
+    ],
+    [
+     "m",
+     "dst"
+    ]
+   ],
+   "false_links": [],
+   "nodes_seen": [
+    "a1",
+    "a2",
+    "dst",
+    "lb",
+    "m"
+   ],
+   "loops": 0,
+   "diamonds": 0,
+   "probes": 5,
+   "seconds": 0.0,
+   "tool": "traceroute-icmp",
+   "algorithm": "classic"
+  },
+  "diamond-transport/paris-traceroute-icmp": {
+   "text": "paris-traceroute-icmp/paris to 10.0.8.2\n 1  lb (10.0.1.2)  0.021 ms\n 2  b1 (10.0.3.2)  0.008 ms\n 3  b2 (10.0.5.2)  0.006 ms\n 4  m (10.0.6.2)  0.008 ms\n 5  *\n 6  *\n 7  *",
+   "hops": [
+    {
+     "ttl": 1,
+     "nodes": [
+      "lb"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 2,
+     "nodes": [
+      "b1"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 3,
+     "nodes": [
+      "b2"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 4,
+     "nodes": [
+      "m"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 5,
+     "nodes": [],
+     "stars": 1
+    },
+    {
+     "ttl": 6,
+     "nodes": [],
+     "stars": 1
+    },
+    {
+     "ttl": 7,
+     "nodes": [],
+     "stars": 1
+    }
+   ],
+   "true_links": [
+    [
+     "b1",
+     "b2"
+    ],
+    [
+     "b2",
+     "m"
+    ],
+    [
+     "lb",
+     "b1"
+    ]
+   ],
+   "false_links": [],
+   "nodes_seen": [
+    "b1",
+    "b2",
+    "lb",
+    "m"
+   ],
+   "loops": 0,
+   "diamonds": 0,
+   "probes": 7,
+   "seconds": 3.0,
+   "tool": "paris-traceroute-icmp",
+   "algorithm": "paris"
+  },
+  "diamond-transport/yarrp-icmp": {
+   "text": "yarrp/icmp to 10.0.8.2\n 1  lb (10.0.1.2)  0.015 ms\n 2  b1 (10.0.3.2)  0.023 ms\n 3  b2 (10.0.5.2)  0.021 ms\n 4  m (10.0.6.2)  0.016 ms",
+   "hops": [
+    {
+     "ttl": 1,
+     "nodes": [
+      "lb"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 2,
+     "nodes": [
+      "b1"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 3,
+     "nodes": [
+      "b2"
+     ],
+     "stars": 0
+    },
+    {
+     "ttl": 4,
+     "nodes": [
+      "m"
+     ],
+     "stars": 0
+    }
+   ],
+   "true_links": [
+    [
+     "b1",
+     "b2"
+    ],
+    [
+     "b2",
+     "m"
+    ],
+    [
+     "lb",
+     "b1"
+    ]
+   ],
+   "false_links": [],
+   "nodes_seen": [
+    "b1",
+    "b2",
+    "lb",
+    "m"
+   ],
+   "loops": 0,
+   "diamonds": 0,
+   "probes": 32.0,
+   "seconds": 2.21,
+   "tool": "yarrp",
+   "algorithm": "icmp"
   }
  }
 }
