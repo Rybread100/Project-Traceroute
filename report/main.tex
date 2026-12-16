@@ -1,0 +1,480 @@
+% Course project report: replication of "Yarrp'ing the Internet" (Beverly, IMC 2016).
+% IEEE conference format. Limit: 6 pages INCLUDING references; the appendix comes after
+% the references and the report must be complete without it.
+% Build: `make` in this folder (latexmk), or upload the whole report/ folder to Overleaf.
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\definecolor{cclassic}{HTML}{8A6FB8}
+\definecolor{cparis}{HTML}{2A78D6}
+\definecolor{cdublin}{HTML}{EB6834}
+\definecolor{cyarrp}{HTML}{1BAF7A}
+
+\newcommand{\tool}[1]{\textsf{#1}}
+
+\begin{document}
+
+\title{Replicating Yarrp: Randomized Topology Discovery\\
+Compared with Paris and Dublin Traceroute}
+
+% TODO: check names, affiliation and e-mail addresses before submitting.
+\author{%
+\IEEEauthorblockN{Francisco D. E.}
+\IEEEauthorblockA{\textit{Department of Computer Science}\\
+\textit{University name}\\
+email@university.edu}
+\and
+\IEEEauthorblockN{Ryan (last name)}
+\IEEEauthorblockA{\textit{Department of Computer Science}\\
+\textit{University name}\\
+email@university.edu}
+\and
+\IEEEauthorblockN{Samudra Gargo Bhattacharya}
+\IEEEauthorblockA{\textit{Department of Computer Science}\\
+\textit{University name}\\
+email@university.edu}
+}
+
+\maketitle
+
+\begin{abstract}
+Yarrp (Beverly, IMC 2016) discovers Internet topology by sending traceroute probes for every
+(target, TTL) pair in a random order and by keeping no per-probe state: everything needed to
+interpret a reply travels inside the probe and comes back quoted in the ICMP error. We
+replicate the paper's comparison of stateless, randomized probing against conventional
+sequential traceroute, using Yarrp v0.8, Paris traceroute (libparistraceroute) and Dublin
+traceroute 0.4.2. Because the true topology of the Internet is unknown, we built a rootless
+emulated network from Linux namespaces in which every router and link is known, and ran the
+tools on eight topologies with per-flow, per-packet and transport-hashing load balancers, a
+silent router and a NAT, plus a 43-target ``Internet-like'' network and a small campaign from
+a real vantage point. On per-flow balancers, all three tools reported no false links, against
+57--73\% of traces for classic traceroute; randomizing the TTL order therefore costs Yarrp no
+accuracy. All three found the same 22 interfaces in the 43-target network, but Paris sent
+3.7$\times$ fewer probes because it stops at each destination, and Yarrp's speed advantage only
+appears at scale. We also found tool-specific failures that matter for anyone running these
+tools: Paris TCP probes carry no TCP flags, so Linux NAT does not translate them, Paris ICMP stores its
+probe tag in the checksum that routers hash, and Yarrp silently mis-probes when the maximum TTL
+is not a power of two.
+\end{abstract}
+
+\begin{IEEEkeywords}
+traceroute, topology discovery, load balancing, Yarrp, Paris traceroute, network emulation
+\end{IEEEkeywords}
+
+% =====================================================================================
+\section{Introduction}
+
+Traceroute is the main tool for mapping the Internet's router-level topology. It sends
+probes with increasing IP time-to-live (TTL) values; the router at which a probe's TTL
+reaches zero answers with an ICMP Time Exceeded message, revealing one interface on the path.
+Repeating this towards millions of destinations produces the topology maps used by
+researchers and operators~\cite{caida,luckie2010scamper}.
+
+Conventional traceroute is slow at scale because it is \emph{sequential and stateful}: it
+probes one hop of one target, waits for the reply (or a timeout), and keeps a table to match
+replies with probes. It also probes the routers near the vantage point many times in a row,
+which triggers ICMP rate limiting there. Beverly's \emph{Yarrp}~\cite{beverly2016yarrp}
+removes both problems. It walks a random permutation of the whole (target, TTL) space and
+encodes the state of each probe in the probe itself, so it never waits and keeps no table.
+The paper reports probing rates of the order of 100k packets per second from one machine,
+with topology discovery comparable to a sequential tracer.
+
+This report covers the first phase of our course project: a replication of that comparison.
+We contrast Yarrp with two widely used tools that, like Yarrp, keep the flow identifier of
+their probes constant to avoid load-balancing artifacts: \emph{Paris traceroute}~\cite{augustin2006paris,libparis}
+and \emph{Dublin traceroute}~\cite{dublin}. The paper's baseline was scamper~\cite{luckie2010scamper};
+we chose Paris and Dublin because they represent the two design points the paper discusses
+(sequential per-hop probing, and per-target ``send everything at once'' probing).
+Our contributions are:
+\begin{itemize}
+\item A reproducible test bed (\emph{netlab}) in which the ground truth is known, so that
+      every link a tool reports can be marked right or wrong.
+\item A comparison of the three tools on accuracy under load balancing, behaviour behind a
+      NAT, probe cost, speed and repeatability, using a 12-metric evaluation framework.
+\item A list of implementation pitfalls that affect real measurements with these exact
+      tool versions, with their root causes in the source code.
+\end{itemize}
+
+% =====================================================================================
+\section{Background}
+
+\subsection{Load balancing and traceroute anomalies}
+Routers often split traffic over several equal-cost paths. A \emph{per-flow} balancer hashes
+header fields (typically the 5-tuple, or the first four bytes of the transport header) so
+that all packets of one flow follow one path. Classic traceroute changes the UDP destination
+port on every probe, so consecutive probes can take different branches of a ``diamond'' and
+the tool reports links between routers that are not adjacent (\emph{false links}) or even
+loops~\cite{augustin2006paris}. Fig.~\ref{fig:diamond} shows the effect.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  r/.style={circle,draw,minimum size=6.2mm,inner sep=0pt,font=\footnotesize},
+  h/.style={rectangle,draw,minimum size=5.5mm,inner sep=1pt,font=\footnotesize},
+  >={Stealth[length=2mm]}, node distance=4mm and 9mm]
+  \node[h] (src) {src};
+  \node[r,right=of src] (lb) {lb};
+  \node[r,above right=2mm and 9mm of lb] (a1) {a1};
+  \node[r,below right=2mm and 9mm of lb] (b1) {b1};
+  \node[r,right=of a1] (a2) {a2};
+  \node[r,right=of b1] (b2) {b2};
+  \node[h,below right=2mm and 9mm of a2] (dst) {dst};
+  \draw (src)--(lb) (lb)--(a1)--(a2)--(dst) (lb)--(b1)--(b2)--(dst);
+  \draw[cdublin,very thick,dashed,->] (a1) -- (b2) node[midway,right=1mm,font=\scriptsize,fill=white,inner sep=1pt] {false link};
+\end{tikzpicture}
+\caption{The \emph{diamond} test topology. Classic traceroute's probe for TTL~2 may take the
+upper branch (a1) and its probe for TTL~3 the lower one (b2), so it reports a1--b2, a link that
+does not exist. Keeping the flow identifier constant keeps all probes on one branch.}
+\label{fig:diamond}
+\end{figure}
+
+\subsection{The three tools}
+\textbf{Paris traceroute}~\cite{augustin2006paris} keeps every header field that balancers hash
+constant and identifies each probe by other means. We use \tool{paris-traceroute} from
+libparistraceroute~\cite{libparis}, which stores its probe tag in the transport checksum
+(compensated by the payload for UDP) and also implements the Multipath Detection Algorithm
+(MDA)~\cite{augustin2007mda}. It probes one target hop by hop and stops at the destination.
+
+\textbf{Dublin traceroute}~\cite{dublin} builds on the same idea, sends the probes of all
+TTLs of a target at once, identifies them by the IP ID, and can trace several flows per
+target to enumerate the branches of a balancer. Comparing the UDP checksum quoted back in
+the ICMP error with the one it sent lets it detect NAT on the path. It is UDP and IPv4 only.
+
+\textbf{Yarrp}~\cite{beverly2016yarrp,yarrpcode} uses a keyed block cipher to permute the
+(target, TTL) space, so consecutive probes go to unrelated targets and hops and no router sees
+a burst. It keeps a constant flow identifier per target and writes the information needed to
+interpret the reply (originating TTL, send time and a checksum of the target) into header
+fields that the ICMP error quotes back. A separate thread captures replies; there is no
+matching table and no timeout. It supports UDP, ICMP, TCP~SYN and TCP~ACK probes, and the paper
+uses TCP~ACK at 1--32 TTLs. Later work extended this design to IPv6~\cite{beverly2018ipv6}
+and added smarter probe budgeting~\cite{huang2020flashroute,vermeulen2020diamondminer}.
+
+% =====================================================================================
+\section{Methodology}
+
+\subsection{Tools and common rules}
+We used Yarrp v0.8 (commit \texttt{b621084}), Dublin traceroute 0.4.2 and libparistraceroute
+(master), all built from source. For a fair comparison every tool used the same target list,
+TTLs 1--32 and one probe per hop (\texttt{paris-traceroute -q~1}, Dublin \texttt{--npaths=1},
+\texttt{yarrp -m~32}). Results were converted to a common format (path, TTL, hop address);
+the destination's own replies are excluded from interface and edge counts. Probes were paced
+at about 20\,ms on the real network.
+
+\subsection{netlab: an emulated network with ground truth}
+Measuring on the Internet alone cannot tell whether a reported link exists. We therefore built
+\emph{netlab}, which instantiates a topology described in a TOML file as Linux network
+namespaces connected by veth pairs, inside an unprivileged user namespace (no root needed on
+the host). Routers are real Linux kernels, so they generate real ICMP errors. A router can
+balance \emph{per flow} (Linux ECMP 5-tuple hash), \emph{per packet} (random choice per
+packet), or \emph{per flow on the transport header} (nftables hash over the first four
+transport bytes, which for ICMP are type, code and checksum, as many hardware routers do).
+Routers can also be silent, rate-limit ICMP, or masquerade traffic as a home NAT.
+Each topology exports its ground truth, so false links are detected automatically. Each lab
+instance draws a new ECMP hash seed, so different instances map flows to different branches.
+
+We used eight small topologies (a line, a two-branch \emph{diamond}, an unequal-length
+diamond, a four-branch \emph{wide} diamond, a per-packet diamond, a diamond with a silent
+router, a transport-hashing diamond, and a NAT with its no-NAT control), with 20--30 traces
+per tool and topology. For the efficiency comparison we generated \emph{internet-sim}:
+21 routers with 20--60\,ms RTTs, per-flow and per-packet balancers and a silent router, probed
+towards 43 targets (36 live hosts, 5 unused addresses and 2 unroutable addresses), with three
+runs per tool. Inside the lab, Yarrp's fixed 60\,s wait after its last probe was shortened to
+2\,s (``yarrp-lab''); everything else is the unmodified tool.
+
+\subsection{Real vantage points}
+We also ran the tools from two real hosts: a Linux server with a public address and no NAT,
+probing 8 targets (its gateway, five public DNS resolvers and two web sites), and a laptop
+behind two NATs (WSL2 and a home router), probing 20 public DNS resolvers. Rates were kept
+low (about 20\,ms between probes) and the target lists small for ethical reasons.
+
+\subsection{Metrics}
+Our evaluation framework computes 12 metrics in four groups: (1)~topology discovery: unique
+interfaces and edges, and their discovery rate per second; (2)~efficiency: runtime, probes
+sent, probe rate and interfaces per 1{,}000 probes; (3)~coverage: targets with at least one
+reply and the mean highest responding TTL; (4)~repeatability: Jaccard similarity of the
+interface and edge sets between successive runs, and per-target path edit distance. In the
+lab we add accuracy against the ground truth: false links, loops and edge precision.
+
+% =====================================================================================
+\section{Results}
+
+\subsection{Accuracy under per-flow load balancing}
+Fig.~\ref{fig:falselinks} summarizes the share of traces with at least one false link.
+On every per-flow topology Paris, Dublin and Yarrp (in UDP, TCP~ACK and ICMP modes) reported
+\textbf{zero} false links and zero loops. Classic traceroute, run with the same settings,
+reported a false link in 57\% (diamond), 73\% (unequal diamond) and 60\% (silent router) of
+traces; on the unequal diamond with three probes per hop, it showed a loop in 82\% of traces,
+as in~\cite{augustin2006paris}. The key point for the replication is that \emph{Yarrp's random
+TTL order does not hurt accuracy}: since its flow identifier is fixed per target, it does
+not matter in which order the hops are probed.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar, width=\columnwidth, height=4.6cm, bar width=4.2pt,
+  ymin=0, ymax=100, ylabel={traces with a false link (\%)},
+  ylabel style={font=\footnotesize}, tick label style={font=\footnotesize},
+  symbolic x coords={diamond,unequal,silent,per-packet},
+  xticklabels={diamond,unequal diamond,silent router,per-packet},
+  xtick=data, enlarge x limits=0.17,
+  legend style={font=\scriptsize,at={(0.5,1.03)},anchor=south,legend columns=4,draw=none},
+  legend image code/.code={\draw[#1,draw=none] (0cm,-0.08cm) rectangle (0.25cm,0.12cm);},
+  ymajorgrids, grid style={gray!25},
+  nodes near coords, nodes near coords style={font=\tiny,rotate=90,anchor=west},
+  point meta=explicit symbolic]
+\addplot[fill=cclassic] coordinates {(diamond,56.7)[57] (unequal,73.3)[73] (silent,60)[60] (per-packet,50)[50]};
+\addplot[fill=cparis] coordinates {(diamond,0)[0] (unequal,0)[0] (silent,0)[0] (per-packet,53.3)[53]};
+\addplot[fill=cdublin] coordinates {(diamond,0)[0] (unequal,0)[0] (silent,0)[0] (per-packet,60)[60]};
+\addplot[fill=cyarrp] coordinates {(diamond,0)[0] (unequal,0)[0] (silent,0)[0] (per-packet,53.3)[53]};
+\legend{classic,Paris,Dublin,Yarrp (UDP)}
+\end{axis}
+\end{tikzpicture}
+\caption{False links in the lab (30 traces per tool and topology, max TTL 32, one probe per
+hop). Per-flow balancers only fool classic traceroute; a per-packet balancer fools every tool.}
+\label{fig:falselinks}
+\end{figure}
+
+A single-flow trace sees only one branch of a diamond; the other branches appear only across
+runs whose flows hash differently. Seeing all branches in one trace requires many flows: Paris
+MDA found all 6 routers of the wide diamond (32--105 probes per trace) and Dublin with 20 flows
+5.9 of 6 (640 probes per trace). Yarrp has no multipath mode in the version we tested.
+A \emph{per-packet} balancer defeats every tool (33--63\% of single-flow traces), and
+multi-flow methods report false links in every trace, because flow-based link inference
+assumes per-flow forwarding.
+
+\subsection{ICMP probes are not immune}
+Linux hashes ICMP on addresses only, so in the first experiments ICMP probing always looked
+safe. Many hardware routers, however, hash the first four transport bytes, which for ICMP
+include the checksum. On our transport-hashing diamond (Table~\ref{tab:icmp}), classic ICMP
+traceroute reported false links in 40\% of traces, and \textbf{Paris ICMP in 100\%}:
+libparistraceroute writes its probe tag (1, 2, 3, \dots) into the transport checksum for every
+protocol, which is harmless for UDP (the ports are hashed, not the checksum) but makes every
+ICMP probe a new flow. Yarrp sets the ICMP checksum to a value derived from the target and
+compensates in the payload, so it stays on one path (0\%). On the real public-address host the
+same pattern held: classic UDP traceroute got replies from two or more addresses at one hop on
+7 of 8 paths (17 hops, 12 of them inside the campus network), while classic ICMP, Paris UDP
+and Paris ICMP had none. Those routers hash UDP ports but not the ICMP checksum, so ICMP being
+safe there is a property of the routers, not of the method.
+
+\begin{table}[t]
+\centering
+\caption{Traces with a false link (\%), 30 per tool: Linux hash vs.\ a balancer that hashes
+the first four transport bytes.}
+\label{tab:icmp}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Tool and probe & diamond (5-tuple) & diamond-transport \\
+\midrule
+classic UDP / classic ICMP & 57 / 0 & 43 / 40 \\
+Paris UDP / Paris ICMP & 0 / 0 & 0 / \textbf{100} \\
+Dublin UDP & 0 & 0 \\
+Yarrp UDP / Yarrp ICMP & 0 / 0 & 0 / 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Behind a NAT}
+Many vantage points, including our laptop, are behind a NAT. In the lab NAT topology every
+tool and mode found all 4 routers per trace except \textbf{Paris TCP, which saw only the NAT
+router} (1.0 per trace). Its TCP probes carry no TCP flags at all (neither SYN nor ACK), so
+Linux connection tracking classifies them as \emph{invalid} and the NAT never rewrites them:
+nftables counters on the NAT router showed all of them leaving with their private source
+address, to which outside routers have no route. Yarrp's TCP~ACK probes are classified as
+\emph{new} and translated. This also means the paper's TCP~ACK configuration cannot be
+reproduced with Paris. On the real double-NAT laptop, Paris recorded about one interface per
+target in TCP \emph{and} ICMP mode; the ICMP failure did not occur behind the lab's Linux NAT,
+so we attribute it to the home router or WSL2 NAT. Dublin and Yarrp worked behind both NATs in
+every mode, and Dublin flagged the home NAT on 95--100\% of traces. Over three repeated runs
+on the laptop, Dublin's interface sets overlapped by 0.93--0.97 (Jaccard), and its hops agreed
+with Linux \tool{traceroute} on 33 of 34 hops.
+
+\subsection{Efficiency on 43 targets}
+Table~\ref{tab:eval} gives the main metrics on \emph{internet-sim}.
+\textbf{All three tools found the same topology}: 22 interfaces on 20 of the 21 routers (the
+21st is silent by design), 25--26 edges, the same mean highest responding TTL (6.8) and the
+same coverage. They differ in cost:
+\begin{itemize}
+\item \textbf{Probes.} Paris sent 370 probes, Dublin and Yarrp 1{,}376 each ($43\times32$),
+  because neither of them stops at the destination; Paris therefore found 59 interfaces per
+  1{,}000 probes against 16. On short paths Yarrp is \emph{not} cheaper per target.
+\item \textbf{Time.} Yarrp's probing took 2.75\,s, and the run 4.9\,s with the lab's 2\,s
+  final wait. Stock Yarrp waits 60\,s, so on 43 targets it would be the \emph{slowest} tool
+  ($\approx$63\,s). Its speed comes from never waiting and from interleaving many targets, an
+  advantage that grows with the number of targets and is invisible at this scale.
+\item \textbf{Slow cases.} Half of Paris's runtime was spent on the 2 unroutable targets
+  (14.6\,s each): it does not stop on ``network unreachable'' and waits for rate-limited
+  replies up to TTL~32. Live targets took 0.34\,s each. Dublin's runtime is dominated by a
+  fixed wait of about 2\,s per target.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Evaluation on \emph{internet-sim}: 43 targets, UDP, TTL 1--32, mean of 3 runs.}
+\label{tab:eval}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Metric & Paris & Dublin & Yarrp \\
+\midrule
+Unique interfaces & 22.0 & 22.0 & 22.0 \\
+Unique edges & 26.0 & 25.3 & 25.7 \\
+Runtime (s) & 58.3 & 45.6 & 4.9$^{\ast}$ \\
+Probes sent & 370 & 1{,}376 & 1{,}376 \\
+Probe rate (probes/s) & 6.4 & 30.2 & 278.9 \\
+Interfaces per 1{,}000 probes & 59.4 & 16.0 & 16.0 \\
+Destination reached (\%) & 83.7 & 83.7 & 83.7 \\
+Mean highest responding TTL & 6.84 & 6.77 & 6.77 \\
+Edge repeatability (Jaccard) & 0.89 & 0.98 & 0.98 \\
+Targets with identical path (\%) & 89.5 & 94.2 & 90.7 \\
+False edges per run (truth) & 0.7 & 0 & 0 \\
+\bottomrule
+\end{tabular}\\[2pt]
+{\footnotesize $^{\ast}$Lab build with a 2\,s final wait; stock Yarrp waits 60\,s ($\approx$63\,s here).}
+\end{table}
+
+Paths changed between runs for about 10\% of targets with every tool; these are the targets
+behind the per-packet balancer, so the change is real rather than tool noise. Paris produced
+two false edges in one of three runs, both on an unused address behind a router that also
+answers late for the previous target; a stray late reply is the likely cause, but three
+retries did not reproduce it.
+
+\subsection{Real network}
+On the public-address host (three runs), Dublin found 22.7 and Yarrp 22.0 interfaces on
+average, but Paris only 14.7. Hops 7--9 on these paths ignore UDP probes, and Paris gives up
+after three consecutive silent hops (its \texttt{-M} default); Dublin and Yarrp always probe
+every TTL and get past the gap. With \texttt{-M 32} Paris is comparable. Yarrp's runtime there
+(65\,s) was almost entirely its fixed final wait.
+
+% =====================================================================================
+\section{Discussion}
+
+\subsection{What replicates and what does not}
+The paper's central design claims hold in our measurements. Randomizing the probe order and
+dropping per-probe state did not reduce the topology Yarrp found or its accuracy: it matched
+Paris and Dublin on every lab topology and on the real network, and its edge sets were as
+stable across runs as Dublin's (Jaccard 0.98, Paris 0.89). Its replies were matched without any table, and it worked behind
+NAT in all modes. What we could \emph{not} reproduce is the speed result. The paper's
+advantage comes from millions of targets at tens of thousands of probes per second; our
+ethical limits (hundreds of targets, about 50 probes per second) put us in the regime where
+fixed waits dominate. On small target lists, Yarrp also wastes probes: it always sends all
+32 TTLs, whereas Paris stops at the destination. This matches the motivation for later
+work that adds early stopping and adaptive budgets to Yarrp-style
+probing~\cite{huang2020flashroute,vermeulen2020diamondminer}.
+
+\subsection{Pitfalls found in the tools}
+Several issues change results silently and are worth knowing before running these versions:
+\begin{itemize}
+\item \textbf{Yarrp's maximum TTL must be a power of two.} v0.8 decodes its permutation with
+  $\lfloor\log_2(\mathit{maxttl})\rfloor$ bits. With \texttt{-m 30}, it never probed TTLs
+  16--30 and sent 42 of 90 probes to \texttt{0.0.0.0}; 8, 16 and 32 are safe.
+\item \textbf{Yarrp} waits 60\,s after the last probe, allows one instance per user (a lock
+  file), needs real root rather than \texttt{CAP\_NET\_RAW}, and in ICMP and TCP modes never
+  records the destination's reply.
+\item \textbf{Paris} TCP probes have no flags (NAT failure, no ACK mode); its ICMP mode splits on
+  checksum-hashing balancers; it stops after three silent hops by default; and two
+  \tool{paris-traceroute} processes on one host take each other's replies even with different
+  source ports, so Paris must be run one target at a time.
+\item \textbf{Dublin} 0.4.2 sends all TTLs up to the maximum but lists a flow only up to the
+  destination, so probe counts must come from its settings; its reported RTTs grow with each
+  flow and should not be used as latency.
+\end{itemize}
+
+\subsection{Deviations and threats to validity}
+Our baseline is Paris and Dublin rather than scamper; Dublin supports UDP only, so the
+paper's TCP~ACK comparison includes only Yarrp and Paris, and Paris has no ACK mode. The lab
+reproduces forwarding behaviour, not Internet scale, RTT diversity or every router
+implementation (Linux NAT differs from home routers, as the ICMP case showed). Real-network
+results come from one vantage point and few targets, so they illustrate mechanisms rather
+than estimate Internet-wide rates. Percentages vary by a few points between lab instances
+because the hash seed changes.
+
+\subsection{Next phase}
+In the second phase we will extend Yarrp. The leading idea is \emph{adaptive probe
+allocation}: split the (prefix, TTL) space into cells, probe in short epochs, and let a
+multi-armed bandit move the budget towards cells that still yield new interfaces, while
+keeping Yarrp's randomization within each epoch. netlab and the evaluation framework give us
+the ground truth and metrics needed to test such an extension before running it on the
+Internet.
+
+% =====================================================================================
+\section{Conclusion}
+We replicated the comparison at the heart of Yarrp'ing the Internet with Yarrp, Paris and
+Dublin traceroute in an emulated network with ground truth and from real vantage points.
+Stateless, randomized probing found the same topology as sequential tools, with no false
+links on per-flow balancers and highly repeatable edge sets; it worked behind NAT in every
+probe mode. Its cost is a fixed 32 probes per target and a fixed final wait, which only pays
+off at the scale used in the paper. Along the way, we documented tool behaviours, notably
+Paris's flagless TCP probes and checksum-tagged ICMP probes and Yarrp's power-of-two TTL
+requirement, which can silently distort topology measurements.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+% =====================================================================================
+% Appendix: supplementary only. The report above is complete without it.
+\clearpage
+\appendices
+
+\section{Reproducing the results}
+All code, topologies and raw tables are in the project repository (branch
+\texttt{comparison\_Paris\_dublin\_yarp}). On a Linux host that allows unprivileged user
+namespaces:
+{\footnotesize
+\begin{verbatim}
+make setup              # build the 3 tools
+make experiments        # lab experiments
+experiments/07-evaluation/run.sh
+sudo experiments/09-real-network/run.sh \
+     evaluate
+\end{verbatim}}
+Tool settings (add \texttt{-M 32} to Paris on real networks):
+{\footnotesize
+\begin{verbatim}
+yarrp -t UDP -m 32
+dublin-traceroute --npaths=1 --min-ttl=1 \
+    --max-ttl=32 --delay=20
+paris-traceroute -q 1 -m 32
+\end{verbatim}}
+
+\section{Per-topology lab results}
+Table~\ref{tab:full} lists the single-flow results behind Fig.~\ref{fig:falselinks}
+(routers found per trace / false-link \%).
+
+\begin{table}[h]
+\centering
+\caption{Routers per trace / traces with a false link (\%), 30 traces each.}
+\label{tab:full}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Tool & diamond & unequal & silent & per-packet \\
+\midrule
+classic & 4.0 / 57 & 3.3 / 73 & 2.8 / 60 & 4.0 / 50 \\
+Paris & 4.0 / 0 & 3.5 / 0 & 3.0 / 0 & 4.0 / 53 \\
+Paris MDA & 6.0 / 0 & 5.0 / 0 & 4.0 / 100 & 6.0 / 100 \\
+Dublin (1 flow) & 4.0 / 0 & 3.5 / 0 & 3.0 / 0 & 4.0 / 60 \\
+Dublin (20 flows) & 6.0 / 0 & 5.0 / 0 & 4.0 / 0 & 6.0 / 100 \\
+Yarrp UDP & 4.0 / 0 & 3.6 / 0 & 3.3 / 0 & 4.0 / 53 \\
+Yarrp TCP\_ACK & 4.0 / 0 & 3.5 / 0 & 3.1 / 0 & 4.0 / 63 \\
+Yarrp ICMP & 4.0 / 0 & 3.0 / 0 & 2.0 / 0 & 4.0 / 33 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Paris MDA's 100\% on the silent-router topology is an upstream bug: its own lattice output
+attaches the router after the silent hop to the wrong predecessor in every trace.
+
+\end{document}
