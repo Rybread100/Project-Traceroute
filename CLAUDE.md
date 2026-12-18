@@ -150,5 +150,9 @@ no sudo: `make setup`. README.md explains it; results are in docs/findings.md (e
   each other's replies, even with different -s ports (verified). Dublin with unique --sport is fine.
 - Paris does not stop on "network unreachable": unroutable targets cost it ~15 s each.
 
+- Course report (added 2026-12-15): report/main.tex, IEEE conference format (IEEEtran), limit 6 pages
+  incl. references, appendix after references. `make` in report/ builds main.pdf (4 pages + 1 appendix).
+  Author names/university/e-mails are placeholders.
+
 ## Last updated
-2026-12-07 (ICMP balancing exp. 08, real-network exp. 09, lab report PDF; update this line and the checklist at the end of every work session)
+2026-12-15 (IEEE course report in report/; update this line and the checklist at the end of every work session)
